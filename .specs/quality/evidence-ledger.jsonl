@@ -1,0 +1,1 @@
+{"_schema":"axion-evidence/1","note":"append one JSON object per completed task; fields: task_id, commit, command, exit_code, tests_passed, tests_failed, evidence, timestamp"}

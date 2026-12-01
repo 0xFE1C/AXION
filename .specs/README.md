@@ -22,11 +22,17 @@ the documents in the order below and stop at the first gate that is not approved
 | 8 | [product/roadmap.md](product/roadmap.md) | Milestones M0–M11 and their exit criteria |
 | 9 | [plan/architecture.md](plan/architecture.md) | How the system is built (crates, ports, threading, storage) |
 | 10 | [plan/delivery-plan.md](plan/delivery-plan.md) | "What will be built": gate timeline and per-milestone scope |
-| 11 | [features/README.md](features/README.md) | Feature catalog 001–023 and their status |
+| 11 | [features/README.md](features/README.md) | Feature catalog 001–024 (021 is a removed tombstone) and status |
 | 12 | [features/NNN-*/spec.md](features/README.md) | Per-feature WHAT and WHY, with requirements and acceptance criteria |
 | 13 | [backlog.json](backlog.json) | Machine-readable task contract with dependencies and gates |
-| 14 | [quality/](quality/) | Test strategy, threat model, traceability, release checklist |
-| 15 | [process/playbook.md](process/playbook.md) | How to execute one task, one gate, one release |
+| 14 | [quality/](quality/) | Test strategy, threat model, traceability, risk register, release checklist |
+| 15 | [quality/test-plan.md](quality/test-plan.md) + [test-plan.json](quality/test-plan.json) | One planned test per AC (134) |
+| 16 | [quality/evidence-ledger.md](quality/evidence-ledger.md) + [ledger](quality/evidence-ledger.jsonl) | Proof rules for every DONE task |
+| 17 | [plan/m0-tasks.md](plan/m0-tasks.md) | PR-sized M0 breakdown (start here for implementation) |
+| 18 | [plan/code-map.md](plan/code-map.md) | Feature → existing code map and known defects |
+| 19 | [process/handoff.md](process/handoff.md) | Ready-to-paste prompt for the next AI |
+| 20 | [quality/risk-register.md](quality/risk-register.md), [ci-contract.md](quality/ci-contract.md) | Risks and CI requirements |
+| 21 | [process/playbook.md](process/playbook.md) | How to execute one task, one gate, one release |
 
 ## Gates (stop at each until approved)
 
@@ -39,11 +45,13 @@ Spikes → G4 Tasks → G5 per Milestone → G6 Release. See
 | Gate | State | Evidence |
 | --- | --- | --- |
 | G0 Research | **Approved 2026-12-01** | Findings R00–R14; [G0 report](quality/g0-report.md); owner decisions recorded |
-| G1 Spec | **Approved for all 23 features (2026-12-01)** | [batch 1](quality/g1-review-001-009.md) · [batch 2](quality/g1-review-010-023.md) |
+| G1 Spec | **Approved (23 baseline + CR-001 feature 024; 021 removed)** | [batch 1](quality/g1-review-001-009.md) · [batch 2](quality/g1-review-010-023.md) |
 | G2 Clarify | **Approved 2026-12-01** | [G2 report](quality/g2-report.md) |
 | G3 Plan | **Approved 2026-12-01** | [G3 report](quality/g3-report.md), [architecture](plan/architecture.md), [data model](plan/data-model.md), [contracts](plan/contracts.md), [ADRs](decisions/README.md), [spikes](plan/spikes/README.md) |
-| G4 Tasks | **Approved 2026-12-01** | [G4 report](quality/g4-report.md), [milestones](plan/milestones.md), [traceability](quality/traceability.md) |
+| G4 Tasks | **Approved 2026-12-01; CR-002/ADR-0026 applied** | [G4 report](quality/g4-report.md), [milestones](plan/milestones.md), [traceability](quality/traceability.md), [M0 tasks](plan/m0-tasks.md) |
 | G5 Implementation | **Not started** — M0 awaits owner instruction (A-041) | [milestones](plan/milestones.md) |
+
+**Execution kit (2026-12-01):** 134 per-AC planned tests, an append-only evidence ledger, PR-sized M0 tasks, a ready handoff prompt, a feature→code map, a risk register, and a CI contract.
 
 **No production code starts before G3 approval.** The existing code is a baseline to be audited and
 refactored under ADR-0002, not a justification to skip gates.

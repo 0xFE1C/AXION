@@ -39,7 +39,7 @@ The transcript is the center. It must render every event type smoothly at 10k me
 
 | ID | Given / When / Then | Requirements | Verification |
 | --- | --- | --- | --- |
-| AC-009-01 | Given a 10,000-message session, when the user scrolls, then only visible items render, all listed event types display, and scrolling remains smooth on reference hardware. | REQ-009-01 | UI snapshot + virtualization test |
+| AC-009-01 | Given a 10,000-message session, when the user scrolls, then only visible items render, all listed event types display, and scrolling meets the reference frame budget (target 60 fps, no dropped-frame spike longer than one frame). | REQ-009-01 | UI snapshot + virtualization test |
 | AC-009-02 | Given a session, when composing, then @ context, / commands, attachments, drag-drop, voice, and the three chips are present and functional. | REQ-009-02 | UI snapshot + virtualization test |
 | AC-009-03 | Given a session, when opening a dock tab, then the seven tabs exist, resize correctly, and their state persists per session. | REQ-009-03 | UI snapshot + virtualization test |
 | AC-009-04 | Given 10k messages, when scrolled quickly, then frame rate stays within budget and no item flickers. | REQ-009-01 | virtualization performance test |

@@ -5,8 +5,9 @@ This is the operating manual for any AI or human implementing AXION. It turns th
 
 ## 1. Session start
 
-1. Read [README.md](../README.md) read order (or at minimum: AGENTS.md, constitution, assumptions,
-   the target feature `spec.md`, `plan.md`, `tasks.md`).
+1. Read [README.md](../README.md) read order, then [handoff.md](handoff.md). At minimum: AGENTS.md,
+   constitution, assumptions, the target feature `spec.md`, `plan.md`, `tasks.md`, and the
+   [test plan](../quality/test-plan.md) entries for its ACs.
 2. Implementation sessions only (after G3): run `cargo check --workspace`. If it fails, stop and triage. During SDD authoring, do not run builds or tests; they are M0 work.
 3. Locate the next task: the lowest-numbered `PENDING` task in [backlog.json](../backlog.json) whose
    dependencies are `DONE` and whose gate is approved.
@@ -30,8 +31,9 @@ UI thread.
 -- -D warnings`; `cargo test`; update traceability; attach evidence (test output, screenshot, or
 recording).
 
-Update `backlog.json` (`status`, `verify_cmd`, `evidence`) and commit with the task ID. Do not mark
-`DONE` without passing tests and attached evidence.
+Update `backlog.json` (`status`, `verify_cmd`, `evidence`), set the AC test to `done`, append a row to
+[`evidence-ledger.jsonl`](../quality/evidence-ledger.jsonl), and commit with the task ID. Do not mark
+`DONE` without a passing command and a ledger row.
 
 ## 3. Gates
 

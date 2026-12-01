@@ -5,7 +5,9 @@ Related: [backlog](../backlog.json), [traceability](traceability.md), [delivery 
 
 ## 1. Principles
 
-- Every acceptance criterion has a named test; every test names the AC it verifies.
+- Every acceptance criterion has a named test; every test names the AC it verifies. The per-AC plan is
+  [`test-plan.json`](test-plan.json) / [`test-plan.md`](test-plan.md); completion evidence goes to
+  [`evidence-ledger.jsonl`](evidence-ledger.jsonl).
 - Determinism first: recorded fixtures, a mock provider, and replayable sessions.
 - Test the fallback, not only the preferred path; every "path when blocked" has a test.
 - Platform parity: Windows, macOS, and Linux are first-class; a missing platform is a release blocker.

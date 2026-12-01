@@ -2428,7 +2428,7 @@
       "acceptance_criteria": [
         {
           "id": "AC-009-01",
-          "text": "Given a 10,000-message session, when the user scrolls, then only visible items render, all listed event types display, and scrolling remains smooth on reference hardware.",
+          "text": "Given a 10,000-message session, when the user scrolls, then only visible items render, all listed event types display, and scrolling meets the reference frame budget (target 60 fps, no dropped-frame spike longer than one frame).",
           "reqs": [
             "REQ-009-01"
           ],
@@ -5438,6 +5438,12 @@
       "title": "Analyze OmniRoute account connections and enrich provider playbooks",
       "status": "done",
       "evidence": "R03b (repo cc595e5, MIT, read-only); playbooks for Kimi/Z.ai/ChatGPT/Claude/Google enriched; provider map/references updated"
+    },
+    {
+      "id": "TASK-SDD-011",
+      "title": "Strengthen SDD: per-AC test plan, evidence ledger, M0 PR-sized tasks, handoff, code map, risk register, CI contract, validator hardening",
+      "status": "done",
+      "evidence": "134 planned tests; validator checks AC coverage, playbooks L0-L5, ledger shape, banned words; docs linked"
     }
   ],
   "g0_answers": {

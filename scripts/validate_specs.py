@@ -31,6 +31,82 @@ def link_errors() -> list[str]:
     return errors
 
 
+def test_plan_errors(features):
+    path = SPECS / "quality" / "test-plan.json"
+    if not path.exists():
+        return ["missing quality/test-plan.json"]
+    plan = json.loads(path.read_text(encoding="utf-8"))
+    tests = plan.get("tests", [])
+    acs = {a["id"] for f in features for a in f["acceptance_criteria"]}
+    errors = []
+    seen = set()
+    for t in tests:
+        for key in ("id", "ac", "tier", "planned_path", "fixture", "command", "status"):
+            if not t.get(key):
+                errors.append(f"{t.get('id', '?')}: test plan missing {key}")
+        if t.get("id") in seen:
+            errors.append(f"{t.get('id')}: duplicate test id")
+        seen.add(t.get("id"))
+        if t.get("ac") not in acs:
+            errors.append(f"{t.get('id')}: unknown AC {t.get('ac')}")
+    covered = {t.get("ac") for t in tests}
+    for ac in sorted(acs - covered):
+        errors.append(f"{ac}: no planned test in test-plan.json")
+    return errors
+
+
+def playbook_errors():
+    directory = SPECS / "plan" / "providers"
+    if not directory.exists():
+        return ["missing plan/providers"]
+    files = [p for p in sorted(directory.glob("*.md")) if p.name != "README.md"]
+    errors = []
+    if len(files) < 9:
+        errors.append("expected at least 9 provider playbooks")
+    for p in files:
+        text = p.read_text(encoding="utf-8")
+        if "## 2. L0-L5 matrix" not in text:
+            errors.append(f"{p.name}: missing L0-L5 matrix section")
+        if re.search(r"^\| L6 \|", text, re.M) or re.search(r"^\| L7 \|", text, re.M):
+            errors.append(f"{p.name}: contains removed L6/L7 row")
+        for section in ("## 1.", "## 2.", "## 3.", "## 4.", "## 5."):
+            if section not in text:
+                errors.append(f"{p.name}: missing section {section}")
+    return errors
+
+
+def evidence_errors():
+    path = SPECS / "quality" / "evidence-ledger.jsonl"
+    if not path.exists():
+        return ["missing quality/evidence-ledger.jsonl"]
+    required = ("task_id", "commit", "command", "exit_code", "tests_passed", "tests_failed", "evidence", "timestamp")
+    errors = []
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            errors.append(f"evidence-ledger.jsonl:{number}: invalid JSON")
+            continue
+        if "_schema" in obj:
+            continue
+        for key in required:
+            if key not in obj:
+                errors.append(f"evidence-ledger.jsonl:{number}: missing {key}")
+    return errors
+
+
+def banned_word_errors(features):
+    pattern = re.compile(r"\b(fast|easy|robust|intuitive|smooth|quick)\b", re.I)
+    errors = []
+    for f in features:
+        for a in f["acceptance_criteria"]:
+            if pattern.search(a["text"]):
+                errors.append(f"{a['id']}: unmeasured word in acceptance criterion: {a['text']}")
+    return errors
+
+
 def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
@@ -133,6 +209,10 @@ def main() -> int:
         dfs(fid, [])
 
     errors += link_errors()
+    errors += test_plan_errors(features)
+    errors += playbook_errors()
+    errors += evidence_errors()
+    errors += banned_word_errors(features)
 
     # legacy docs/research links are known-broken (A-011); report as warning only
     for file in (ROOT / "docs" / "research").glob("*.md"):

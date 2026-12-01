@@ -1,0 +1,1347 @@
+{
+  "schema": "axion-test-plan/1",
+  "generated": "2026-12-01",
+  "source": "backlog.json",
+  "tests": [
+    {
+      "id": "TST-001-01",
+      "feature": "001",
+      "ac": "AC-001-01",
+      "tier": "ui",
+      "planned_path": "tests/features/001-app-shell-design-system/TST-001-01.rs",
+      "fixture": "UI snapshot + keyboard traversal",
+      "command": "cargo test --workspace tst_001_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-001-02",
+      "feature": "001",
+      "ac": "AC-001-02",
+      "tier": "ui",
+      "planned_path": "tests/features/001-app-shell-design-system/TST-001-02.rs",
+      "fixture": "UI snapshot + keyboard traversal",
+      "command": "cargo test --workspace tst_001_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-001-03",
+      "feature": "001",
+      "ac": "AC-001-03",
+      "tier": "ui",
+      "planned_path": "tests/features/001-app-shell-design-system/TST-001-03.rs",
+      "fixture": "UI snapshot + keyboard traversal",
+      "command": "cargo test --workspace tst_001_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-001-04",
+      "feature": "001",
+      "ac": "AC-001-04",
+      "tier": "ui",
+      "planned_path": "tests/features/001-app-shell-design-system/TST-001-04.rs",
+      "fixture": "UI snapshot + keyboard traversal",
+      "command": "cargo test --workspace tst_001_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-001-05",
+      "feature": "001",
+      "ac": "AC-001-05",
+      "tier": "ui",
+      "planned_path": "tests/features/001-app-shell-design-system/TST-001-05.rs",
+      "fixture": "UI snapshot + keyboard traversal",
+      "command": "cargo test --workspace tst_001_05",
+      "status": "planned"
+    },
+    {
+      "id": "TST-001-06",
+      "feature": "001",
+      "ac": "AC-001-06",
+      "tier": "ui",
+      "planned_path": "tests/features/001-app-shell-design-system/TST-001-06.rs",
+      "fixture": "automated contrast check",
+      "command": "cargo test --workspace tst_001_06",
+      "status": "planned"
+    },
+    {
+      "id": "TST-001-07",
+      "feature": "001",
+      "ac": "AC-001-07",
+      "tier": "integration",
+      "planned_path": "tests/features/001-app-shell-design-system/TST-001-07.rs",
+      "fixture": "automated traversal test",
+      "command": "cargo test --workspace tst_001_07",
+      "status": "planned"
+    },
+    {
+      "id": "TST-001-08",
+      "feature": "001",
+      "ac": "AC-001-08",
+      "tier": "integration",
+      "planned_path": "tests/features/001-app-shell-design-system/TST-001-08.rs",
+      "fixture": "disabled-control audit",
+      "command": "cargo test --workspace tst_001_08",
+      "status": "planned"
+    },
+    {
+      "id": "TST-002-01",
+      "feature": "002",
+      "ac": "AC-002-01",
+      "tier": "e2e",
+      "planned_path": "tests/features/002-onboarding-settings/TST-002-01.rs",
+      "fixture": "onboarding end-to-end test",
+      "command": "cargo test --workspace tst_002_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-002-02",
+      "feature": "002",
+      "ac": "AC-002-02",
+      "tier": "e2e",
+      "planned_path": "tests/features/002-onboarding-settings/TST-002-02.rs",
+      "fixture": "onboarding end-to-end test",
+      "command": "cargo test --workspace tst_002_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-002-03",
+      "feature": "002",
+      "ac": "AC-002-03",
+      "tier": "e2e",
+      "planned_path": "tests/features/002-onboarding-settings/TST-002-03.rs",
+      "fixture": "onboarding end-to-end test",
+      "command": "cargo test --workspace tst_002_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-002-04",
+      "feature": "002",
+      "ac": "AC-002-04",
+      "tier": "e2e",
+      "planned_path": "tests/features/002-onboarding-settings/TST-002-04.rs",
+      "fixture": "onboarding end-to-end test + locale QA matrix",
+      "command": "cargo test --workspace tst_002_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-002-05",
+      "feature": "002",
+      "ac": "AC-002-05",
+      "tier": "e2e",
+      "planned_path": "tests/features/002-onboarding-settings/TST-002-05.rs",
+      "fixture": "onboarding end-to-end test",
+      "command": "cargo test --workspace tst_002_05",
+      "status": "planned"
+    },
+    {
+      "id": "TST-002-06",
+      "feature": "002",
+      "ac": "AC-002-06",
+      "tier": "e2e",
+      "planned_path": "tests/features/002-onboarding-settings/TST-002-06.rs",
+      "fixture": "onboarding end-to-end",
+      "command": "cargo test --workspace tst_002_06",
+      "status": "planned"
+    },
+    {
+      "id": "TST-003-01",
+      "feature": "003",
+      "ac": "AC-003-01",
+      "tier": "contract",
+      "planned_path": "tests/features/003-storage-redb/TST-003-01.rs",
+      "fixture": "storage contract + crash recovery",
+      "command": "cargo test --workspace tst_003_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-003-02",
+      "feature": "003",
+      "ac": "AC-003-02",
+      "tier": "contract",
+      "planned_path": "tests/features/003-storage-redb/TST-003-02.rs",
+      "fixture": "storage contract + crash recovery",
+      "command": "cargo test --workspace tst_003_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-003-03",
+      "feature": "003",
+      "ac": "AC-003-03",
+      "tier": "contract",
+      "planned_path": "tests/features/003-storage-redb/TST-003-03.rs",
+      "fixture": "storage contract + crash recovery",
+      "command": "cargo test --workspace tst_003_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-003-04",
+      "feature": "003",
+      "ac": "AC-003-04",
+      "tier": "contract",
+      "planned_path": "tests/features/003-storage-redb/TST-003-04.rs",
+      "fixture": "storage contract + crash recovery",
+      "command": "cargo test --workspace tst_003_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-003-05",
+      "feature": "003",
+      "ac": "AC-003-05",
+      "tier": "contract",
+      "planned_path": "tests/features/003-storage-redb/TST-003-05.rs",
+      "fixture": "storage contract + crash recovery",
+      "command": "cargo test --workspace tst_003_05",
+      "status": "planned"
+    },
+    {
+      "id": "TST-003-06",
+      "feature": "003",
+      "ac": "AC-003-06",
+      "tier": "security",
+      "planned_path": "tests/features/003-storage-redb/TST-003-06.rs",
+      "fixture": "forced-kill recovery test",
+      "command": "cargo test --workspace tst_003_06",
+      "status": "planned"
+    },
+    {
+      "id": "TST-004-01",
+      "feature": "004",
+      "ac": "AC-004-01",
+      "tier": "contract",
+      "planned_path": "tests/features/004-provider-gateway/TST-004-01.rs",
+      "fixture": "fixture contract tests + mock provider",
+      "command": "cargo test --workspace tst_004_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-004-02",
+      "feature": "004",
+      "ac": "AC-004-02",
+      "tier": "contract",
+      "planned_path": "tests/features/004-provider-gateway/TST-004-02.rs",
+      "fixture": "fixture contract tests + mock provider",
+      "command": "cargo test --workspace tst_004_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-004-03",
+      "feature": "004",
+      "ac": "AC-004-03",
+      "tier": "contract",
+      "planned_path": "tests/features/004-provider-gateway/TST-004-03.rs",
+      "fixture": "fixture contract tests + mock provider",
+      "command": "cargo test --workspace tst_004_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-004-04",
+      "feature": "004",
+      "ac": "AC-004-04",
+      "tier": "contract",
+      "planned_path": "tests/features/004-provider-gateway/TST-004-04.rs",
+      "fixture": "fixture contract tests + mock provider",
+      "command": "cargo test --workspace tst_004_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-004-05",
+      "feature": "004",
+      "ac": "AC-004-05",
+      "tier": "contract",
+      "planned_path": "tests/features/004-provider-gateway/TST-004-05.rs",
+      "fixture": "fixture contract tests + mock provider",
+      "command": "cargo test --workspace tst_004_05",
+      "status": "planned"
+    },
+    {
+      "id": "TST-004-06",
+      "feature": "004",
+      "ac": "AC-004-06",
+      "tier": "contract",
+      "planned_path": "tests/features/004-provider-gateway/TST-004-06.rs",
+      "fixture": "fixture contract tests + mock provider",
+      "command": "cargo test --workspace tst_004_06",
+      "status": "planned"
+    },
+    {
+      "id": "TST-004-07",
+      "feature": "004",
+      "ac": "AC-004-07",
+      "tier": "contract",
+      "planned_path": "tests/features/004-provider-gateway/TST-004-07.rs",
+      "fixture": "recorded-fixture contract tests",
+      "command": "cargo test --workspace tst_004_07",
+      "status": "planned"
+    },
+    {
+      "id": "TST-004-08",
+      "feature": "004",
+      "ac": "AC-004-08",
+      "tier": "contract",
+      "planned_path": "tests/features/004-provider-gateway/TST-004-08.rs",
+      "fixture": "fuzzed stream parser tests",
+      "command": "cargo test --workspace tst_004_08",
+      "status": "planned"
+    },
+    {
+      "id": "TST-004-09",
+      "feature": "004",
+      "ac": "AC-004-09",
+      "tier": "contract",
+      "planned_path": "tests/features/004-provider-gateway/TST-004-09.rs",
+      "fixture": "end-to-end mock provider",
+      "command": "cargo test --workspace tst_004_09",
+      "status": "planned"
+    },
+    {
+      "id": "TST-004-10",
+      "feature": "004",
+      "ac": "AC-004-10",
+      "tier": "contract",
+      "planned_path": "tests/features/004-provider-gateway/TST-004-10.rs",
+      "fixture": "contract test",
+      "command": "cargo test --workspace tst_004_10",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-01",
+      "feature": "005",
+      "ac": "AC-005-01",
+      "tier": "contract",
+      "planned_path": "tests/features/005-account-connections/TST-005-01.rs",
+      "fixture": "per-level fixtures + forced-failure fallback",
+      "command": "cargo test --workspace tst_005_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-02",
+      "feature": "005",
+      "ac": "AC-005-02",
+      "tier": "contract",
+      "planned_path": "tests/features/005-account-connections/TST-005-02.rs",
+      "fixture": "per-level fixtures + forced-failure fallback",
+      "command": "cargo test --workspace tst_005_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-03",
+      "feature": "005",
+      "ac": "AC-005-03",
+      "tier": "contract",
+      "planned_path": "tests/features/005-account-connections/TST-005-03.rs",
+      "fixture": "per-level fixtures + forced-failure fallback",
+      "command": "cargo test --workspace tst_005_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-04",
+      "feature": "005",
+      "ac": "AC-005-04",
+      "tier": "contract",
+      "planned_path": "tests/features/005-account-connections/TST-005-04.rs",
+      "fixture": "per-level fixtures + forced-failure fallback",
+      "command": "cargo test --workspace tst_005_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-05",
+      "feature": "005",
+      "ac": "AC-005-05",
+      "tier": "contract",
+      "planned_path": "tests/features/005-account-connections/TST-005-05.rs",
+      "fixture": "per-level fixtures + forced-failure fallback",
+      "command": "cargo test --workspace tst_005_05",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-06",
+      "feature": "005",
+      "ac": "AC-005-06",
+      "tier": "contract",
+      "planned_path": "tests/features/005-account-connections/TST-005-06.rs",
+      "fixture": "per-level fixtures + forced-failure fallback",
+      "command": "cargo test --workspace tst_005_06",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-07",
+      "feature": "005",
+      "ac": "AC-005-07",
+      "tier": "contract",
+      "planned_path": "tests/features/005-account-connections/TST-005-07.rs",
+      "fixture": "per-level fixtures + forced-failure fallback",
+      "command": "cargo test --workspace tst_005_07",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-08",
+      "feature": "005",
+      "ac": "AC-005-08",
+      "tier": "contract",
+      "planned_path": "tests/features/005-account-connections/TST-005-08.rs",
+      "fixture": "per-level fixtures + forced-failure fallback",
+      "command": "cargo test --workspace tst_005_08",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-09",
+      "feature": "005",
+      "ac": "AC-005-09",
+      "tier": "contract",
+      "planned_path": "tests/features/005-account-connections/TST-005-09.rs",
+      "fixture": "per-level fixtures + forced-failure fallback",
+      "command": "cargo test --workspace tst_005_09",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-10",
+      "feature": "005",
+      "ac": "AC-005-10",
+      "tier": "contract",
+      "planned_path": "tests/features/005-account-connections/TST-005-10.rs",
+      "fixture": "per-level fixtures + forced-failure fallback",
+      "command": "cargo test --workspace tst_005_10",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-11",
+      "feature": "005",
+      "ac": "AC-005-11",
+      "tier": "contract",
+      "planned_path": "tests/features/005-account-connections/TST-005-11.rs",
+      "fixture": "per-level fixtures + forced-failure fallback",
+      "command": "cargo test --workspace tst_005_11",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-12",
+      "feature": "005",
+      "ac": "AC-005-12",
+      "tier": "contract",
+      "planned_path": "tests/features/005-account-connections/TST-005-12.rs",
+      "fixture": "per-level fixtures + forced-failure fallback",
+      "command": "cargo test --workspace tst_005_12",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-13",
+      "feature": "005",
+      "ac": "AC-005-13",
+      "tier": "contract",
+      "planned_path": "tests/features/005-account-connections/TST-005-13.rs",
+      "fixture": "per-level fixtures",
+      "command": "cargo test --workspace tst_005_13",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-14",
+      "feature": "005",
+      "ac": "AC-005-14",
+      "tier": "integration",
+      "planned_path": "tests/features/005-account-connections/TST-005-14.rs",
+      "fixture": "forced-failure fallback test",
+      "command": "cargo test --workspace tst_005_14",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-15",
+      "feature": "005",
+      "ac": "AC-005-15",
+      "tier": "integration",
+      "planned_path": "tests/features/005-account-connections/TST-005-15.rs",
+      "fixture": "two-account rotation test",
+      "command": "cargo test --workspace tst_005_15",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-16",
+      "feature": "005",
+      "ac": "AC-005-16",
+      "tier": "integration",
+      "planned_path": "tests/features/005-account-connections/TST-005-16.rs",
+      "fixture": "source-client integrity test",
+      "command": "cargo test --workspace tst_005_16",
+      "status": "planned"
+    },
+    {
+      "id": "TST-005-17",
+      "feature": "005",
+      "ac": "AC-005-17",
+      "tier": "integration",
+      "planned_path": "tests/features/005-account-connections/TST-005-17.rs",
+      "fixture": "release connectivity gate",
+      "command": "cargo test --workspace tst_005_17",
+      "status": "planned"
+    },
+    {
+      "id": "TST-006-01",
+      "feature": "006",
+      "ac": "AC-006-01",
+      "tier": "contract",
+      "planned_path": "tests/features/006-agent-runtime/TST-006-01.rs",
+      "fixture": "deterministic replay + cancel test",
+      "command": "cargo test --workspace tst_006_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-006-02",
+      "feature": "006",
+      "ac": "AC-006-02",
+      "tier": "contract",
+      "planned_path": "tests/features/006-agent-runtime/TST-006-02.rs",
+      "fixture": "deterministic replay + cancel test",
+      "command": "cargo test --workspace tst_006_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-006-03",
+      "feature": "006",
+      "ac": "AC-006-03",
+      "tier": "contract",
+      "planned_path": "tests/features/006-agent-runtime/TST-006-03.rs",
+      "fixture": "deterministic replay + cancel test",
+      "command": "cargo test --workspace tst_006_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-006-04",
+      "feature": "006",
+      "ac": "AC-006-04",
+      "tier": "contract",
+      "planned_path": "tests/features/006-agent-runtime/TST-006-04.rs",
+      "fixture": "deterministic replay + cancel test",
+      "command": "cargo test --workspace tst_006_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-006-05",
+      "feature": "006",
+      "ac": "AC-006-05",
+      "tier": "contract",
+      "planned_path": "tests/features/006-agent-runtime/TST-006-05.rs",
+      "fixture": "deterministic replay + cancel test",
+      "command": "cargo test --workspace tst_006_05",
+      "status": "planned"
+    },
+    {
+      "id": "TST-006-06",
+      "feature": "006",
+      "ac": "AC-006-06",
+      "tier": "performance",
+      "planned_path": "tests/features/006-agent-runtime/TST-006-06.rs",
+      "fixture": "context virtualization test",
+      "command": "cargo test --workspace tst_006_06",
+      "status": "planned"
+    },
+    {
+      "id": "TST-007-01",
+      "feature": "007",
+      "ac": "AC-007-01",
+      "tier": "integration",
+      "planned_path": "tests/features/007-tool-registry-mcp-acp/TST-007-01.rs",
+      "fixture": "tool schema + MCP integration tests",
+      "command": "cargo test --workspace tst_007_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-007-02",
+      "feature": "007",
+      "ac": "AC-007-02",
+      "tier": "integration",
+      "planned_path": "tests/features/007-tool-registry-mcp-acp/TST-007-02.rs",
+      "fixture": "tool schema + MCP integration tests",
+      "command": "cargo test --workspace tst_007_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-007-03",
+      "feature": "007",
+      "ac": "AC-007-03",
+      "tier": "integration",
+      "planned_path": "tests/features/007-tool-registry-mcp-acp/TST-007-03.rs",
+      "fixture": "tool schema + MCP integration tests",
+      "command": "cargo test --workspace tst_007_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-007-04",
+      "feature": "007",
+      "ac": "AC-007-04",
+      "tier": "integration",
+      "planned_path": "tests/features/007-tool-registry-mcp-acp/TST-007-04.rs",
+      "fixture": "tool schema + MCP integration tests",
+      "command": "cargo test --workspace tst_007_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-007-05",
+      "feature": "007",
+      "ac": "AC-007-05",
+      "tier": "contract",
+      "planned_path": "tests/features/007-tool-registry-mcp-acp/TST-007-05.rs",
+      "fixture": "schema fuzz test",
+      "command": "cargo test --workspace tst_007_05",
+      "status": "planned"
+    },
+    {
+      "id": "TST-007-06",
+      "feature": "007",
+      "ac": "AC-007-06",
+      "tier": "integration",
+      "planned_path": "tests/features/007-tool-registry-mcp-acp/TST-007-06.rs",
+      "fixture": "failure isolation test",
+      "command": "cargo test --workspace tst_007_06",
+      "status": "planned"
+    },
+    {
+      "id": "TST-008-01",
+      "feature": "008",
+      "ac": "AC-008-01",
+      "tier": "ui",
+      "planned_path": "tests/features/008-permissions-sandbox-killswitch/TST-008-01.rs",
+      "fixture": "sandbox suite + kill-switch timing",
+      "command": "cargo test --workspace tst_008_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-008-02",
+      "feature": "008",
+      "ac": "AC-008-02",
+      "tier": "ui",
+      "planned_path": "tests/features/008-permissions-sandbox-killswitch/TST-008-02.rs",
+      "fixture": "sandbox suite + kill-switch timing",
+      "command": "cargo test --workspace tst_008_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-008-03",
+      "feature": "008",
+      "ac": "AC-008-03",
+      "tier": "ui",
+      "planned_path": "tests/features/008-permissions-sandbox-killswitch/TST-008-03.rs",
+      "fixture": "sandbox suite + kill-switch timing",
+      "command": "cargo test --workspace tst_008_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-008-04",
+      "feature": "008",
+      "ac": "AC-008-04",
+      "tier": "ui",
+      "planned_path": "tests/features/008-permissions-sandbox-killswitch/TST-008-04.rs",
+      "fixture": "sandbox suite + kill-switch timing",
+      "command": "cargo test --workspace tst_008_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-008-05",
+      "feature": "008",
+      "ac": "AC-008-05",
+      "tier": "ui",
+      "planned_path": "tests/features/008-permissions-sandbox-killswitch/TST-008-05.rs",
+      "fixture": "sandbox escape suite",
+      "command": "cargo test --workspace tst_008_05",
+      "status": "planned"
+    },
+    {
+      "id": "TST-008-06",
+      "feature": "008",
+      "ac": "AC-008-06",
+      "tier": "security",
+      "planned_path": "tests/features/008-permissions-sandbox-killswitch/TST-008-06.rs",
+      "fixture": "kill-switch timing test",
+      "command": "cargo test --workspace tst_008_06",
+      "status": "planned"
+    },
+    {
+      "id": "TST-009-01",
+      "feature": "009",
+      "ac": "AC-009-01",
+      "tier": "ui",
+      "planned_path": "tests/features/009-session-workspace-ui/TST-009-01.rs",
+      "fixture": "UI snapshot + virtualization test",
+      "command": "cargo test --workspace tst_009_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-009-02",
+      "feature": "009",
+      "ac": "AC-009-02",
+      "tier": "ui",
+      "planned_path": "tests/features/009-session-workspace-ui/TST-009-02.rs",
+      "fixture": "UI snapshot + virtualization test",
+      "command": "cargo test --workspace tst_009_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-009-03",
+      "feature": "009",
+      "ac": "AC-009-03",
+      "tier": "ui",
+      "planned_path": "tests/features/009-session-workspace-ui/TST-009-03.rs",
+      "fixture": "UI snapshot + virtualization test",
+      "command": "cargo test --workspace tst_009_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-009-04",
+      "feature": "009",
+      "ac": "AC-009-04",
+      "tier": "performance",
+      "planned_path": "tests/features/009-session-workspace-ui/TST-009-04.rs",
+      "fixture": "virtualization performance test",
+      "command": "cargo test --workspace tst_009_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-009-05",
+      "feature": "009",
+      "ac": "AC-009-05",
+      "tier": "integration",
+      "planned_path": "tests/features/009-session-workspace-ui/TST-009-05.rs",
+      "fixture": "session persistence test",
+      "command": "cargo test --workspace tst_009_05",
+      "status": "planned"
+    },
+    {
+      "id": "TST-010-01",
+      "feature": "010",
+      "ac": "AC-010-01",
+      "tier": "docs",
+      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-01.rs",
+      "fixture": "browser dock + responsive matrix",
+      "command": "cargo test --workspace tst_010_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-010-02",
+      "feature": "010",
+      "ac": "AC-010-02",
+      "tier": "docs",
+      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-02.rs",
+      "fixture": "browser dock + responsive matrix",
+      "command": "cargo test --workspace tst_010_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-010-03",
+      "feature": "010",
+      "ac": "AC-010-03",
+      "tier": "docs",
+      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-03.rs",
+      "fixture": "browser dock + responsive matrix",
+      "command": "cargo test --workspace tst_010_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-010-04",
+      "feature": "010",
+      "ac": "AC-010-04",
+      "tier": "docs",
+      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-04.rs",
+      "fixture": "browser dock + responsive matrix",
+      "command": "cargo test --workspace tst_010_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-010-05",
+      "feature": "010",
+      "ac": "AC-010-05",
+      "tier": "docs",
+      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-05.rs",
+      "fixture": "browser dock + responsive matrix",
+      "command": "cargo test --workspace tst_010_05",
+      "status": "planned"
+    },
+    {
+      "id": "TST-010-06",
+      "feature": "010",
+      "ac": "AC-010-06",
+      "tier": "docs",
+      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-06.rs",
+      "fixture": "browser dock + responsive matrix",
+      "command": "cargo test --workspace tst_010_06",
+      "status": "planned"
+    },
+    {
+      "id": "TST-010-07",
+      "feature": "010",
+      "ac": "AC-010-07",
+      "tier": "docs",
+      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-07.rs",
+      "fixture": "browser dock + responsive matrix",
+      "command": "cargo test --workspace tst_010_07",
+      "status": "planned"
+    },
+    {
+      "id": "TST-010-08",
+      "feature": "010",
+      "ac": "AC-010-08",
+      "tier": "docs",
+      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-08.rs",
+      "fixture": "browser dock + responsive matrix",
+      "command": "cargo test --workspace tst_010_08",
+      "status": "planned"
+    },
+    {
+      "id": "TST-010-09",
+      "feature": "010",
+      "ac": "AC-010-09",
+      "tier": "e2e",
+      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-09.rs",
+      "fixture": "end-to-end web demo",
+      "command": "cargo test --workspace tst_010_09",
+      "status": "planned"
+    },
+    {
+      "id": "TST-011-01",
+      "feature": "011",
+      "ac": "AC-011-01",
+      "tier": "integration",
+      "planned_path": "tests/features/011-android-runtime/TST-011-01.rs",
+      "fixture": "AVD + physical-device matrix",
+      "command": "cargo test --workspace tst_011_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-011-02",
+      "feature": "011",
+      "ac": "AC-011-02",
+      "tier": "integration",
+      "planned_path": "tests/features/011-android-runtime/TST-011-02.rs",
+      "fixture": "AVD + physical-device matrix",
+      "command": "cargo test --workspace tst_011_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-011-03",
+      "feature": "011",
+      "ac": "AC-011-03",
+      "tier": "integration",
+      "planned_path": "tests/features/011-android-runtime/TST-011-03.rs",
+      "fixture": "AVD + physical-device matrix",
+      "command": "cargo test --workspace tst_011_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-011-04",
+      "feature": "011",
+      "ac": "AC-011-04",
+      "tier": "integration",
+      "planned_path": "tests/features/011-android-runtime/TST-011-04.rs",
+      "fixture": "AVD + physical-device matrix",
+      "command": "cargo test --workspace tst_011_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-011-05",
+      "feature": "011",
+      "ac": "AC-011-05",
+      "tier": "integration",
+      "planned_path": "tests/features/011-android-runtime/TST-011-05.rs",
+      "fixture": "AVD + physical-device matrix",
+      "command": "cargo test --workspace tst_011_05",
+      "status": "planned"
+    },
+    {
+      "id": "TST-011-06",
+      "feature": "011",
+      "ac": "AC-011-06",
+      "tier": "integration",
+      "planned_path": "tests/features/011-android-runtime/TST-011-06.rs",
+      "fixture": "AVD + physical-device matrix",
+      "command": "cargo test --workspace tst_011_06",
+      "status": "planned"
+    },
+    {
+      "id": "TST-011-07",
+      "feature": "011",
+      "ac": "AC-011-07",
+      "tier": "integration",
+      "planned_path": "tests/features/011-android-runtime/TST-011-07.rs",
+      "fixture": "AVD + physical-device matrix",
+      "command": "cargo test --workspace tst_011_07",
+      "status": "planned"
+    },
+    {
+      "id": "TST-011-08",
+      "feature": "011",
+      "ac": "AC-011-08",
+      "tier": "integration",
+      "planned_path": "tests/features/011-android-runtime/TST-011-08.rs",
+      "fixture": "AVD + physical-device matrix",
+      "command": "cargo test --workspace tst_011_08",
+      "status": "planned"
+    },
+    {
+      "id": "TST-011-09",
+      "feature": "011",
+      "ac": "AC-011-09",
+      "tier": "e2e",
+      "planned_path": "tests/features/011-android-runtime/TST-011-09.rs",
+      "fixture": "no-virtualization end-to-end",
+      "command": "cargo test --workspace tst_011_09",
+      "status": "planned"
+    },
+    {
+      "id": "TST-012-01",
+      "feature": "012",
+      "ac": "AC-012-01",
+      "tier": "e2e",
+      "planned_path": "tests/features/012-ios-runtime/TST-012-01.rs",
+      "fixture": "simctl + remote-Mac demo",
+      "command": "cargo test --workspace tst_012_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-012-02",
+      "feature": "012",
+      "ac": "AC-012-02",
+      "tier": "e2e",
+      "planned_path": "tests/features/012-ios-runtime/TST-012-02.rs",
+      "fixture": "simctl + remote-Mac demo",
+      "command": "cargo test --workspace tst_012_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-012-03",
+      "feature": "012",
+      "ac": "AC-012-03",
+      "tier": "e2e",
+      "planned_path": "tests/features/012-ios-runtime/TST-012-03.rs",
+      "fixture": "simctl + remote-Mac demo",
+      "command": "cargo test --workspace tst_012_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-012-04",
+      "feature": "012",
+      "ac": "AC-012-04",
+      "tier": "e2e",
+      "planned_path": "tests/features/012-ios-runtime/TST-012-04.rs",
+      "fixture": "simctl + remote-Mac demo",
+      "command": "cargo test --workspace tst_012_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-012-05",
+      "feature": "012",
+      "ac": "AC-012-05",
+      "tier": "e2e",
+      "planned_path": "tests/features/012-ios-runtime/TST-012-05.rs",
+      "fixture": "simctl + remote-Mac demo",
+      "command": "cargo test --workspace tst_012_05",
+      "status": "planned"
+    },
+    {
+      "id": "TST-012-06",
+      "feature": "012",
+      "ac": "AC-012-06",
+      "tier": "e2e",
+      "planned_path": "tests/features/012-ios-runtime/TST-012-06.rs",
+      "fixture": "remote-Mac end-to-end",
+      "command": "cargo test --workspace tst_012_06",
+      "status": "planned"
+    },
+    {
+      "id": "TST-013-01",
+      "feature": "013",
+      "ac": "AC-013-01",
+      "tier": "security",
+      "planned_path": "tests/features/013-skills-marketplace/TST-013-01.rs",
+      "fixture": "skill load + trust tests",
+      "command": "cargo test --workspace tst_013_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-013-02",
+      "feature": "013",
+      "ac": "AC-013-02",
+      "tier": "security",
+      "planned_path": "tests/features/013-skills-marketplace/TST-013-02.rs",
+      "fixture": "skill load + trust tests",
+      "command": "cargo test --workspace tst_013_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-013-03",
+      "feature": "013",
+      "ac": "AC-013-03",
+      "tier": "integration",
+      "planned_path": "tests/features/013-skills-marketplace/TST-013-03.rs",
+      "fixture": "permission-escalation test",
+      "command": "cargo test --workspace tst_013_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-014-01",
+      "feature": "014",
+      "ac": "AC-014-01",
+      "tier": "e2e",
+      "planned_path": "tests/features/014-agent-teams/TST-014-01.rs",
+      "fixture": "team orchestration demo",
+      "command": "cargo test --workspace tst_014_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-014-02",
+      "feature": "014",
+      "ac": "AC-014-02",
+      "tier": "e2e",
+      "planned_path": "tests/features/014-agent-teams/TST-014-02.rs",
+      "fixture": "team orchestration demo",
+      "command": "cargo test --workspace tst_014_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-014-03",
+      "feature": "014",
+      "ac": "AC-014-03",
+      "tier": "e2e",
+      "planned_path": "tests/features/014-agent-teams/TST-014-03.rs",
+      "fixture": "team orchestration demo",
+      "command": "cargo test --workspace tst_014_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-014-04",
+      "feature": "014",
+      "ac": "AC-014-04",
+      "tier": "e2e",
+      "planned_path": "tests/features/014-agent-teams/TST-014-04.rs",
+      "fixture": "three-agent demo",
+      "command": "cargo test --workspace tst_014_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-015-01",
+      "feature": "015",
+      "ac": "AC-015-01",
+      "tier": "integration",
+      "planned_path": "tests/features/015-automations/TST-015-01.rs",
+      "fixture": "headless automation run",
+      "command": "cargo test --workspace tst_015_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-015-02",
+      "feature": "015",
+      "ac": "AC-015-02",
+      "tier": "integration",
+      "planned_path": "tests/features/015-automations/TST-015-02.rs",
+      "fixture": "headless automation run",
+      "command": "cargo test --workspace tst_015_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-015-03",
+      "feature": "015",
+      "ac": "AC-015-03",
+      "tier": "integration",
+      "planned_path": "tests/features/015-automations/TST-015-03.rs",
+      "fixture": "missed-run test",
+      "command": "cargo test --workspace tst_015_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-016-01",
+      "feature": "016",
+      "ac": "AC-016-01",
+      "tier": "contract",
+      "planned_path": "tests/features/016-office-documents/TST-016-01.rs",
+      "fixture": "round-trip fidelity fixtures",
+      "command": "cargo test --workspace tst_016_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-016-02",
+      "feature": "016",
+      "ac": "AC-016-02",
+      "tier": "contract",
+      "planned_path": "tests/features/016-office-documents/TST-016-02.rs",
+      "fixture": "round-trip fidelity fixtures",
+      "command": "cargo test --workspace tst_016_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-016-03",
+      "feature": "016",
+      "ac": "AC-016-03",
+      "tier": "integration",
+      "planned_path": "tests/features/016-office-documents/TST-016-03.rs",
+      "fixture": "template round-trip",
+      "command": "cargo test --workspace tst_016_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-017-01",
+      "feature": "017",
+      "ac": "AC-017-01",
+      "tier": "e2e",
+      "planned_path": "tests/features/017-scientific-writing/TST-017-01.rs",
+      "fixture": "compiled paper demo",
+      "command": "cargo test --workspace tst_017_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-017-02",
+      "feature": "017",
+      "ac": "AC-017-02",
+      "tier": "e2e",
+      "planned_path": "tests/features/017-scientific-writing/TST-017-02.rs",
+      "fixture": "compiled paper demo",
+      "command": "cargo test --workspace tst_017_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-017-03",
+      "feature": "017",
+      "ac": "AC-017-03",
+      "tier": "contract",
+      "planned_path": "tests/features/017-scientific-writing/TST-017-03.rs",
+      "fixture": "citation fixture",
+      "command": "cargo test --workspace tst_017_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-018-01",
+      "feature": "018",
+      "ac": "AC-018-01",
+      "tier": "integration",
+      "planned_path": "tests/features/018-code-intelligence/TST-018-01.rs",
+      "fixture": "symbol/call-graph queries",
+      "command": "cargo test --workspace tst_018_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-018-02",
+      "feature": "018",
+      "ac": "AC-018-02",
+      "tier": "integration",
+      "planned_path": "tests/features/018-code-intelligence/TST-018-02.rs",
+      "fixture": "symbol/call-graph queries",
+      "command": "cargo test --workspace tst_018_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-018-03",
+      "feature": "018",
+      "ac": "AC-018-03",
+      "tier": "contract",
+      "planned_path": "tests/features/018-code-intelligence/TST-018-03.rs",
+      "fixture": "scale fixture",
+      "command": "cargo test --workspace tst_018_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-019-01",
+      "feature": "019",
+      "ac": "AC-019-01",
+      "tier": "integration",
+      "planned_path": "tests/features/019-voice-input/TST-019-01.rs",
+      "fixture": "local dictation test",
+      "command": "cargo test --workspace tst_019_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-019-02",
+      "feature": "019",
+      "ac": "AC-019-02",
+      "tier": "integration",
+      "planned_path": "tests/features/019-voice-input/TST-019-02.rs",
+      "fixture": "network audit",
+      "command": "cargo test --workspace tst_019_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-020-01",
+      "feature": "020",
+      "ac": "AC-020-01",
+      "tier": "integration",
+      "planned_path": "tests/features/020-packaging-updates-telemetry/TST-020-01.rs",
+      "fixture": "installer + update rollback",
+      "command": "cargo test --workspace tst_020_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-020-02",
+      "feature": "020",
+      "ac": "AC-020-02",
+      "tier": "integration",
+      "planned_path": "tests/features/020-packaging-updates-telemetry/TST-020-02.rs",
+      "fixture": "installer + update rollback",
+      "command": "cargo test --workspace tst_020_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-020-03",
+      "feature": "020",
+      "ac": "AC-020-03",
+      "tier": "integration",
+      "planned_path": "tests/features/020-packaging-updates-telemetry/TST-020-03.rs",
+      "fixture": "tampered-update test",
+      "command": "cargo test --workspace tst_020_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-022-01",
+      "feature": "022",
+      "ac": "AC-022-01",
+      "tier": "integration",
+      "planned_path": "tests/features/022-custom-adapters/TST-022-01.rs",
+      "fixture": "custom adapter streaming + restart",
+      "command": "cargo test --workspace tst_022_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-022-02",
+      "feature": "022",
+      "ac": "AC-022-02",
+      "tier": "integration",
+      "planned_path": "tests/features/022-custom-adapters/TST-022-02.rs",
+      "fixture": "custom adapter streaming + restart",
+      "command": "cargo test --workspace tst_022_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-022-03",
+      "feature": "022",
+      "ac": "AC-022-03",
+      "tier": "integration",
+      "planned_path": "tests/features/022-custom-adapters/TST-022-03.rs",
+      "fixture": "custom adapter streaming + restart",
+      "command": "cargo test --workspace tst_022_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-022-04",
+      "feature": "022",
+      "ac": "AC-022-04",
+      "tier": "integration",
+      "planned_path": "tests/features/022-custom-adapters/TST-022-04.rs",
+      "fixture": "restart persistence test",
+      "command": "cargo test --workspace tst_022_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-023-01",
+      "feature": "023",
+      "ac": "AC-023-01",
+      "tier": "e2e",
+      "planned_path": "tests/features/023-degradation-continuity/TST-023-01.rs",
+      "fixture": "network-pull end-to-end",
+      "command": "cargo test --workspace tst_023_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-023-02",
+      "feature": "023",
+      "ac": "AC-023-02",
+      "tier": "e2e",
+      "planned_path": "tests/features/023-degradation-continuity/TST-023-02.rs",
+      "fixture": "network-pull end-to-end",
+      "command": "cargo test --workspace tst_023_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-023-03",
+      "feature": "023",
+      "ac": "AC-023-03",
+      "tier": "e2e",
+      "planned_path": "tests/features/023-degradation-continuity/TST-023-03.rs",
+      "fixture": "network-pull end-to-end",
+      "command": "cargo test --workspace tst_023_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-023-04",
+      "feature": "023",
+      "ac": "AC-023-04",
+      "tier": "e2e",
+      "planned_path": "tests/features/023-degradation-continuity/TST-023-04.rs",
+      "fixture": "network-pull end-to-end",
+      "command": "cargo test --workspace tst_023_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-023-05",
+      "feature": "023",
+      "ac": "AC-023-05",
+      "tier": "e2e",
+      "planned_path": "tests/features/023-degradation-continuity/TST-023-05.rs",
+      "fixture": "network-pull end-to-end",
+      "command": "cargo test --workspace tst_023_05",
+      "status": "planned"
+    },
+    {
+      "id": "TST-024-01",
+      "feature": "024",
+      "ac": "AC-024-01",
+      "tier": "docs",
+      "planned_path": "tests/features/024-provider-connection-playbooks/TST-024-01.rs",
+      "fixture": "fixture defined in the feature plan",
+      "command": "cargo test --workspace tst_024_01",
+      "status": "planned"
+    },
+    {
+      "id": "TST-024-02",
+      "feature": "024",
+      "ac": "AC-024-02",
+      "tier": "docs",
+      "planned_path": "tests/features/024-provider-connection-playbooks/TST-024-02.rs",
+      "fixture": "doc test + review",
+      "command": "cargo test --workspace tst_024_02",
+      "status": "planned"
+    },
+    {
+      "id": "TST-024-03",
+      "feature": "024",
+      "ac": "AC-024-03",
+      "tier": "contract",
+      "planned_path": "tests/features/024-provider-connection-playbooks/TST-024-03.rs",
+      "fixture": "contract fixture",
+      "command": "cargo test --workspace tst_024_03",
+      "status": "planned"
+    },
+    {
+      "id": "TST-024-04",
+      "feature": "024",
+      "ac": "AC-024-04",
+      "tier": "security",
+      "planned_path": "tests/features/024-provider-connection-playbooks/TST-024-04.rs",
+      "fixture": "secret scan",
+      "command": "cargo test --workspace tst_024_04",
+      "status": "planned"
+    },
+    {
+      "id": "TST-024-05",
+      "feature": "024",
+      "ac": "AC-024-05",
+      "tier": "ui",
+      "planned_path": "tests/features/024-provider-connection-playbooks/TST-024-05.rs",
+      "fixture": "doc test + UI test",
+      "command": "cargo test --workspace tst_024_05",
+      "status": "planned"
+    },
+    {
+      "id": "TST-024-06",
+      "feature": "024",
+      "ac": "AC-024-06",
+      "tier": "docs",
+      "planned_path": "tests/features/024-provider-connection-playbooks/TST-024-06.rs",
+      "fixture": "doc test + review",
+      "command": "cargo test --workspace tst_024_06",
+      "status": "planned"
+    },
+    {
+      "id": "TST-024-07",
+      "feature": "024",
+      "ac": "AC-024-07",
+      "tier": "docs",
+      "planned_path": "tests/features/024-provider-connection-playbooks/TST-024-07.rs",
+      "fixture": "doc test + review",
+      "command": "cargo test --workspace tst_024_07",
+      "status": "planned"
+    }
+  ]
+}

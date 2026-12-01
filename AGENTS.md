@@ -13,7 +13,10 @@ constitution wins. The governing product and process specification is
 4. [`.specs/assumptions.md`](.specs/assumptions.md) — recorded assumptions; never silently contradict one.
 5. [`.specs/backlog.json`](.specs/backlog.json) — machine-readable features, requirements, ACs, tasks, gates.
 6. [`.specs/plan/delivery-plan.md`](.specs/plan/delivery-plan.md) — what will be built, in what order.
-7. For any code change: feature `spec.md` → `plan.md` → `tasks.md` first, then the code.
+7. [`.specs/process/handoff.md`](.specs/process/handoff.md) — current state and the ready-to-paste prompt.
+8. [`.specs/plan/m0-tasks.md`](.specs/plan/m0-tasks.md) before any M0 code.
+9. For any code change: feature `spec.md` → `plan.md` → `tasks.md` first, then the code.
+10. Before claiming DONE: the AC test in [`.specs/quality/test-plan.md`](.specs/quality/test-plan.md) passes and a row is appended to [`.specs/quality/evidence-ledger.jsonl`](.specs/quality/evidence-ledger.jsonl).
 
 ## SDD contract
 
