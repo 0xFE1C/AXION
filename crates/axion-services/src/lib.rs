@@ -17,6 +17,7 @@ pub mod chat;
 pub mod checkpoints;
 pub mod context;
 pub mod dag;
+pub mod degradation;
 pub mod extensions;
 pub mod ipc;
 pub mod killswitch;

@@ -1,0 +1,20 @@
+
+running 5 tests
+TST-008-03 platform guarantee: [linux / Enforced] Linux Sandbox: Enforced (kernel 7.3.6-arch1-1, Landlock + no_new_privs + netns + isolated HOME/egress)
+TST-008-04 report: Kill switch (Ctrl+Shift+Esc) halted 1 agent(s), 1 tool(s), 1 emulator(s), 1 browser(s), 1 OS pid(s) in 14 ms.
+test tst_008_01_scoped_rules_evaluate_and_log_decisions ... ok
+test tst_008_05_escape_attempt_suite_blocked_and_audited_without_secrets ... ok
+test tst_008_04_kill_switch_stops_all_subsystems_and_reports ... ok
+test tst_008_03_platform_sandbox_egress_allowlist_and_ui_guarantee ... ok
+TST-008-06 stubborn tree kill: elapsed=167ms terminated=[107159, 107162, 107163, 107164] escalated=[107159]
+test tst_008_06_kill_switch_terminates_stubborn_process_tree_under_1s ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+
+running 2 tests
+test s06_expanded_cross_os_escape_attempts_blocked_and_audited_redacted ... ok
+test s06_sandbox_isolates_home_scrubs_secrets_and_enforces_os_hardening ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+

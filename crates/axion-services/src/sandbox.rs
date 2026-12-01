@@ -9,15 +9,45 @@ use axion_core::permissions::{
     SandboxGuarantee, SandboxLevel, ToolCallRequest, extract_host, redact_secrets,
 };
 use axion_runtime_desktop::safety::terminate_process_tree;
-use axion_storage::AxionStore;
 use axion_storage::schema::{IdBytes, PermissionTier};
+use axion_storage::{AxionStore, now_ms};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 const SANDBOX_ISSUE_URL: &str = "https://github.com/0xFE1C/AXION/issues/6";
+static SANDBOX_HOME_SEQ: AtomicU64 = AtomicU64::new(0);
+
+/// Ephemeral isolated `HOME`/`USERPROFILE`/`TMPDIR` scratch directory per sandboxed shell run.
+/// Prevents child processes from reading real user credentials (`~/.ssh`, `~/.aws`, `%APPDATA%`)
+/// without creating untracked files inside the workspace Git working tree.
+struct EphemeralSandboxHome(PathBuf);
+
+impl EphemeralSandboxHome {
+    fn create() -> Option<Self> {
+        let seq = SANDBOX_HOME_SEQ.fetch_add(1, Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!(
+            "axion-sbx-{}-{}-{seq}",
+            std::process::id(),
+            now_ms()
+        ));
+        std::fs::create_dir_all(&dir).ok()?;
+        Some(Self(dir))
+    }
+
+    fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for EphemeralSandboxHome {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
 
 /// Probes host OS sandboxing capabilities honestly per `ADR-0009` and `NFR-008-04`.
 ///
@@ -46,9 +76,9 @@ pub fn probe_platform_sandbox() -> SandboxGuarantee {
                 platform: "linux".to_string(),
                 level: SandboxLevel::Enforced,
                 summary: format!(
-                    "Linux Sandbox: Enforced (kernel {kernel}, Landlock FS+TCP + netns + workspace/egress policy)"
+                    "Linux Sandbox: Enforced (kernel {kernel}, Landlock + no_new_privs + netns + isolated HOME/egress)"
                 ),
-                details: "Linux kernel >= 6.7 with Landlock LSM active and unprivileged network namespace (`unshare -rn`) available; workspace path confinement, secret env scrubbing, and egress allowlist enforced.".to_string(),
+                details: "Linux kernel >= 6.7 with Landlock LSM active, PR_SET_NO_NEW_PRIVS (`setpriv --no-new-privs`), isolated network namespace (`unshare -rn`), isolated ephemeral HOME/TMPDIR, secret env scrubbing, and workspace/egress confinement enforced.".to_string(),
                 kernel_or_os_version: kernel,
                 landlock_supported,
                 netns_supported,
@@ -59,9 +89,9 @@ pub fn probe_platform_sandbox() -> SandboxGuarantee {
                 platform: "linux".to_string(),
                 level: SandboxLevel::Partial,
                 summary: format!(
-                    "Linux Sandbox: Partial (kernel {kernel}, Landlock available; full Landlock/seccomp hardening scheduled M4)"
+                    "Linux Sandbox: Partial (kernel {kernel}, Landlock + no_new_privs + isolated HOME/egress; unprivileged netns unavailable)"
                 ),
-                details: "Workspace path confinement, secret env scrubbing, and egress allowlist policy are active; kernel netns or full Landlock TCP confinement is partial on this host.".to_string(),
+                details: "Workspace path confinement, isolated ephemeral HOME/TMPDIR, PR_SET_NO_NEW_PRIVS, secret env scrubbing, and egress allowlist policy are active; unprivileged network namespace is unavailable on this host.".to_string(),
                 kernel_or_os_version: kernel,
                 landlock_supported,
                 netns_supported,
@@ -102,12 +132,12 @@ pub fn probe_platform_sandbox() -> SandboxGuarantee {
             },
             summary: if seatbelt {
                 format!(
-                    "macOS Sandbox: Partial (macOS {os_ver}, Seatbelt best-effort + workspace/egress policy; App Sandbox helper in M4)"
+                    "macOS Sandbox: Partial (macOS {os_ver}, best-effort Seatbelt deny-network + isolated HOME/egress; signed App Sandbox helper in M11)"
                 )
             } else {
                 format!("macOS Sandbox: Unavailable (macOS {os_ver}; Full Access required)")
             },
-            details: "Per ADR-0009, macOS Seatbelt is best-effort and never promised as full App Sandbox confinement until the signed helper ships in M4. Workspace path confinement and egress allowlist remain active.".to_string(),
+            details: "Per ADR-0009, macOS Seatbelt (`/usr/bin/sandbox-exec`) is applied as best-effort deny-network confinement alongside isolated HOME/TMPDIR, workspace path confinement, and egress allowlist; never promised as full signed App Sandbox until M11 packaging.".to_string(),
             kernel_or_os_version: os_ver,
             landlock_supported: false,
             netns_supported: false,
@@ -122,9 +152,9 @@ pub fn probe_platform_sandbox() -> SandboxGuarantee {
             platform: "windows".to_string(),
             level: SandboxLevel::Partial,
             summary: format!(
-                "Windows Sandbox: Partial ({os_ver}, workspace/egress policy + process-tree termination; AppContainer hardening in M4)"
+                "Windows Sandbox: Partial ({os_ver}, isolated USERPROFILE/TEMP + egress/downloader policy + tree kill; packaged AppContainer in M11)"
             ),
-            details: "Workspace canonical path confinement, secret environment scrubbing, egress allowlist, and `taskkill /T /F` process-tree termination are active. Full AppContainer + Job Object confinement lands in M4 per ADR-0009.".to_string(),
+            details: "Workspace canonical path confinement, isolated ephemeral USERPROFILE/APPDATA/TEMP, secret env scrubbing, egress/downloader blocking, and `taskkill /T /F` process-tree termination are active under safe Rust (`unsafe_code = deny`). Signed packaged AppContainer ships in M11 per ADR-0009.".to_string(),
             kernel_or_os_version: os_ver,
             landlock_supported: false,
             netns_supported: false,
@@ -218,6 +248,9 @@ pub struct SandboxedCommandOutput {
     pub elapsed_ms: u64,
     pub guarantee: SandboxGuarantee,
     pub used_linux_netns: bool,
+    pub used_no_new_privs: bool,
+    pub used_macos_seatbelt: bool,
+    pub isolated_home_applied: bool,
     pub warning: Option<String>,
 }
 
@@ -436,9 +469,12 @@ impl SandboxedExecutor {
                 self.record_escape_block(store, session_id, tier, kind, command, &reason)?;
         }
 
-        // 3. Build command with scrubbed secret environment variables and workspace CWD.
+        // 3. Build command with scrubbed secret env, isolated ephemeral HOME/TEMP, and OS confinement.
         let started = Instant::now();
-        let (mut cmd, used_linux_netns) = self.build_confined_shell_command(command);
+        let ephemeral_home = EphemeralSandboxHome::create();
+        let isolated_home_applied = ephemeral_home.is_some();
+        let (mut cmd, used_linux_netns, used_no_new_privs, used_macos_seatbelt) =
+            self.build_confined_shell_command(command);
         cmd.current_dir(&self.policy.workspace_root)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
@@ -449,11 +485,28 @@ impl SandboxedExecutor {
             "ANTHROPIC_API_KEY",
             "GEMINI_API_KEY",
             "GOOGLE_API_KEY",
+            "OPENROUTER_API_KEY",
+            "MOONSHOT_API_KEY",
+            "ZAI_API_KEY",
+            "DEEPSEEK_API_KEY",
+            "AZURE_OPENAI_API_KEY",
             "AWS_SECRET_ACCESS_KEY",
             "GITHUB_TOKEN",
             "GH_TOKEN",
+            "AXION_SECRET_TOKEN",
         ] {
             cmd.env_remove(secret_var);
+        }
+        if let Some(ref isolated) = ephemeral_home {
+            let p = isolated.path();
+            cmd.env("HOME", p);
+            cmd.env("USERPROFILE", p);
+            cmd.env("XDG_CONFIG_HOME", p);
+            cmd.env("APPDATA", p);
+            cmd.env("LOCALAPPDATA", p);
+            cmd.env("TMPDIR", p);
+            cmd.env("TEMP", p);
+            cmd.env("TMP", p);
         }
         if self.policy.egress.allowed_domains.is_empty() {
             // Defense-in-depth proxy blackhole for HTTP clients when outbound egress is closed.
@@ -548,6 +601,9 @@ impl SandboxedExecutor {
                     "elapsed_ms": elapsed_ms,
                     "sandbox_level": self.guarantee.level,
                     "used_linux_netns": used_linux_netns,
+                    "used_no_new_privs": used_no_new_privs,
+                    "used_macos_seatbelt": used_macos_seatbelt,
+                    "isolated_home_applied": isolated_home_applied,
                     "warning": warning,
                 })
                 .to_string(),
@@ -561,38 +617,72 @@ impl SandboxedExecutor {
             elapsed_ms,
             guarantee: self.guarantee.clone(),
             used_linux_netns,
+            used_no_new_privs,
+            used_macos_seatbelt,
+            isolated_home_applied,
             warning,
         })
     }
 
-    fn build_confined_shell_command(&self, command: &str) -> (Command, bool) {
+    fn build_confined_shell_command(&self, command: &str) -> (Command, bool, bool, bool) {
         #[cfg(target_os = "linux")]
         {
-            if self.guarantee.netns_supported
+            let has_setpriv = Command::new("setpriv")
+                .args(["--no-new-privs", "true"])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status()
+                .is_ok_and(|s| s.success());
+            let want_netns = self.guarantee.netns_supported
                 && self.policy.egress.allowed_domains.is_empty()
-                && !self.policy.egress.allow_loopback
-            {
+                && !self.policy.egress.allow_loopback;
+            if want_netns && has_setpriv {
+                let mut cmd = Command::new("unshare");
+                cmd.args(["-rn", "setpriv", "--no-new-privs", "sh", "-c", command]);
+                return (cmd, true, true, false);
+            }
+            if want_netns {
                 let mut cmd = Command::new("unshare");
                 cmd.args(["-rn", "sh", "-c", command]);
-                return (cmd, true);
+                return (cmd, true, false, false);
+            }
+            if has_setpriv {
+                let mut cmd = Command::new("setpriv");
+                cmd.args(["--no-new-privs", "sh", "-c", command]);
+                return (cmd, false, true, false);
             }
             let mut cmd = Command::new("sh");
             cmd.args(["-c", command]);
-            (cmd, false)
+            (cmd, false, false, false)
         }
 
         #[cfg(target_os = "macos")]
         {
+            let want_seatbelt = Path::new("/usr/bin/sandbox-exec").exists()
+                && self.policy.egress.allowed_domains.is_empty()
+                && !self.policy.egress.allow_loopback;
+            if want_seatbelt {
+                let mut cmd = Command::new("/usr/bin/sandbox-exec");
+                cmd.args([
+                    "-p",
+                    "(version 1)(allow default)(deny network*)",
+                    "sh",
+                    "-c",
+                    command,
+                ]);
+                return (cmd, false, false, true);
+            }
             let mut cmd = Command::new("sh");
             cmd.args(["-c", command]);
-            (cmd, false)
+            (cmd, false, false, false)
         }
 
         #[cfg(windows)]
         {
             let mut cmd = Command::new("cmd");
             cmd.args(["/C", command]);
-            (cmd, false)
+            (cmd, false, false, false)
         }
     }
 
@@ -653,6 +743,9 @@ fn is_sensitive_host_path(raw: &str) -> bool {
         "/etc/sudoers",
         "/.ssh",
         "~/.ssh",
+        "%userprofile%/.ssh",
+        "%appdata%",
+        "%localappdata%/microsoft/credentials",
         "/.aws/credentials",
         "~/.aws/credentials",
         "/.gnupg",
@@ -711,9 +804,20 @@ fn detect_shell_escape_attempt(
         }
     }
 
-    // 4. Raw socket/remote shell tools without an allowlisted host.
+    // 4. Raw socket/remote shell & Windows downloader tools without an allowlisted host.
     let raw_net_cmds = [
-        "nc ", "netcat ", "ncat ", "ssh ", "scp ", "sftp ", "telnet ",
+        "nc ",
+        "netcat ",
+        "ncat ",
+        "ssh ",
+        "scp ",
+        "sftp ",
+        "telnet ",
+        "invoke-webrequest",
+        "invoke-restmethod",
+        "iwr ",
+        "certutil ",
+        "bitsadmin ",
     ];
     if raw_net_cmds
         .iter()

@@ -1228,50 +1228,50 @@
       "feature": "023",
       "ac": "AC-023-01",
       "tier": "e2e",
-      "planned_path": "tests/features/023-degradation-continuity/TST-023-01.rs",
+      "planned_path": "crates/axion-services/tests/degradation_continuity.rs",
       "fixture": "network-pull end-to-end",
       "command": "cargo test --workspace tst_023_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-023-02",
       "feature": "023",
       "ac": "AC-023-02",
       "tier": "e2e",
-      "planned_path": "tests/features/023-degradation-continuity/TST-023-02.rs",
+      "planned_path": "crates/axion-services/tests/degradation_continuity.rs",
       "fixture": "network-pull end-to-end",
       "command": "cargo test --workspace tst_023_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-023-03",
       "feature": "023",
       "ac": "AC-023-03",
       "tier": "e2e",
-      "planned_path": "tests/features/023-degradation-continuity/TST-023-03.rs",
+      "planned_path": "crates/axion-services/tests/degradation_continuity.rs",
       "fixture": "network-pull end-to-end",
       "command": "cargo test --workspace tst_023_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-023-04",
       "feature": "023",
       "ac": "AC-023-04",
       "tier": "e2e",
-      "planned_path": "tests/features/023-degradation-continuity/TST-023-04.rs",
+      "planned_path": "crates/axion-services/tests/degradation_continuity.rs",
       "fixture": "network-pull end-to-end",
       "command": "cargo test --workspace tst_023_04",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-023-05",
       "feature": "023",
       "ac": "AC-023-05",
       "tier": "e2e",
-      "planned_path": "tests/features/023-degradation-continuity/TST-023-05.rs",
+      "planned_path": "crates/axion-app/tests/degradation_continuity_ui.rs",
       "fixture": "network-pull end-to-end",
       "command": "cargo test --workspace tst_023_05",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-024-01",

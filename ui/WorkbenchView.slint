@@ -166,6 +166,16 @@ export component WorkbenchView inherits Rectangle {
     in-out property <string> sandbox-level: "partial";
     in-out property <string> kill-switch-report: "";
 
+    // Visible Degradation & Turn Queue Banner (`Feature 023`, `NFR-023-03`, `ADR-0025`)
+    in-out property <bool> degraded-active: false;
+    in-out property <string> degraded-what-failed: "";
+    in-out property <string> degraded-running-instead: "";
+    in-out property <int> queued-turns-count: 0;
+    in-out property <bool> can-continue-locally: false;
+    in-out property <string> local-model-label: "";
+    in-out property <bool> retry-available: false;
+    in-out property <bool> switch-back-available: false;
+
     // Browser + Click-to-Edit & Runtime Viewport States
     in-out property <string> browser-url: "http://localhost:5173";
     in-out property <bool> browser-picker-active: false;
@@ -200,6 +210,9 @@ export component WorkbenchView inherits Rectangle {
     callback toggle-browser-picker();
     callback navigate-browser(string);
     callback trigger-kill-switch();
+    callback continue-locally();
+    callback retry-queued-turns();
+    callback switch-back-remote();
 
     public function scroll-to-row(row: int) {
         thread-list.ensure-row-visible(row, ScrollBehavior.instant);
@@ -306,6 +319,76 @@ export component WorkbenchView inherits Rectangle {
                                 compaction-generation: root.compaction-generation;
                                 compacting: root.compacting-in-background;
                                 clicked => { root.compact-now(); }
+                            }
+                        }
+                    }
+                }
+
+                // Visible Degradation & Turn Queue Banner (`Feature 023`, `NFR-023-03`, `ADR-0025`)
+                if root.degraded-active : Rectangle {
+                    height: degraded-col.preferred-height;
+                    background: Theme.bg-surface-elevated;
+
+                    Rectangle {
+                        x: 0px;
+                        y: parent.height - 1px;
+                        width: 100%;
+                        height: 1px;
+                        background: Theme.status-warning;
+                    }
+
+                    degraded-col := VerticalLayout {
+                        x: (parent.width - self.width) / 2;
+                        width: root.reading-width;
+                        padding-top: 10px;
+                        padding-bottom: 10px;
+                        spacing: 6px;
+                        alignment: start;
+
+                        Text {
+                            text: root.queued-turns-count > 0
+                                ? "Degraded Continuity · " + root.queued-turns-count + " queued turn(s) · " + root.degraded-what-failed
+                                : "Degraded Continuity · " + root.degraded-what-failed;
+                            color: Theme.status-warning;
+                            font-family: Theme.font-ui;
+                            font-size: 13px;
+                            font-weight: 650;
+                            wrap: word-wrap;
+                        }
+
+                        if root.degraded-running-instead != "" : Text {
+                            text: root.degraded-running-instead;
+                            color: Theme.text-secondary;
+                            font-family: Theme.font-ui;
+                            font-size: 12px;
+                            wrap: word-wrap;
+                        }
+
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 8px;
+
+                            if root.can-continue-locally : AxionButton {
+                                height: 30px;
+                                label: root.local-model-label != ""
+                                    ? "Continue (" + root.local-model-label + ")"
+                                    : @tr("Continue Locally");
+                                variant: "primary";
+                                clicked => { root.continue-locally(); }
+                            }
+
+                            if root.retry-available : AxionButton {
+                                height: 30px;
+                                label: @tr("Retry Queued");
+                                variant: "secondary";
+                                clicked => { root.retry-queued-turns(); }
+                            }
+
+                            if root.switch-back-available : AxionButton {
+                                height: 30px;
+                                label: @tr("Switch Back");
+                                variant: "secondary";
+                                clicked => { root.switch-back-remote(); }
                             }
                         }
                     }

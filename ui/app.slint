@@ -246,6 +246,14 @@ export component AppWindow inherits Window {
     in-out property <string> wb-kill-switch-report: "";
     in-out property <bool> wb-picker-active: false;
     in-out property <string> wb-picked-badge: "";
+    in-out property <bool> wb-degraded-active: false;
+    in-out property <string> wb-degraded-what-failed: "";
+    in-out property <string> wb-degraded-running-instead: "";
+    in-out property <int> wb-queued-turns-count: 0;
+    in-out property <bool> wb-can-continue-locally: false;
+    in-out property <string> wb-local-model-label: "";
+    in-out property <bool> wb-retry-available: false;
+    in-out property <bool> wb-switch-back-available: false;
 
     // Mission Control bindings (`T017`)
     in-out property <[ApprovalQueueItemModel]> mc-needs-action: [];
@@ -285,6 +293,9 @@ export component AppWindow inherits Window {
     callback approval-decided(string, bool);
     callback workbench-kill-switch();
     callback workbench-revoke-always-allow(string);
+    callback workbench-continue-locally();
+    callback workbench-retry-queued();
+    callback workbench-switch-back-remote();
 
     function start-session() {
         root.active-route = "home";
@@ -493,6 +504,17 @@ export component AppWindow inherits Window {
                     kill-switch-report: root.wb-kill-switch-report;
                     browser-picker-active: root.wb-picker-active;
                     picked-source-badge: root.wb-picked-badge;
+                    degraded-active: root.wb-degraded-active;
+                    degraded-what-failed: root.wb-degraded-what-failed;
+                    degraded-running-instead: root.wb-degraded-running-instead;
+                    queued-turns-count: root.wb-queued-turns-count;
+                    can-continue-locally: root.wb-can-continue-locally;
+                    local-model-label: root.wb-local-model-label;
+                    retry-available: root.wb-retry-available;
+                    switch-back-available: root.wb-switch-back-available;
+                    continue-locally => { root.workbench-continue-locally(); }
+                    retry-queued-turns => { root.workbench-retry-queued(); }
+                    switch-back-remote => { root.workbench-switch-back-remote(); }
                     trigger-kill-switch => { root.workbench-kill-switch(); }
                     revoke-always-allow-rule(id) => { root.workbench-revoke-always-allow(id); }
                     submit-prompt(txt) => { root.submit-workbench-prompt(txt); }

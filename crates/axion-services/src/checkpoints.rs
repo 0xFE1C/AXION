@@ -334,7 +334,8 @@ impl WorkspaceCheckpointManager {
         })
     }
 
-    fn list_checkpoint_ids(
+    /// Lists all persisted workspace checkpoint IDs for `session_id`.
+    pub fn list_checkpoint_ids(
         store: &AxionStore,
         session_id: IdBytes,
     ) -> Result<Vec<String>, ServiceError> {

@@ -4930,7 +4930,7 @@
         "005",
         "006"
       ],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/023-degradation-continuity/spec.md",
       "requirements": [
         {
@@ -5042,7 +5042,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-023-01, AC-023-02, AC-023-03, AC-023-04, AC-023-05",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-023-01",
@@ -5059,7 +5059,7 @@
           "blocked_by": [
             "TASK-023-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-023-01",
@@ -5075,7 +5075,7 @@
           "blocked_by": [
             "TASK-023-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-023-01",
@@ -5092,7 +5092,7 @@
             "TASK-023-02",
             "TASK-023-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-023-01",
@@ -5109,7 +5109,7 @@
           "blocked_by": [
             "TASK-023-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-023-01",
