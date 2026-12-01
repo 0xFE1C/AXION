@@ -249,9 +249,9 @@
     }
   ],
   "next_actions": [
+    "M0: run cargo test --workspace and record the baseline (deferred during SDD authoring by owner)",
     "Finish Phase 0 Batch A: consolidate R01-R04 and refresh sources",
     "Finish R05 primary-document closure and the remaining findings",
-    "Run cargo test --workspace and record the baseline",
     "Ratify ADR-0001 and A-019 at G0; publish the G0 Gate Report",
     "Then start Phase 1 review of feature specs at G1"
   ],

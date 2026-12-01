@@ -26,7 +26,7 @@ Template: seed §8.5 · Owner decision required: yes
 | SDD is internally consistent | `python3 scripts/validate_specs.py` → 23 features, 97 REQ, 132 AC, 115 tasks |
 | Slint licensing | `cargo metadata`: GPL-3.0-only OR Royalty-free-2.0 OR Software-3.0; slint.dev terms accessed 2026-12-01 |
 | Baseline defects | [R00 §8](../research/findings/R00-baseline-audit.md): 8 defects across MCP, codegraph, browser, Android, iOS, safety, storage, transcript |
-| Test baseline | **Pending** — `cargo test --workspace --no-run` still building at report time; no green claim |
+| Test baseline | **Deferred to M0** by owner instruction (2026-12-01): Phase 0 does not gate on tests; no green claim is made |
 
 ## 3. Decisions made and assumptions added
 
@@ -47,7 +47,7 @@ Template: seed §8.5 · Owner decision required: yes
 | Browser/emulator performance unmeasured | 24 fps / <100 ms unproven | engineering | S-02/S-03/S-04 |
 | Sandbox guarantees differ by OS | Weaker guarantee on macOS | security | Capability tiers; plain UI text |
 | redb 2 majors behind | Key-encoding migration risk | engineering | Upgrade plan + fixtures |
-| Test suite state unknown | Baseline may hide failures | engineering | Record per-crate results before M0 |
+| Test suite state unknown | Baseline may hide failures | engineering | Record per-crate results at M0 (owner deferred it during SDD authoring) |
 | 8 baseline defects | Correctness debt | engineering | Fix under owning features after G3 |
 
 ## 5. What was blocked, what ships instead

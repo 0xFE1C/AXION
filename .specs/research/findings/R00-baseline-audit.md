@@ -22,8 +22,9 @@ reproducible from the paths and commands cited.
 warnings** (grep for `warning` returned no matches). All nine members type-check, including
 `axion-app` with Slint 1.19.1 and its winit/femtovg/software renderers.
 
-Not yet run: `cargo test --workspace`, `cargo fmt --check`, `cargo clippy`, `cargo deny`,
-`cargo audit`. No green test claim is made in this audit.
+Deferred by owner instruction (2026-12-01): `cargo test`, `cargo fmt --check`, `cargo clippy`,
+`cargo deny`, and `cargo audit` are M0 work. No green test claim is made in this audit, and no test
+run is required for the SDD deliverable.
 
 ## 3. Workspace inventory
 
@@ -143,7 +144,7 @@ task under the owning feature after G3.
 
 ## 9. Immediate evidence to collect
 
-- [ ] Run `cargo test --workspace` and record pass/fail per crate.
+- [ ] M0: run `cargo test --workspace` and record pass/fail per crate (deferred during SDD authoring).
 - [ ] Run `cargo fmt --check` and `cargo clippy --workspace --all-targets -D warnings`.
 - [ ] Capture the UI baseline (Home, Onboarding, Settings, Workbench, Mission Control) after a
       fresh debug build; do not use `target/release` artifacts.

@@ -368,9 +368,9 @@ where the sandbox boundary sits, not for the OS mechanics.
 | 2026-12-01 | Batch A started: Slint licensing verified from primary sources; ADR-0001 and ADR-0002 drafts written; R05 opened with local UI evidence | `cargo metadata` license expression; slint.dev pricing/terms (accessed 2026-12-01); [R05](findings/R05-slint-at-scale.md); [ADR-0001](../decisions/ADR-0001-license.md); [ADR-0002](../decisions/ADR-0002-crate-layout.md) |
 | 2026-12-01 | Provider map opened as a documented-only map; no live verification | [provider-compliance.md](provider-compliance.md) |
 | 2026-12-01 | Owner directive A-020: complete the SDD as the authoritative build reference; ADR-0001 and A-019 accepted provisionally; 23 draft specs, backlog (97 REQ / 132 AC / 115 tasks), architecture and delivery plan generated; validator green | `scripts/validate_specs.py` → OK; [backlog.json](../backlog.json); [delivery plan](../plan/delivery-plan.md) |
-| 2026-12-01 | Phase 0 execution: parallel research batch launched for R01–R14 with official-doc verification; `cargo test --workspace` baseline started | Reports pending; findings files to be written from cited reports |
+| 2026-12-01 | Phase 0 execution: parallel research batch for R01–R14 with official-doc verification; test run cancelled by owner (deferred to M0) | Findings written; no test claim |
 | 2026-12-01 | Findings written for R01–R14: R01/R02/R04/R13 covered; R03 partial (documented only, no live token); R05/R06/R07 in progress pending spikes; R08/R09/R10 researched; R11 partial; R12/R14 decided. Provider map and references updated; 8 baseline defects recorded. | [findings index](findings/README.md); [provider map](provider-compliance.md); [references](references.md); R00 §8 |
-| Next | Record the `cargo test` baseline, ratify G0 decisions, and publish the G0 Gate Report | Pending |
+| Next | Ratify the G0 decisions and publish the G0 Gate Report; M0 records the test baseline | Pending |
 
 ## 11. Out of scope
 

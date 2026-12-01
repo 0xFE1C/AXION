@@ -103,7 +103,7 @@ Blocked work follows the AGENTS.md blocked-report format and never ends at "not 
 ## 7. Current next actions
 
 1. Finish Phase 0 Batch A (consolidate R01–R04, refresh sources) and close R05 primary docs.
-2. Run `cargo test --workspace` and record the baseline; run fmt/clippy.
+2. M0: record the `cargo test` baseline and run fmt/clippy (deferred during SDD authoring by owner).
 3. Ratify ADR-0001 and A-019 at G0; publish the G0 Gate Report.
 4. Review the 23 specs at G1; resolve `[NEEDS CLARIFICATION]` at G2.
 5. Finalize architecture, ADRs, and spike briefs at G3; then generate executable tasks at G4.

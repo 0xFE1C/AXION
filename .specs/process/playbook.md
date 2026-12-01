@@ -7,7 +7,7 @@ This is the operating manual for any AI or human implementing AXION. It turns th
 
 1. Read [README.md](../README.md) read order (or at minimum: AGENTS.md, constitution, assumptions,
    the target feature `spec.md`, `plan.md`, `tasks.md`).
-2. Run `cargo check --workspace`. If it fails, stop and triage before reading further.
+2. Implementation sessions only (after G3): run `cargo check --workspace`. If it fails, stop and triage. During SDD authoring, do not run builds or tests; they are M0 work.
 3. Locate the next task: the lowest-numbered `PENDING` task in [backlog.json](../backlog.json) whose
    dependencies are `DONE` and whose gate is approved.
 4. Confirm the gate for that task is approved. If the gate is not approved, do not write
