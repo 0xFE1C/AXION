@@ -218,6 +218,15 @@ export component AppWindow inherits Window {
     in-out property <string> wb-approval-id: "";
     in-out property <string> wb-approval-title: "";
     in-out property <string> wb-approval-risk: "";
+    in-out property <string> wb-approval-command: "";
+    in-out property <string> wb-approval-diff: "";
+    in-out property <string> wb-approval-url: "";
+    in-out property <string> wb-approval-fallback: "";
+    in-out property <string> wb-approval-always-allow-scope: "";
+    in-out property <string> wb-sandbox-guarantee: "";
+    in-out property <string> wb-sandbox-level: "partial";
+    in-out property <bool> wb-kill-switch-tripped: false;
+    in-out property <string> wb-kill-switch-report: "";
     in-out property <bool> wb-picker-active: false;
     in-out property <string> wb-picked-badge: "";
 
@@ -240,6 +249,8 @@ export component AppWindow inherits Window {
     callback modal-visibility-changed(bool);
     callback workbench-rollback(string);
     callback approval-decided(string, bool);
+    callback workbench-kill-switch();
+    callback workbench-revoke-always-allow(string);
 
     function start-session() {
         root.active-route = "home";
@@ -420,8 +431,19 @@ export component AppWindow inherits Window {
                     pending-approval-id: root.wb-approval-id;
                     pending-approval-title: root.wb-approval-title;
                     pending-approval-risk: root.wb-approval-risk;
+                    pending-approval-command: root.wb-approval-command;
+                    pending-approval-diff: root.wb-approval-diff;
+                    pending-approval-url: root.wb-approval-url;
+                    pending-approval-fallback: root.wb-approval-fallback;
+                    pending-approval-always-allow-scope: root.wb-approval-always-allow-scope;
+                    sandbox-guarantee-text: root.wb-sandbox-guarantee;
+                    sandbox-level: root.wb-sandbox-level;
+                    kill-switch-tripped: root.wb-kill-switch-tripped;
+                    kill-switch-report: root.wb-kill-switch-report;
                     browser-picker-active: root.wb-picker-active;
                     picked-source-badge: root.wb-picked-badge;
+                    trigger-kill-switch => { root.workbench-kill-switch(); }
+                    revoke-always-allow-rule(id) => { root.workbench-revoke-always-allow(id); }
                     submit-prompt(txt) => { root.submit-workbench-prompt(txt); }
                     prompt-edited(txt) => { root.workbench-prompt-edited(txt); }
                     apply-suggestion(s) => { root.workbench-suggestion-applied(s); }

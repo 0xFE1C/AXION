@@ -16,8 +16,10 @@ pub mod context;
 pub mod dag;
 pub mod extensions;
 pub mod ipc;
+pub mod killswitch;
 pub mod mcp;
 pub mod onboarding;
+pub mod sandbox;
 pub mod settings;
 pub mod teams;
 pub mod worktree;
@@ -64,6 +66,18 @@ pub enum ServiceError {
     #[error("lifecycle hook denied execution: {0}")]
     HookDenied(String),
 
+    /// Sandbox confinement or egress allowlist blocked an escape attempt (`AXION_ERR_SANDBOX_BLOCKED`).
+    #[error("sandbox blocked action: {0}")]
+    SandboxBlocked(String),
+
+    /// Operation cancelled by user or emergency kill switch (`AXION_ERR_CANCELLED`).
+    #[error("operation cancelled: {0}")]
+    Cancelled(String),
+
+    /// Agent runtime exceeded step, token, cost, or time budget (`AXION_ERR_BUDGET_EXCEEDED`).
+    #[error("agent budget exceeded: {0}")]
+    BudgetExceeded(String),
+
     /// Propagated `axion-storage` error.
     #[error(transparent)]
     Storage(#[from] axion_storage::StorageError),
@@ -107,6 +121,9 @@ impl ServiceError {
             Self::CritiqueExhausted(_) => "AXION_ERR_CRITIQUE_EXHAUSTED",
             Self::McpTransport(_) => "AXION_ERR_MCP_TRANSPORT",
             Self::HookDenied(_) => "AXION_ERR_HOOK_DENIED",
+            Self::SandboxBlocked(_) => "AXION_ERR_SANDBOX_BLOCKED",
+            Self::Cancelled(_) => "AXION_ERR_CANCELLED",
+            Self::BudgetExceeded(_) => "AXION_ERR_BUDGET_EXCEEDED",
             Self::Storage(err) => err.code(),
             Self::Provider(err) => err.code(),
             Self::CodeGraph(err) => err.code(),

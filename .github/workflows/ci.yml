@@ -22,7 +22,7 @@ jobs:
     name: Format
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.100.0"
@@ -34,14 +34,14 @@ jobs:
     name: SDD Validator
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate specs, test plan, playbooks, and evidence ledger
         run: |
           mkdir -p ci-artifacts
           python3 scripts/validate_specs.py 2>&1 | tee ci-artifacts/sdd-validator.log
       - name: Upload SDD validator log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sdd-validator-log
           path: ci-artifacts/sdd-validator.log
@@ -50,7 +50,7 @@ jobs:
     name: Core & UI Dependency Boundary (ADR-0002)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.100.0"
@@ -73,7 +73,7 @@ jobs:
           fi
       - name: Upload dependency boundary logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: core-boundary-logs
           path: |
@@ -84,7 +84,7 @@ jobs:
     name: Clippy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Linux native build dependencies
         run: |
           sudo apt-get update
@@ -116,7 +116,7 @@ jobs:
           cargo clippy --workspace --all-targets -- -D warnings 2>&1 | tee ci-artifacts/clippy.log
       - name: Upload clippy log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: clippy-log
           path: ci-artifacts/clippy.log
@@ -135,7 +135,7 @@ jobs:
             label: macos
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Linux native build dependencies
         if: runner.os == 'Linux'
         run: |
@@ -176,7 +176,7 @@ jobs:
           exit $LASTEXITCODE
       - name: Upload test report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-report-${{ matrix.label }}
           path: ci-artifacts/test-${{ matrix.label }}.log
@@ -185,7 +185,7 @@ jobs:
     name: Licenses & Supply Chain (cargo-deny)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.100.0"
@@ -197,7 +197,7 @@ jobs:
           cargo deny check 2>&1 | tee ci-artifacts/deny.log
       - name: Upload cargo-deny log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: deny-log
           path: ci-artifacts/deny.log
@@ -206,7 +206,7 @@ jobs:
     name: Security Advisories (cargo-audit)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: taiki-e/install-action@cargo-audit
       - name: Run cargo audit
         run: |
@@ -215,7 +215,7 @@ jobs:
           cargo audit 2>&1 | tee ci-artifacts/audit.log
       - name: Upload cargo-audit log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: audit-log
           path: ci-artifacts/audit.log

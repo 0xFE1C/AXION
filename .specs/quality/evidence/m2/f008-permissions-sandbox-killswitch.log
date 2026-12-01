@@ -1,0 +1,79 @@
+=== Feature 008 Acceptance Verification ===
+2026-12-01T08:31:54Z
+    Checking axion-ui v1.0.0 (/home/felix/MyProject/AXION/crates/axion-ui)
+    Checking axion-services v1.0.0 (/home/felix/MyProject/AXION/crates/axion-services)
+    Checking axion-codegraph v1.0.0 (/home/felix/MyProject/AXION/crates/axion-codegraph)
+    Checking axion-runtime-mobile v1.0.0 (/home/felix/MyProject/AXION/crates/axion-runtime-mobile)
+    Checking axion-storage v1.0.0 (/home/felix/MyProject/AXION/crates/axion-storage)
+    Checking axion-runtime-desktop v1.0.0 (/home/felix/MyProject/AXION/crates/axion-runtime-desktop)
+    Checking axion-runtime-office v1.0.0 (/home/felix/MyProject/AXION/crates/axion-runtime-office)
+    Checking axion-runtime-browser v1.0.0 (/home/felix/MyProject/AXION/crates/axion-runtime-browser)
+    Checking axion-app v1.0.0 (/home/felix/MyProject/AXION/crates/axion-app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 30.57s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (target/debug/build/axion-core/eba3d91aaae88fc5/out/axion_core-eba3d91aaae88fc5)
+
+running 2 tests
+test permissions::tests::scoped_rules_enforce_precedence_revocation_and_fail_closed ... ok
+test permissions::tests::redacts_provider_and_inline_secrets ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/core_domain.rs (target/debug/build/axion-core/c1f322e81d2f5956/out/core_domain-c1f322e81d2f5956)
+
+running 2 tests
+test pure_permissions_and_shortcuts_work_without_adapters ... ok
+test pure_ports_and_error_codes_are_testable_in_memory ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/axion-runtime-desktop/c279bd3878b735d1/out/axion_runtime_desktop-c279bd3878b735d1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/desktop_safety_and_a11y.rs (target/debug/build/axion-runtime-desktop/3011be2354811b72/out/desktop_safety_and_a11y-3011be2354811b72)
+
+running 1 test
+test desktop_enforces_scope_and_sub_100ms_kill_switch_with_a11y_and_qa_replay ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+   Doc-tests axion_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axion_runtime_desktop
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling axion-services v1.0.0 (/home/felix/MyProject/AXION/crates/axion-services)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.88s
+     Running tests/permissions_sandbox_killswitch.rs (target/debug/build/axion-services/371ab2e59526bf93/out/permissions_sandbox_killswitch-371ab2e59526bf93)
+
+running 5 tests
+TST-008-03 platform guarantee: [linux / Enforced] Linux Sandbox: Enforced (kernel 7.3.6-arch1-1, Landlock FS+TCP + netns + workspace/egress policy)
+TST-008-04 report: Kill switch (Ctrl+Shift+Esc) halted 1 agent(s), 1 tool(s), 1 emulator(s), 1 browser(s), 1 OS pid(s) in 15 ms.
+test tst_008_01_scoped_rules_evaluate_and_log_decisions ... ok
+test tst_008_05_escape_attempt_suite_blocked_and_audited_without_secrets ... ok
+test tst_008_04_kill_switch_stops_all_subsystems_and_reports ... ok
+test tst_008_03_platform_sandbox_egress_allowlist_and_ui_guarantee ... ok
+TST-008-06 stubborn tree kill: elapsed=155ms terminated=[526662, 526666, 526667, 526668] escalated=[526662]
+test tst_008_06_kill_switch_terminates_stubborn_process_tree_under_1s ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+   Compiling axion-app v1.0.0 (/home/felix/MyProject/AXION/crates/axion-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.52s
+     Running tests/permissions_sandbox_killswitch_ui.rs (target/debug/build/axion-app/d9c9841f18c195dd/out/permissions_sandbox_killswitch_ui-d9c9841f18c195dd)
+
+running 1 test
+test tst_008_02_approval_dialog_exact_payload_and_revocable_always_allow ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.50s
+

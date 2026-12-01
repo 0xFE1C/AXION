@@ -2172,7 +2172,7 @@
         "P6"
       ],
       "depends_on": [],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/008-permissions-sandbox-killswitch/spec.md",
       "requirements": [
         {
@@ -2292,7 +2292,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-008-01, AC-008-02, AC-008-03, AC-008-04, AC-008-05, AC-008-06",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-008-01",
@@ -2310,7 +2310,7 @@
           "blocked_by": [
             "TASK-008-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-008-01",
@@ -2326,7 +2326,7 @@
           "blocked_by": [
             "TASK-008-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-008-01",
@@ -2343,7 +2343,7 @@
             "TASK-008-02",
             "TASK-008-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-008-01",
@@ -2361,7 +2361,7 @@
           "blocked_by": [
             "TASK-008-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-008-01",

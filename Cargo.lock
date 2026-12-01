@@ -528,6 +528,7 @@ dependencies = [
 name = "axion-runtime-desktop"
 version = "1.0.0"
 dependencies = [
+ "axion-core",
  "axion-storage",
  "serde",
  "serde_json",

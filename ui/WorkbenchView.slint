@@ -150,11 +150,21 @@ export component WorkbenchView inherits Rectangle {
     in-out property <[string]> dock-tasks-list: [];
     in-out property <[string]> dock-artifacts-list: [];
 
-    // Inline HITL Approval Banner (awaiting-approval state)
+    // Inline HITL Approval Banner (awaiting-approval state; `REQ-008-02`, `AC-008-02`)
     in-out property <bool> has-pending-approval: false;
     in-out property <string> pending-approval-id: "";
     in-out property <string> pending-approval-title: "";
     in-out property <string> pending-approval-risk: "";
+    in-out property <string> pending-approval-command: "";
+    in-out property <string> pending-approval-diff: "";
+    in-out property <string> pending-approval-url: "";
+    in-out property <string> pending-approval-fallback: "";
+    in-out property <string> pending-approval-always-allow-scope: "";
+
+    // Honest platform sandbox capability text & Kill Switch report (`REQ-008-03`, `REQ-008-04`, `NFR-008-04`)
+    in-out property <string> sandbox-guarantee-text: "";
+    in-out property <string> sandbox-level: "partial";
+    in-out property <string> kill-switch-report: "";
 
     // Browser + Click-to-Edit & Runtime Viewport States
     in-out property <string> browser-url: "http://localhost:5173";
@@ -186,6 +196,7 @@ export component WorkbenchView inherits Rectangle {
     callback rollback-savepoint(string);
     callback approve-hitl(string, bool);
     callback reject-hitl(string);
+    callback revoke-always-allow-rule(string);
     callback toggle-browser-picker();
     callback navigate-browser(string);
     callback trigger-kill-switch();
@@ -907,7 +918,7 @@ export component WorkbenchView inherits Rectangle {
                                 }
 
                                 Flickable {
-                                    height: min(74px, approval-copy.preferred-height);
+                                    height: min(124px, approval-copy.preferred-height);
                                     horizontal-stretch: 1;
                                     content-width: self.width;
                                     content-height: approval-copy.preferred-height;
@@ -933,6 +944,34 @@ export component WorkbenchView inherits Rectangle {
                                             font-size: 11px;
                                             wrap: word-wrap;
                                         }
+                                        if root.pending-approval-command != "" : Text {
+                                            text: @tr("Command: {}", root.pending-approval-command);
+                                            color: Theme.text-primary;
+                                            font-family: Theme.font-mono;
+                                            font-size: 11px;
+                                            wrap: word-wrap;
+                                        }
+                                        if root.pending-approval-url != "" : Text {
+                                            text: @tr("URL: {}", root.pending-approval-url);
+                                            color: Theme.accent-cyan;
+                                            font-family: Theme.font-mono;
+                                            font-size: 11px;
+                                            wrap: word-wrap;
+                                        }
+                                        if root.pending-approval-diff != "" : Text {
+                                            text: root.pending-approval-diff;
+                                            color: Theme.text-primary;
+                                            font-family: Theme.font-mono;
+                                            font-size: 11px;
+                                            wrap: word-wrap;
+                                        }
+                                        if root.pending-approval-fallback != "" : Text {
+                                            text: root.pending-approval-fallback;
+                                            color: Theme.status-warning;
+                                            font-family: Theme.font-mono;
+                                            font-size: 11px;
+                                            wrap: word-wrap;
+                                        }
                                     }
                                 }
                             }
@@ -948,7 +987,9 @@ export component WorkbenchView inherits Rectangle {
                                 }
                                 AxionButton {
                                     height: 44px;
-                                    label: @tr("Session");
+                                    label: root.pending-approval-always-allow-scope != ""
+                                        ? @tr("Always Allow ({})", root.pending-approval-always-allow-scope)
+                                        : @tr("Session");
                                     variant: "secondary";
                                     clicked => { root.approve-hitl(root.pending-approval-id, true); }
                                 }
@@ -959,6 +1000,53 @@ export component WorkbenchView inherits Rectangle {
                                     clicked => { root.reject-hitl(root.pending-approval-id); }
                                 }
                             }
+                        }
+                    }
+                }
+
+                // Honest platform sandbox guarantee strip & Kill Switch halt report (`NFR-008-04`, `AC-008-04`)
+                if root.sandbox-guarantee-text != "" || (root.kill-switch-tripped && root.kill-switch-report != "") : VerticalLayout {
+                    padding-left: max(root.chat-gutter, (root.chat-pane-w - root.reading-width) / 2);
+                    padding-right: max(root.chat-gutter, (root.chat-pane-w - root.reading-width) / 2);
+                    padding-top: 6px;
+                    spacing: 4px;
+
+                    if root.kill-switch-tripped && root.kill-switch-report != "" : Rectangle {
+                        border-radius: Theme.radius-sm;
+                        border-width: 1px;
+                        border-color: Theme.status-danger;
+                        background: Theme.tint-danger;
+
+                        HorizontalLayout {
+                            padding: 8px;
+                            spacing: 8px;
+                            Text {
+                                horizontal-stretch: 1;
+                                text: root.kill-switch-report;
+                                color: Theme.text-primary;
+                                font-family: Theme.font-mono;
+                                font-size: 11px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    if root.sandbox-guarantee-text != "" : HorizontalLayout {
+                        spacing: 8px;
+                        alignment: space-between;
+                        Text {
+                            horizontal-stretch: 1;
+                            text: root.sandbox-guarantee-text;
+                            color: root.sandbox-level == "unavailable" ? Theme.status-warning : Theme.text-muted;
+                            font-family: Theme.font-mono;
+                            font-size: 11px;
+                            overflow: elide;
+                            vertical-alignment: center;
+                        }
+                        AxionPill {
+                            height: 24px;
+                            text: @tr("Kill Switch");
+                            clicked => { root.trigger-kill-switch(); }
                         }
                     }
                 }

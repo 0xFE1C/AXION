@@ -20,9 +20,12 @@ use axion_core::AppRoute;
 use axion_core::composer::{
     attachment_from_path, suggest_context_mentions, suggest_slash_commands,
 };
+use axion_core::permissions::SandboxLevel;
 use axion_services::chat::ChatSessionController;
 use axion_services::ipc::SessionService;
+use axion_services::killswitch::KillSwitchCoordinator;
 use axion_services::onboarding::OnboardingService;
+use axion_services::sandbox::probe_platform_sandbox;
 use axion_storage::AxionStore;
 use axion_storage::now_ms;
 use axion_storage::schema::{
@@ -276,6 +279,46 @@ fn wire_ui_callbacks(main_window: &AppWindow, runtime: tokio::runtime::Handle, s
                 break;
             }
         }
+    });
+
+    // Surface honest per-OS sandbox guarantee (`REQ-008-03`, `NFR-008-04`) and wire global Kill Switch (`REQ-008-04`).
+    let guarantee = probe_platform_sandbox();
+    main_window.set_wb_sandbox_guarantee(SharedString::from(guarantee.summary.as_str()));
+    main_window.set_wb_sandbox_level(SharedString::from(match guarantee.level {
+        SandboxLevel::Enforced => "enforced",
+        SandboxLevel::Partial => "partial",
+        SandboxLevel::Unavailable => "unavailable",
+    }));
+
+    let kill_switch = KillSwitchCoordinator::default();
+    kill_switch.arm();
+    let ks_cb = kill_switch;
+    let store_ks = store.clone();
+    let rt_ks = runtime.clone();
+    let sid_ks = active_session_id.clone();
+    let weak_ks = main_window.as_weak();
+    main_window.on_workbench_kill_switch(move || {
+        let ks_bg = ks_cb.clone();
+        let store_bg = store_ks.clone();
+        let session_id = *sid_ks.borrow();
+        let weak_ui = weak_ks.clone();
+        rt_ks.spawn_blocking(move || {
+            let report_text = match ks_bg.trigger(
+                &store_bg,
+                session_id,
+                "operator clicked workbench Kill Switch",
+            ) {
+                Ok(report) => report.summary,
+                Err(err) => format!("Kill switch error: {err}"),
+            };
+            let _ = slint::invoke_from_event_loop(move || {
+                if let Some(ui) = weak_ui.upgrade() {
+                    ui.set_wb_streaming(false);
+                    ui.set_wb_kill_switch_tripped(true);
+                    ui.set_wb_kill_switch_report(SharedString::from(report_text.as_str()));
+                }
+            });
+        });
     });
 
     let weak_submit = main_window.as_weak();

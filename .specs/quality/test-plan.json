@@ -598,60 +598,60 @@
       "feature": "008",
       "ac": "AC-008-01",
       "tier": "ui",
-      "planned_path": "tests/features/008-permissions-sandbox-killswitch/TST-008-01.rs",
+      "planned_path": "crates/axion-services/tests/permissions_sandbox_killswitch.rs",
       "fixture": "sandbox suite + kill-switch timing",
-      "command": "cargo test --workspace tst_008_01",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test permissions_sandbox_killswitch tst_008_01",
+      "status": "passing"
     },
     {
       "id": "TST-008-02",
       "feature": "008",
       "ac": "AC-008-02",
       "tier": "ui",
-      "planned_path": "tests/features/008-permissions-sandbox-killswitch/TST-008-02.rs",
+      "planned_path": "crates/axion-app/tests/permissions_sandbox_killswitch_ui.rs",
       "fixture": "sandbox suite + kill-switch timing",
-      "command": "cargo test --workspace tst_008_02",
-      "status": "planned"
+      "command": "cargo test -p axion-app --test permissions_sandbox_killswitch_ui tst_008_02",
+      "status": "passing"
     },
     {
       "id": "TST-008-03",
       "feature": "008",
       "ac": "AC-008-03",
       "tier": "ui",
-      "planned_path": "tests/features/008-permissions-sandbox-killswitch/TST-008-03.rs",
+      "planned_path": "crates/axion-services/tests/permissions_sandbox_killswitch.rs",
       "fixture": "sandbox suite + kill-switch timing",
-      "command": "cargo test --workspace tst_008_03",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test permissions_sandbox_killswitch tst_008_03",
+      "status": "passing"
     },
     {
       "id": "TST-008-04",
       "feature": "008",
       "ac": "AC-008-04",
       "tier": "ui",
-      "planned_path": "tests/features/008-permissions-sandbox-killswitch/TST-008-04.rs",
+      "planned_path": "crates/axion-services/tests/permissions_sandbox_killswitch.rs",
       "fixture": "sandbox suite + kill-switch timing",
-      "command": "cargo test --workspace tst_008_04",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test permissions_sandbox_killswitch tst_008_04",
+      "status": "passing"
     },
     {
       "id": "TST-008-05",
       "feature": "008",
       "ac": "AC-008-05",
       "tier": "ui",
-      "planned_path": "tests/features/008-permissions-sandbox-killswitch/TST-008-05.rs",
+      "planned_path": "crates/axion-services/tests/permissions_sandbox_killswitch.rs",
       "fixture": "sandbox escape suite",
-      "command": "cargo test --workspace tst_008_05",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test permissions_sandbox_killswitch tst_008_05",
+      "status": "passing"
     },
     {
       "id": "TST-008-06",
       "feature": "008",
       "ac": "AC-008-06",
       "tier": "security",
-      "planned_path": "tests/features/008-permissions-sandbox-killswitch/TST-008-06.rs",
+      "planned_path": "crates/axion-services/tests/permissions_sandbox_killswitch.rs",
       "fixture": "kill-switch timing test",
-      "command": "cargo test --workspace tst_008_06",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test permissions_sandbox_killswitch tst_008_06",
+      "status": "passing"
     },
     {
       "id": "TST-009-01",
