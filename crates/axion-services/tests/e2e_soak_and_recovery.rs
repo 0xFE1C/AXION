@@ -179,9 +179,15 @@ fn e2e_soak_100k_loc_200_turns_zero_reset_and_crash_savepoint_recovery()
     assert_eq!(recovered.len(), 1);
     assert_eq!(recovered[0].status, DagNodeStatus::Ready);
 
-    // 4. Cross-engine smoke integration checks.
+    // 4. Cross-engine smoke integration checks (ADR-0010 primary ChromiumCdp + Wayland CefOsr fallback).
     let browser = BrowserSurfaceController::new(DisplayEnvironment::LinuxWayland, false);
-    assert_eq!(browser.backend(), BrowserBackend::CefOsr);
+    assert_eq!(browser.backend(), BrowserBackend::ChromiumCdp);
+    let browser_fallback = BrowserSurfaceController::with_cdp_availability(
+        DisplayEnvironment::LinuxWayland,
+        false,
+        false,
+    );
+    assert_eq!(browser_fallback.backend(), BrowserBackend::CefOsr);
     assert!(default_android_toolchain_root().ends_with(".axion/toolchains/android"));
     let ks = HardwareKillSwitch::default();
     ks.arm();
