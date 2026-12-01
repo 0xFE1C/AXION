@@ -1,0 +1,823 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "+ Add model"
+msgstr "+ Modell hinzufügen"
+
+msgid "+ Add provider"
+msgstr "+ Anbieter hinzufügen"
+
+msgid "/home/felix/projects/my-workspace (optional)"
+msgstr "/home/felix/projects/my-workspace (optional)"
+
+msgid "9 palettes · animated live preview"
+msgstr "9 Paletten · animierte Live-Vorschau"
+
+msgid "<- Back to workspace"
+msgstr "<- Zurück zum Arbeitsbereich"
+
+msgid "@ context · / commands"
+msgstr "@ Kontext · / Befehle"
+
+msgid "A X I O N"
+msgstr "A X I O N"
+
+msgid "ABORT"
+msgstr "ABBRECHEN"
+
+msgid "AI Provider"
+msgstr "KI-Anbieter"
+
+msgid "AI Provider & Keychain"
+msgstr "KI-Anbieter & Keychain"
+
+msgid "API format"
+msgstr "API-Format"
+
+msgid "API key (stored in OS Keychain only)"
+msgstr "API-Schlüssel (nur im OS-Keychain gespeichert)"
+
+msgid "AUTOMATIONS"
+msgstr "AUTOMATISIERUNGEN"
+
+msgid "AVD & Picker"
+msgstr "AVD & Auswahl"
+
+msgid "AXION / main"
+msgstr "AXION / main"
+
+msgid "AXION Component Kit"
+msgstr "AXION Component Kit"
+
+msgid "AXION Settings"
+msgstr "AXION-Einstellungen"
+
+msgid "AXION Setup"
+msgstr "AXION-Einrichtung"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Adjustable per task"
+msgstr "Pro Aufgabe anpassbar"
+
+msgid "Agent Team"
+msgstr "Agent-Team"
+
+msgid "Agent Teams"
+msgstr "Agent-Teams"
+
+msgid "All tasks"
+msgstr "Alle Aufgaben"
+
+msgid "Android AVD & Cross-Platform iOS Stream"
+msgstr "Android AVD & plattformübergreifender iOS-Stream"
+
+msgid "Android CLI & Kill-Switch"
+msgstr "Android CLI & Not-Aus"
+
+msgid "Anthropic Messages"
+msgstr "Anthropic Messages"
+
+msgid "Appearance"
+msgstr "Darstellung"
+
+msgid "Approve"
+msgstr "Genehmigen"
+
+msgid "Approve Once"
+msgstr "Einmal genehmigen"
+
+msgid "Armed"
+msgstr "Aktiv"
+
+msgid "Ask AXION anything, @ files/symbols/sessions, / commands or skills..."
+msgstr "Fragen Sie AXION alles, @ Dateien/Symbole/Sitzungen, / Befehle oder Skills..."
+
+msgid "Ask follow-up, @ files/symbols, or / commands..."
+msgstr "Nachfrage stellen, @ Dateien/Symbole oder / Befehle..."
+
+msgid "Automations"
+msgstr "Automatisierungen"
+
+msgid "Autonomous"
+msgstr "Autonom"
+
+msgid "Autonomous Task"
+msgstr "Autonome Aufgabe"
+
+msgid "Autonomous execution guarded by redb savepoints."
+msgstr "Autonome Ausführung, abgesichert durch redb-Sicherungspunkte."
+
+msgid "Bahasa Indonesia"
+msgstr "Indonesisch"
+
+msgid "Base Endpoint URL"
+msgstr "Basis-Endpunkt-URL"
+
+msgid "Base URL"
+msgstr "Basis-URL"
+
+msgid "Browser"
+msgstr "Browser"
+
+msgid "Browser CDP, AVD & scoped window QA."
+msgstr "Browser-CDP, AVD & abgegrenzte Fenster-QA."
+
+msgid "Build Software"
+msgstr "Software entwickeln"
+
+msgid "Built-in Browser & Click-to-Edit"
+msgstr "Integrierter Browser & Klick-zum-Bearbeiten"
+
+msgid "CDP Ready"
+msgstr "CDP bereit"
+
+msgid "Chat Completions"
+msgstr "Chat Completions"
+
+msgid "Choose a default repository folder (or start without one) and enable your primary workflow packs."
+msgstr "Wählen Sie einen Standard-Repository-Ordner (oder starten Sie ohne) und aktivieren Sie Ihre wichtigsten Workflow-Pakete."
+
+msgid "Choose from 9 native palettes with smooth animated cross-fade and switch interface language live."
+msgstr "Wählen Sie aus 9 nativen Paletten mit weichem animiertem Überblenden und wechseln Sie die Oberflächensprache live."
+
+msgid "Click-to-Edit Picker Armed (CDP Overlay)"
+msgstr "Klick-zum-Bearbeiten-Auswahl aktiv (CDP-Overlay)"
+
+msgid "Click-to-Edit browser picker, AVD & iOS bridge"
+msgstr "Browser-Auswahl per Klick-zum-Bearbeiten, AVD & iOS-Bridge"
+
+msgid "Configure later"
+msgstr "Später konfigurieren"
+
+msgid "Confirm Action"
+msgstr "Aktion bestätigen"
+
+msgid "Connect Your First AI Provider"
+msgstr "Ersten KI-Anbieter verbinden"
+
+msgid "Connect a frontier cloud API or local Ollama instance. Secrets stay strictly in your OS Keychain."
+msgstr "Verbinden Sie eine Cloud-API oder eine lokale Ollama-Instanz. Geheimnisse bleiben ausschließlich in Ihrem OS-Keychain."
+
+msgid "Console ({} err)"
+msgstr "Konsole ({} Fehler)"
+
+msgid "Context"
+msgstr "Kontext"
+
+msgid "Continue →"
+msgstr "Weiter →"
+
+msgid "Continuous Zero-Reset Session Ready"
+msgstr "Durchgehende Sitzung ohne Rücksetzen bereit"
+
+msgid "Cool slate-blue dark"
+msgstr "Kühles Schieferblau dunkel"
+
+msgid "Crisp Light"
+msgstr "Klares Hell"
+
+msgid "DEFAULT PERMISSION BOUNDARY"
+msgstr "STANDARD-BERECHTIGUNGSGRENZE"
+
+msgid "Deep violet dark"
+msgstr "Tiefes Violett dunkel"
+
+msgid "Default Workspace"
+msgstr "Standard-Arbeitsbereich"
+
+msgid "Default Workspace Folder"
+msgstr "Standard-Arbeitsbereichsordner"
+
+msgid "Default · Native Slint"
+msgstr "Standard · Native Slint"
+
+msgid "Desktop"
+msgstr "Desktop"
+
+msgid "Desktop OS Kill-Switch"
+msgstr "Desktop-OS-Not-Aus"
+
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+msgid "Disarmed (Unscoped)"
+msgstr "Inaktiv (ohne Abgrenzung)"
+
+msgid "Dispatch Team"
+msgstr "Team beauftragen"
+
+msgid "Display Name"
+msgstr "Anzeigename"
+
+msgid "Docs"
+msgstr "Doku"
+
+msgid "Document & Academic Preview"
+msgstr "Dokument- & Wissenschaftsvorschau"
+
+msgid "Domain Focus Packs (toggle any combination)"
+msgstr "Domänen-Fokus-Pakete (beliebige Kombination wählen)"
+
+msgid "Done"
+msgstr "Fertig"
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Edit repo files & run safe verification checks."
+msgstr "Repo-Dateien bearbeiten & sichere Prüfungen ausführen."
+
+msgid "Enable optional native preview engines and configure your default agent permission boundary."
+msgstr "Aktivieren Sie optionale native Vorschau-Engines und legen Sie die Standard-Berechtigungsgrenze für Agenten fest."
+
+msgid "Enabled"
+msgstr "Aktiviert"
+
+msgid "English"
+msgstr "Englisch"
+
+msgid "Enter your display name..."
+msgstr "Geben Sie Ihren Anzeigenamen ein..."
+
+msgid "Enterprise Coding"
+msgstr "Enterprise-Entwicklung"
+
+msgid "Evening, {}."
+msgstr "Guten Abend, {}."
+
+msgid "Every mutating DAG node records an ACID redb::Savepoint and Git worktree snapshot before execution (INV-004)."
+msgstr "Jeder verändernde DAG-Knoten zeichnet vor der Ausführung einen ACID-redb::Savepoint und einen Git-Worktree-Snapshot auf (INV-004)."
+
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+msgid "Follow OS profile"
+msgstr "OS-Profil folgen"
+
+msgid "Full Access"
+msgstr "Voller Zugriff"
+
+msgid "Git Worktrees & Persistent Savepoints"
+msgstr "Git-Worktrees & persistente Sicherungspunkte"
+
+msgid "Hide"
+msgstr "Ausblenden"
+
+msgid "High-contrast daylight"
+msgstr "Tageslicht mit hohem Kontrast"
+
+msgid "Identity & appearance"
+msgstr "Identität & Darstellung"
+
+msgid "Init Git"
+msgstr "Git initialisieren"
+
+msgid "Interface Language"
+msgstr "Oberflächensprache"
+
+msgid "Isolated Subprocesses"
+msgstr "Isolierte Unterprozesse"
+
+msgid "Join AXION Agent Teams to create together."
+msgstr "Treten Sie den AXION Agent-Teams bei und gestalten Sie gemeinsam."
+
+msgid "KEYCHAIN ONLY"
+msgstr "NUR KEYCHAIN"
+
+msgid "KILL-SWITCH TRIPPED"
+msgstr "NOT-AUS AUSGELÖST"
+
+msgid "L1 {}% · Compacting #{}"
+msgstr "L1 {}% · Verdichten #{}"
+
+msgid "L1 {}% · Gen #{}"
+msgstr "L1 {}% · Gen #{}"
+
+msgid "LOCAL USER"
+msgstr "LOKALER BENUTZER"
+
+msgid "LaTeX & Typst"
+msgstr "LaTeX & Typst"
+
+msgid "LaTeX / Typst, BibTeX/CSL & visual layout check"
+msgstr "LaTeX / Typst, BibTeX/CSL & visuelle Layoutprüfung"
+
+msgid "Launch AXION"
+msgstr "AXION starten"
+
+msgid "Launch AXION →"
+msgstr "AXION starten →"
+
+msgid "Live Embedded Browser Preview"
+msgstr "Live-Vorschau des eingebetteten Browsers"
+
+msgid "Local Operator"
+msgstr "Lokaler Operator"
+
+msgid "Local Ready"
+msgstr "Lokal bereit"
+
+msgid "Local redb ACID Storage"
+msgstr "Lokaler redb-ACID-Speicher"
+
+msgid "Local · {}"
+msgstr "Lokal · {}"
+
+msgid "Manage AI providers, wire protocols, OS Keychain credentials, and capability badges."
+msgstr "Verwalten Sie KI-Anbieter, Übertragungsprotokolle, OS-Keychain-Zugangsdaten und Funktionsabzeichen."
+
+msgid "Marketplace & Skills"
+msgstr "Marktplatz & Skills"
+
+msgid "Mobile"
+msgstr "Mobil"
+
+msgid "Mobile & Web"
+msgstr "Mobil & Web"
+
+msgid "Mobile & Web Live QA"
+msgstr "Live-QA für Mobil & Web"
+
+msgid "ModalGuard enforces INV-016 WebView z-order safety."
+msgstr "ModalGuard erzwingt die WebView-Z-Reihenfolge-Sicherheit gemäß INV-016."
+
+msgid "Model Settings"
+msgstr "Modell-Einstellungen"
+
+msgid "Model list"
+msgstr "Modellliste"
+
+msgid "Multi-Page Visual Critique Canvas"
+msgstr "Visuelle Prüfleinwand für mehrere Seiten"
+
+msgid "NATIVE AI WORKSPACE"
+msgstr "NATIVER KI-ARBEITSBEREICH"
+
+msgid "Native Autonomous Multi-Domain AI"
+msgstr "Native autonome Multi-Domänen-KI"
+
+msgid "Native i18n"
+msgstr "Native i18n"
+
+msgid "Needs Approval: {}"
+msgstr "Genehmigung nötig: {}"
+
+msgid "Needs your action"
+msgstr "Ihre Aktion nötig"
+
+msgid "Network ({} fail)"
+msgstr "Netzwerk ({} Fehler)"
+
+msgid "New Session"
+msgstr "Neue Sitzung"
+
+msgid "No running tasks."
+msgstr "Keine laufenden Aufgaben."
+
+msgid "No sessions yet"
+msgstr "Noch keine Sitzungen"
+
+msgid "No tasks need your input."
+msgstr "Keine Aufgabe erfordert Ihre Eingabe."
+
+msgid "OFFLINE · LOCAL READY"
+msgstr "OFFLINE · LOKAL BEREIT"
+
+msgid "OPTIONAL FOR LOCAL"
+msgstr "OPTIONAL FÜR LOKAL"
+
+msgid "OPTIONAL RUNTIME ENGINES"
+msgstr "OPTIONALE RUNTIME-ENGINES"
+
+msgid "OS Keychain & Ollama"
+msgstr "OS Keychain & Ollama"
+
+msgid "OS Keychain Secret Isolation"
+msgstr "Geheimnis-Isolation im OS-Keychain"
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Office & Data"
+msgstr "Office & Daten"
+
+msgid "Office & Reports"
+msgstr "Office & Berichte"
+
+msgid "Offline mode · Local Ollama & redb ready"
+msgstr "Offline-Modus · lokales Ollama & redb bereit"
+
+msgid "Offline · Local Ollama & redb Active"
+msgstr "Offline · lokales Ollama & redb aktiv"
+
+msgid "Offline · Local Ready"
+msgstr "Offline · lokal bereit"
+
+msgid "Open Editor"
+msgstr "Editor öffnen"
+
+msgid "Open Logs"
+msgstr "Protokolle öffnen"
+
+msgid "OpenAI Responses"
+msgstr "OpenAI Responses"
+
+msgid "Operator"
+msgstr "Operator"
+
+msgid "Optional for localhost Ollama"
+msgstr "Optional für localhost-Ollama"
+
+msgid "P2P Agent Teams & durable cron DAGs"
+msgstr "P2P-Agent-Teams & dauerhafte Cron-DAGs"
+
+msgid "POWER USER"
+msgstr "POWER-USER"
+
+msgid "Permission Boundary"
+msgstr "Berechtigungsgrenze"
+
+msgid "Personalize your operator profile, interface language, and native theme."
+msgstr "Personalisieren Sie Ihr Operator-Profil, die Oberflächensprache und das native Theme."
+
+msgid "Pick & Edit"
+msgstr "Auswählen & Bearbeiten"
+
+msgid "Pick & Edit ON"
+msgstr "Auswählen & Bearbeiten AN"
+
+msgid "Platform API Key"
+msgstr "Plattform-API-Schlüssel"
+
+msgid "Preferences persisted locally in redb"
+msgstr "Einstellungen lokal in redb gespeichert"
+
+msgid "Profile & Theme"
+msgstr "Profil & Theme"
+
+msgid "Protocol / Format (click to cycle)"
+msgstr "Protokoll / Format (klicken zum Wechseln)"
+
+msgid "Providers"
+msgstr "Anbieter"
+
+msgid "RECOMMENDED"
+msgstr "EMPFOHLEN"
+
+msgid "RUNTIME ACTIVE · redb ACID"
+msgstr "RUNTIME AKTIV · redb ACID"
+
+msgid "Read Only"
+msgstr "Nur Lesen"
+
+msgid "Ready"
+msgstr "Bereit"
+
+msgid "Ready to Launch AXION"
+msgstr "Bereit zum Start von AXION"
+
+msgid "Reasoning"
+msgstr "Reasoning"
+
+msgid "Recently delivered"
+msgstr "Zuletzt geliefert"
+
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+msgid "Reject"
+msgstr "Ablehnen"
+
+msgid "Rendered .xlsx formula audit, .pptx, .docx, HTML-PDF, and LaTeX / Typst manuscripts"
+msgstr "Gerenderte .xlsx-Formelprüfung, .pptx, .docx, HTML-PDF und LaTeX- / Typst-Manuskripte"
+
+msgid "Repo & domain focus"
+msgstr "Repo & Domänenfokus"
+
+msgid "Restore Savepoint"
+msgstr "Sicherungspunkt wiederherstellen"
+
+msgid "Retry"
+msgstr "Erneut versuchen"
+
+msgid "Review & Launch"
+msgstr "Prüfen & starten"
+
+msgid "Review & Launch →"
+msgstr "Prüfen & starten →"
+
+msgid "Review your persisted configuration below. Every setting remains editable in Settings anytime."
+msgstr "Prüfen Sie unten Ihre gespeicherte Konfiguration. Alle Einstellungen lassen sich jederzeit in den Einstellungen ändern."
+
+msgid "Rollback"
+msgstr "Zurücksetzen"
+
+msgid "Running"
+msgstr "Läuft"
+
+msgid "Runtimes & Safety"
+msgstr "Runtimes & Sicherheit"
+
+msgid "Runtimes & Safety Guardrails"
+msgstr "Runtimes & Sicherheitsleitplanken"
+
+msgid "Rust, TS & CPG"
+msgstr "Rust, TS & CPG"
+
+msgid "STEP 1 OF 5 // INITIAL SETUP"
+msgstr "SCHRITT 1 VON 5 // ERSTEINRICHTUNG"
+
+msgid "STEP 2 OF 5 // AI GATEWAY"
+msgstr "SCHRITT 2 VON 5 // KI-GATEWAY"
+
+msgid "STEP 3 OF 5 // WORKSPACE & FOCUS"
+msgstr "SCHRITT 3 VON 5 // ARBEITSBEREICH & FOKUS"
+
+msgid "STEP 4 OF 5 // RUNTIMES & SAFETY"
+msgstr "SCHRITT 4 VON 5 // RUNTIMES & SICHERHEIT"
+
+msgid "STEP 5 OF 5 // READY TO LAUNCH"
+msgstr "SCHRITT 5 VON 5 // BEREIT ZUM START"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Savepoint #{}"
+msgstr "Sicherungspunkt #{}"
+
+msgid "Savepoint Guard Active"
+msgstr "Sicherungspunkt-Schutz aktiv"
+
+msgid "Scientific Paper"
+msgstr "Wissenschaftliche Arbeit"
+
+msgid "Scientific Papers"
+msgstr "Wissenschaftliche Arbeiten"
+
+msgid "Scoped Desktop Accessibility Inspector"
+msgstr "Abgegrenzter Desktop-Barrierefreiheits-Inspektor"
+
+msgid "Scoped Runtime"
+msgstr "Abgegrenzte Runtime"
+
+msgid "Search workspaces, symbols, actions..."
+msgstr "Arbeitsbereiche, Symbole, Aktionen suchen..."
+
+msgid "Session"
+msgstr "Sitzung"
+
+msgid "Show"
+msgstr "Anzeigen"
+
+msgid "Skip setup"
+msgstr "Einrichtung überspringen"
+
+msgid "Slint GPU Native"
+msgstr "Slint GPU Native"
+
+msgid "Soft blush light"
+msgstr "Sanftes Rouge hell"
+
+msgid "Standalone Android CLI & AVD"
+msgstr "Eigenständige Android CLI & AVD"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Start without a project"
+msgstr "Ohne Projekt starten"
+
+msgid "Stored directly in OS Keychain — never written to redb storage or telemetry."
+msgstr "Direkt im OS-Keychain gespeichert — nie in redb-Speicher oder Telemetrie geschrieben."
+
+msgid "Streaming Response"
+msgstr "Antwort wird gestreamt"
+
+msgid "Submit a task below. AXION streams specialist execution steps, Tree-sitter slices, redb savepoints, and live preview assertions in one uninterrupted thread."
+msgstr "Senden Sie unten eine Aufgabe. AXION streamt Ausführungsschritte der Spezialisten, Tree-sitter-Slices, redb-Sicherungspunkte und Live-Vorschauprüfungen in einem durchgehenden Thread."
+
+msgid "System Sync"
+msgstr "System folgen"
+
+msgid "Terminal green dark"
+msgstr "Terminalgrün dunkel"
+
+msgid "Test Connection"
+msgstr "Verbindung testen"
+
+msgid "Test Shortcut"
+msgstr "Tastenkürzel testen"
+
+msgid "Tools"
+msgstr "Werkzeuge"
+
+msgid "Tree-sitter CPG, blast-radius & Git worktrees"
+msgstr "Tree-sitter CPG, Auswirkungsradius & Git-Worktrees"
+
+msgid "Type a command, workspace file, symbol, skill, or session title..."
+msgstr "Befehl, Arbeitsbereichsdatei, Symbol, Skill oder Sitzungstitel eingeben..."
+
+msgid "Unread tasks"
+msgstr "Ungelesene Aufgaben"
+
+msgid "Use Local"
+msgstr "Lokal verwenden"
+
+msgid "Verified <100ms"
+msgstr "Verifiziert <100ms"
+
+msgid "Verify & enter workspace"
+msgstr "Prüfen & Arbeitsbereich betreten"
+
+msgid "View result"
+msgstr "Ergebnis ansehen"
+
+msgid "WORKSPACE"
+msgstr "ARBEITSBEREICH"
+
+msgid "WORKSPACES"
+msgstr "ARBEITSBEREICHE"
+
+msgid "Warm charcoal dark"
+msgstr "Warmes Anthrazit dunkel"
+
+msgid "Warm cream light"
+msgstr "Warmes Creme hell"
+
+msgid "Welcome to AXION"
+msgstr "Willkommen bei AXION"
+
+msgid "What shall we build across code, mobile, web, desktop, or research?"
+msgstr "Was wollen wir entwickeln – in Code, Mobil, Web, Desktop oder Forschung?"
+
+msgid "Windows UIA · macOS AXUIElement · Linux AT-SPI2 + VLM Grounding Fallback"
+msgstr "Windows UIA · macOS AXUIElement · Linux AT-SPI2 + VLM-Fallback"
+
+msgid "Working..."
+msgstr "Arbeitet..."
+
+msgid "Workspace & Domain Focus Packs"
+msgstr "Arbeitsbereich & Domänen-Fokus-Pakete"
+
+msgid "Workspace & Packs"
+msgstr "Arbeitsbereich & Pakete"
+
+msgid "Workspace Write"
+msgstr "Arbeitsbereich schreiben"
+
+msgid "XLSX formulas, PPTX, DOCX & PDF critique"
+msgstr "XLSX-Formeln, PPTX, DOCX & PDF-Prüfung"
+
+msgid "XLSX, PPTX, PDF"
+msgstr "XLSX, PPTX, PDF"
+
+msgid "Zero-Android-Studio"
+msgstr "Ohne Android Studio"
+
+msgid "Zero-Reset Hyper-Harness & redb Persistent Savepoints Armed"
+msgstr "Zero-Reset-Hyper-Harness & persistente redb-Sicherungspunkte aktiv"
+
+msgid "sk-... (stored securely in OS Keychain)"
+msgstr "sk-... (sicher im OS-Keychain gespeichert)"
+
+msgid "· Pre-node ACID snapshot"
+msgstr "· ACID-Snapshot vor dem Knoten"
+
+msgid "← Back"
+msgstr "← Zurück"
+
+msgid "日本語 (Japanese)"
+msgstr "Japanisch"
+
+msgid "Architect"
+msgstr "Architekt"
+
+msgid "Attach file"
+msgstr "Datei anhängen"
+
+msgid "Close session"
+msgstr "Sitzung schließen"
+
+msgid "Command Palette (Ctrl+K)"
+msgstr "Befehlspalette (Ctrl+K)"
+
+msgid "Conversation"
+msgstr "Konversation"
+
+msgid "Delivery history"
+msgstr "Verlauf"
+
+msgid "Describe a goal for the team..."
+msgstr "Beschreiben Sie ein Ziel für das Team..."
+
+msgid "Dispatch agent teams, review approvals, and track completed work."
+msgstr "Agent-Teams beauftragen, Genehmigungen prüfen und erledigte Arbeit verfolgen."
+
+msgid "Help me break this goal into tasks for an agent team."
+msgstr "Helfen Sie mir, dieses Ziel in Aufgaben für ein Agent-Team aufzuteilen."
+
+msgid "Help me outline a report from my source material."
+msgstr "Helfen Sie mir, einen Bericht aus meinem Quellmaterial zu gliedern."
+
+msgid "Help me plan a change to this codebase."
+msgstr "Helfen Sie mir, eine Änderung an dieser Codebasis zu planen."
+
+msgid "Help me review a web or mobile interface."
+msgstr "Helfen Sie mir, eine Web- oder Mobiloberfläche zu prüfen."
+
+msgid "Help me structure a scientific paper."
+msgstr "Helfen Sie mir, eine wissenschaftliche Arbeit zu strukturieren."
+
+msgid "Home"
+msgstr "Start"
+
+msgid "Implementer"
+msgstr "Umsetzer"
+
+msgid "Message"
+msgstr "Nachricht"
+
+msgid "Mission Control"
+msgstr "Leitstand"
+
+msgid "No models configured."
+msgstr "Keine Modelle konfiguriert."
+
+msgid "No providers configured."
+msgstr "Keine Anbieter konfiguriert."
+
+msgid "No tasks have been delivered yet."
+msgstr "Es wurden noch keine Aufgaben erledigt."
+
+msgid "No unread tasks."
+msgstr "Keine ungelesenen Aufgaben."
+
+msgid "Office"
+msgstr "Office"
+
+msgid "Office Specialist"
+msgstr "Office-Spezialist"
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "QA Verifier"
+msgstr "QA-Prüfer"
+
+msgid "Quick workflows"
+msgstr "Schnelle Workflows"
+
+msgid "Researcher"
+msgstr "Rechercheur"
+
+msgid "Search commands"
+msgstr "Befehle suchen"
+
+msgid "Search settings"
+msgstr "Einstellungen suchen"
+
+msgid "Send"
+msgstr "Senden"
+
+msgid "Send a message below to start working in this session."
+msgstr "Senden Sie unten eine Nachricht, um in dieser Sitzung zu arbeiten."
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Spec Auditor"
+msgstr "Spezifikations-Prüfer"
+
+msgid "Start a conversation"
+msgstr "Unterhaltung beginnen"
+
+msgid "Start with a prompt or choose a workflow below."
+msgstr "Starten Sie mit einer Eingabe oder wählen Sie unten einen Workflow."
+
+msgid "Stop generating"
+msgstr "Generierung stoppen"
+
+msgid "Toggle navigation"
+msgstr "Navigation umschalten"
+
+msgid "Toggle preview pane"
+msgstr "Vorschaubereich umschalten"
+
+msgid "Voice input"
+msgstr "Spracheingabe"
+
+msgid "Warning"
+msgstr "Warnung"
+
+msgid "Welcome, {}."
+msgstr "Willkommen, {}."
+
+msgid "What would you like to work on?"
+msgstr "Woran möchten Sie arbeiten?"

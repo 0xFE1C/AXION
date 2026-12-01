@@ -1,0 +1,48 @@
+import { Theme } from "../theme.slint";
+
+/// Modal wrapper enforcing `INV-016` (Browser Child-Window Z-Order Guard):
+/// callers hide any native child WebView whenever `open` becomes `true`.
+export component ModalGuard inherits Rectangle {
+    in property <bool> open: false;
+    in property <string> title;
+    callback dismiss();
+
+    x: 0px;
+    y: 0px;
+    width: 100%;
+    height: 100%;
+    visible: open;
+    background: #00000099;
+
+    TouchArea {
+        clicked => { root.dismiss(); }
+    }
+
+    Rectangle {
+        width: min(560px, parent.width - 48px);
+        height: min(380px, parent.height - 64px);
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: Theme.radius-lg;
+        border-width: 1px;
+        border-color: Theme.border-subtle;
+        background: Theme.bg-surface;
+
+        TouchArea {} // Capture inner clicks without dismissing modal.
+
+        VerticalLayout {
+            padding: 20px;
+            spacing: 14px;
+
+            if root.title != "" : Text {
+                text: root.title;
+                color: Theme.text-primary;
+                font-family: Theme.font-ui;
+                font-size: 16px;
+                font-weight: 600;
+            }
+
+            @children
+        }
+    }
+}

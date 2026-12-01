@@ -1,0 +1,58 @@
+import { Theme } from "../theme.slint";
+import { Icons } from "../assets.slint";
+
+import { ActionArea } from "action_area.slint";
+
+export component PermissionShield inherits ActionArea {
+    // "read_only" | "workspace_write" | "scoped_runtime" | "full_access_autonomous"
+    in property <string> tier: "workspace_write";
+    in property <bool> selected: false;
+
+    label: tier == "read_only" ? @tr("Read Only")
+        : tier == "workspace_write" ? @tr("Workspace Write")
+        : tier == "scoped_runtime" ? @tr("Scoped Runtime")
+        : @tr("Full Access");
+    height: 28px;
+    border-radius: Theme.radius-pill;
+    border-width: 1px;
+    border-color: root.focus-visible ? Theme.border-active : selected ? Theme.border-active
+        : tier == "full_access_autonomous" ? Theme.status-warning
+        : tier == "scoped_runtime" ? Theme.accent-cyan
+        : root.has-hover ? Theme.text-muted
+        : Theme.border-subtle;
+    background: tier == "full_access_autonomous" ? Theme.tint-warning
+        : tier == "scoped_runtime" || selected ? Theme.tint-cyan
+        : root.has-hover ? Theme.bg-surface-elevated
+        : Theme.bg-surface;
+    animate background, border-color { duration: 240ms; easing: ease-in-out; }
+
+    HorizontalLayout {
+        padding-left: 9px;
+        padding-right: 11px;
+        spacing: 6px;
+        alignment: center;
+
+        VerticalLayout {
+            alignment: center;
+            Image {
+                width: 13px;
+                height: 13px;
+                source: tier == "read_only" ? Icons.shield-readonly
+                    : tier == "workspace_write" ? Icons.shield-write
+                    : tier == "scoped_runtime" ? Icons.shield-scoped
+                    : Icons.shield-full;
+                colorize: tier == "full_access_autonomous" ? Theme.status-warning
+                    : Theme.accent-cyan;
+            }
+        }
+
+        Text {
+            text: root.label;
+            color: tier == "full_access_autonomous" ? Theme.status-warning : Theme.text-primary;
+            font-family: Theme.font-ui;
+            font-size: 12px;
+            font-weight: 500;
+            vertical-alignment: center;
+        }
+    }
+}

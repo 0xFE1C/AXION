@@ -1,0 +1,174 @@
+import { Theme } from "../theme.slint";
+import { Icons } from "../assets.slint";
+
+import { ActionArea } from "action_area.slint";
+
+/// One interface language bundled in `crates/axion-app/translations/<id>/LC_MESSAGES/axion-app.po`.
+/// `label` is the endonym (always shown), `english` is the English name used as a secondary hint.
+export struct LanguageOption {
+    id: string,
+    label: string,
+    english: string,
+}
+
+/// The 12 real-time bundled interface languages, in display order. Ids match the catalog
+/// directory names and `axion_app::appearance::normalize_ui_language` output.
+export global LanguageCatalog {
+    out property <[LanguageOption]> options: [
+        { id: "en", label: "English", english: "English" },
+        { id: "id", label: "Bahasa Indonesia", english: "Indonesian" },
+        { id: "ja", label: "日本語", english: "Japanese" },
+        { id: "zh-CN", label: "简体中文", english: "Chinese (Simplified)" },
+        { id: "zh-TW", label: "繁體中文", english: "Chinese (Traditional)" },
+        { id: "ko", label: "한국어", english: "Korean" },
+        { id: "es", label: "Español", english: "Spanish" },
+        { id: "fr", label: "Français", english: "French" },
+        { id: "de", label: "Deutsch", english: "German" },
+        { id: "pt-BR", label: "Português", english: "Portuguese (Brazil)" },
+        { id: "ru", label: "Русский", english: "Russian" },
+        { id: "ar", label: "العربية", english: "Arabic" },
+    ];
+    out property <int> count: 12;
+}
+
+/// Compact language selector shared by Onboarding Step 1 and Settings › Appearance.
+///
+/// The closed state is a single quiet row with the active endonym and a chevron; pressing it
+/// opens a `PopupWindow` anchored under the row with every bundled catalog, its English name
+/// and a check on the active one. The popup overlays surrounding content instead of taking
+/// layout space, and closes as soon as a language is picked or a click lands outside.
+export component LanguagePicker inherits VerticalLayout {
+    /// Canonical catalog id of the active interface language (`"en"` / `"zh-CN"` ...).
+    in property <string> selected: "en";
+    in property <length> row-height: 44px;
+    callback picked(string);
+
+    alignment: start;
+    spacing: 8px;
+
+    trigger := Rectangle {
+        height: root.row-height;
+        border-radius: Theme.radius-md;
+        border-width: 1px;
+        border-color: trigger-area.focus-visible ? Theme.border-active
+            : menu-popup.is-open ? Theme.border-active
+            : trigger-area.has-hover ? Theme.text-muted
+            : Theme.border-subtle;
+        background: menu-popup.is-open ? Theme.bg-surface-deep : Theme.bg-canvas;
+        animate background, border-color { duration: 180ms; easing: ease-out; }
+
+        // Exactly one endonym is visible: the active catalog. Keeping every label in place makes
+        // the row react to `selected` without a lookup helper.
+        for option in LanguageCatalog.options : Text {
+            x: 12px;
+            width: parent.width - 46px;
+            height: 100%;
+            visible: option.id == root.selected;
+            text: option.label;
+            color: Theme.text-primary;
+            font-family: Theme.font-ui;
+            font-size: 13px;
+            font-weight: 600;
+            overflow: elide;
+            vertical-alignment: center;
+        }
+
+        Path {
+            x: parent.width - 24px;
+            y: (parent.height - self.height) / 2;
+            width: 10px;
+            height: 6px;
+            commands: menu-popup.is-open ? "M 0 5 L 5 0 L 10 5" : "M 0 1 L 5 6 L 10 1";
+            stroke: menu-popup.is-open ? Theme.accent-cyan : Theme.text-secondary;
+            stroke-width: 1.5px;
+            stroke-line-cap: round;
+            stroke-line-join: round;
+        }
+
+        trigger-area := ActionArea {
+            label: @tr("Interface Language");
+            clicked => { menu-popup.show(); }
+        }
+    }
+
+    // Fixed height: 6 rows x 44px + 5 gaps x 4px + 2 x 6px padding of the GridLayout below.
+    menu-popup := PopupWindow {
+        x: 0;
+        y: root.row-height + 8px;
+        width: root.width;
+        height: 296px;
+        close-policy: close-on-click-outside;
+
+        Rectangle {
+            border-radius: Theme.radius-md;
+            border-width: 1px;
+            border-color: Theme.border-subtle;
+            background: Theme.bg-surface-elevated;
+
+            GridLayout {
+                padding: 6px;
+                spacing: 4px;
+
+                for option[index] in LanguageCatalog.options : Rectangle {
+                    row: index / 2;
+                    col: Math.mod(index, 2);
+                    height: 44px;
+                    border-radius: 8px;
+                    border-width: 1px;
+                    border-color: cell.focus-visible ? Theme.border-active
+                        : option.id == root.selected ? Theme.border-subtle : transparent;
+                    background: option.id == root.selected ? Theme.tint-cyan
+                        : cell.has-hover ? Theme.bg-surface
+                        : transparent;
+                    animate background, border-color { duration: 160ms; easing: ease-out; }
+
+                    Text {
+                        x: 10px;
+                        width: parent.width - 34px;
+                        y: 6px;
+                        height: 18px;
+                        text: option.label;
+                        color: option.id == root.selected ? Theme.text-primary : Theme.text-secondary;
+                        font-family: Theme.font-ui;
+                        font-size: 13px;
+                        font-weight: option.id == root.selected ? 700 : 500;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+
+                    Text {
+                        x: 10px;
+                        width: parent.width - 34px;
+                        y: 24px;
+                        height: 14px;
+                        visible: option.english != option.label;
+                        text: option.english;
+                        color: Theme.text-muted;
+                        font-family: Theme.font-ui;
+                        font-size: 10px;
+                        font-weight: 400;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+
+                    if option.id == root.selected : Image {
+                        source: Icons.status-check;
+                        width: 14px;
+                        height: 14px;
+                        x: parent.width - 22px;
+                        y: 8px;
+                        colorize: Theme.accent-cyan;
+                    }
+
+                    cell := ActionArea {
+                        label: option.label;
+                        clicked => {
+                            menu-popup.close();
+                            root.picked(option.id);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

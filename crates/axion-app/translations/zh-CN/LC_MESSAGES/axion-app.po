@@ -1,0 +1,820 @@
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "+ Add model"
+msgstr "+ 添加模型"
+
+msgid "+ Add provider"
+msgstr "+ 添加提供商"
+
+msgid "/home/felix/projects/my-workspace (optional)"
+msgstr "/home/felix/projects/my-workspace (可选)"
+
+msgid "9 palettes · animated live preview"
+msgstr "9 套配色 · 动画实时预览"
+
+msgid "<- Back to workspace"
+msgstr "<- 返回工作区"
+
+msgid "@ context · / commands"
+msgstr "@ 上下文 · / 命令"
+
+msgid "A X I O N"
+msgstr "A X I O N"
+
+msgid "ABORT"
+msgstr "中止"
+
+msgid "AI Provider"
+msgstr "AI 提供商"
+
+msgid "AI Provider & Keychain"
+msgstr "AI 提供商与 Keychain"
+
+msgid "API format"
+msgstr "API 格式"
+
+msgid "API key (stored in OS Keychain only)"
+msgstr "API 密钥（仅存储在 OS Keychain）"
+
+msgid "AUTOMATIONS"
+msgstr "自动化"
+
+msgid "AVD & Picker"
+msgstr "AVD 与选择器"
+
+msgid "AXION / main"
+msgstr "AXION / main"
+
+msgid "AXION Component Kit"
+msgstr "AXION 组件套件"
+
+msgid "AXION Settings"
+msgstr "AXION 设置"
+
+msgid "AXION Setup"
+msgstr "AXION 初始设置"
+
+msgid "Active"
+msgstr "活动"
+
+msgid "Adjustable per task"
+msgstr "可按任务调整"
+
+msgid "Agent Team"
+msgstr "智能体团队"
+
+msgid "Agent Teams"
+msgstr "智能体团队"
+
+msgid "All tasks"
+msgstr "所有任务"
+
+msgid "Android AVD & Cross-Platform iOS Stream"
+msgstr "Android AVD 与跨平台 iOS 串流"
+
+msgid "Android CLI & Kill-Switch"
+msgstr "Android CLI 与紧急停止开关"
+
+msgid "Anthropic Messages"
+msgstr "Anthropic Messages"
+
+msgid "Appearance"
+msgstr "外观"
+
+msgid "Approve"
+msgstr "批准"
+
+msgid "Approve Once"
+msgstr "仅批准一次"
+
+msgid "Armed"
+msgstr "已就绪"
+
+msgid "Ask AXION anything, @ files/symbols/sessions, / commands or skills..."
+msgstr "向 AXION 提问任何内容，@ 文件/符号/会话，/ 命令或技能..."
+
+msgid "Ask follow-up, @ files/symbols, or / commands..."
+msgstr "继续提问，@ 文件/符号，或 / 命令..."
+
+msgid "Automations"
+msgstr "自动化"
+
+msgid "Autonomous"
+msgstr "自主"
+
+msgid "Autonomous Task"
+msgstr "自主任务"
+
+msgid "Autonomous execution guarded by redb savepoints."
+msgstr "由 redb 保存点守护的自主执行。"
+
+msgid "Bahasa Indonesia"
+msgstr "印度尼西亚语"
+
+msgid "Base Endpoint URL"
+msgstr "基础端点 URL"
+
+msgid "Base URL"
+msgstr "基础 URL"
+
+msgid "Browser"
+msgstr "浏览器"
+
+msgid "Browser CDP, AVD & scoped window QA."
+msgstr "浏览器 CDP、AVD 与限定窗口 QA。"
+
+msgid "Build Software"
+msgstr "构建软件"
+
+msgid "Built-in Browser & Click-to-Edit"
+msgstr "内置浏览器与点击编辑"
+
+msgid "CDP Ready"
+msgstr "CDP 就绪"
+
+msgid "Chat Completions"
+msgstr "Chat Completions"
+
+msgid "Choose a default repository folder (or start without one) and enable your primary workflow packs."
+msgstr "选择默认仓库文件夹（或直接开始而不选择），并启用你的主要工作流包。"
+
+msgid "Choose from 9 native palettes with smooth animated cross-fade and switch interface language live."
+msgstr "从 9 套原生配色中选择，享受平滑的动画交叉淡入，并可实时切换界面语言。"
+
+msgid "Click-to-Edit Picker Armed (CDP Overlay)"
+msgstr "点击编辑选择器已就绪（CDP 浮层）"
+
+msgid "Click-to-Edit browser picker, AVD & iOS bridge"
+msgstr "点击编辑浏览器选择器、AVD 与 iOS 桥接"
+
+msgid "Configure later"
+msgstr "稍后配置"
+
+msgid "Confirm Action"
+msgstr "确认操作"
+
+msgid "Connect Your First AI Provider"
+msgstr "连接你的第一个 AI 提供商"
+
+msgid "Connect a frontier cloud API or local Ollama instance. Secrets stay strictly in your OS Keychain."
+msgstr "连接前沿云端 API 或本地 Ollama 实例。密钥严格保存在你的 OS Keychain 中。"
+
+msgid "Console ({} err)"
+msgstr "控制台（{} 个错误）"
+
+msgid "Context"
+msgstr "上下文"
+
+msgid "Continue →"
+msgstr "继续 →"
+
+msgid "Continuous Zero-Reset Session Ready"
+msgstr "连续零重置会话已就绪"
+
+msgid "Cool slate-blue dark"
+msgstr "冷调石板蓝深色"
+
+msgid "Crisp Light"
+msgstr "清亮浅色"
+
+msgid "DEFAULT PERMISSION BOUNDARY"
+msgstr "默认权限边界"
+
+msgid "Deep violet dark"
+msgstr "深紫罗兰深色"
+
+msgid "Default Workspace"
+msgstr "默认工作区"
+
+msgid "Default Workspace Folder"
+msgstr "默认工作区文件夹"
+
+msgid "Default · Native Slint"
+msgstr "默认 · 原生 Slint"
+
+msgid "Desktop"
+msgstr "桌面"
+
+msgid "Desktop OS Kill-Switch"
+msgstr "桌面 OS 紧急停止开关"
+
+msgid "Disabled"
+msgstr "已禁用"
+msgid "Disarmed (Unscoped)"
+msgstr "未就绪（无作用域）"
+
+msgid "Dispatch Team"
+msgstr "派发团队"
+
+msgid "Display Name"
+msgstr "显示名称"
+
+msgid "Docs"
+msgstr "文档"
+
+msgid "Document & Academic Preview"
+msgstr "文档与学术预览"
+
+msgid "Domain Focus Packs (toggle any combination)"
+msgstr "领域焦点包（可任意组合开关）"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Edit repo files & run safe verification checks."
+msgstr "编辑仓库文件并运行安全校验。"
+
+msgid "Enable optional native preview engines and configure your default agent permission boundary."
+msgstr "启用可选的原生预览引擎，并配置默认的智能体权限边界。"
+
+msgid "Enabled"
+msgstr "已启用"
+
+msgid "English"
+msgstr "英语"
+
+msgid "Enter your display name..."
+msgstr "输入你的显示名称..."
+
+msgid "Enterprise Coding"
+msgstr "企业级编码"
+
+msgid "Evening, {}."
+msgstr "晚上好，{}。"
+
+msgid "Every mutating DAG node records an ACID redb::Savepoint and Git worktree snapshot before execution (INV-004)."
+msgstr "每个会变更数据的 DAG 节点在执行前都会记录 ACID redb::Savepoint 和 Git worktree 快照（INV-004）。"
+
+msgid "Failed"
+msgstr "失败"
+
+msgid "Follow OS profile"
+msgstr "跟随系统配置"
+
+msgid "Full Access"
+msgstr "完全访问"
+
+msgid "Git Worktrees & Persistent Savepoints"
+msgstr "Git Worktree 与持久保存点"
+
+msgid "Hide"
+msgstr "隐藏"
+
+msgid "High-contrast daylight"
+msgstr "高对比日光"
+
+msgid "Identity & appearance"
+msgstr "身份与外观"
+
+msgid "Init Git"
+msgstr "初始化 Git"
+
+msgid "Interface Language"
+msgstr "界面语言"
+
+msgid "Isolated Subprocesses"
+msgstr "隔离子进程"
+
+msgid "Join AXION Agent Teams to create together."
+msgstr "加入 AXION 智能体团队，共同创造。"
+
+msgid "KEYCHAIN ONLY"
+msgstr "仅限 KEYCHAIN"
+
+msgid "KILL-SWITCH TRIPPED"
+msgstr "紧急停止开关已触发"
+
+msgid "L1 {}% · Compacting #{}"
+msgstr "L1 {}% · 压缩 #{}"
+
+msgid "L1 {}% · Gen #{}"
+msgstr "L1 {}% · 生成 #{}"
+
+msgid "LOCAL USER"
+msgstr "本地用户"
+
+msgid "LaTeX & Typst"
+msgstr "LaTeX & Typst"
+
+msgid "LaTeX / Typst, BibTeX/CSL & visual layout check"
+msgstr "LaTeX / Typst、BibTeX/CSL 与视觉排版检查"
+
+msgid "Launch AXION"
+msgstr "启动 AXION"
+
+msgid "Launch AXION →"
+msgstr "启动 AXION →"
+
+msgid "Live Embedded Browser Preview"
+msgstr "实时内嵌浏览器预览"
+
+msgid "Local Operator"
+msgstr "本地操作员"
+
+msgid "Local Ready"
+msgstr "本地就绪"
+
+msgid "Local redb ACID Storage"
+msgstr "本地 redb ACID 存储"
+
+msgid "Local · {}"
+msgstr "本地 · {}"
+
+msgid "Manage AI providers, wire protocols, OS Keychain credentials, and capability badges."
+msgstr "管理 AI 提供商、接入协议、OS Keychain 凭据和能力徽章。"
+
+msgid "Marketplace & Skills"
+msgstr "市场与技能"
+
+msgid "Mobile"
+msgstr "移动端"
+
+msgid "Mobile & Web"
+msgstr "移动端与 Web"
+
+msgid "Mobile & Web Live QA"
+msgstr "移动端与 Web 实时 QA"
+
+msgid "ModalGuard enforces INV-016 WebView z-order safety."
+msgstr "ModalGuard 确保 WebView 的 z-order 安全（INV-016）。"
+
+msgid "Model Settings"
+msgstr "模型设置"
+
+msgid "Model list"
+msgstr "模型列表"
+
+msgid "Multi-Page Visual Critique Canvas"
+msgstr "多页面视觉评审画布"
+
+msgid "NATIVE AI WORKSPACE"
+msgstr "原生 AI 工作区"
+
+msgid "Native Autonomous Multi-Domain AI"
+msgstr "原生自主多领域 AI"
+
+msgid "Native i18n"
+msgstr "原生 i18n"
+
+msgid "Needs Approval: {}"
+msgstr "需要批准：{}"
+
+msgid "Needs your action"
+msgstr "需要你处理"
+
+msgid "Network ({} fail)"
+msgstr "网络（{} 次失败）"
+
+msgid "New Session"
+msgstr "新建会话"
+
+msgid "No running tasks."
+msgstr "没有正在运行的任务。"
+
+msgid "No sessions yet"
+msgstr "暂无会话"
+
+msgid "No tasks need your input."
+msgstr "没有需要你输入的任务。"
+
+msgid "OFFLINE · LOCAL READY"
+msgstr "离线 · 本地就绪"
+
+msgid "OPTIONAL FOR LOCAL"
+msgstr "本地使用可选"
+
+msgid "OPTIONAL RUNTIME ENGINES"
+msgstr "可选运行时引擎"
+
+msgid "OS Keychain & Ollama"
+msgstr "OS Keychain 与 Ollama"
+
+msgid "OS Keychain Secret Isolation"
+msgstr "OS Keychain 密钥隔离"
+
+msgid "Off"
+msgstr "关闭"
+
+msgid "Office & Data"
+msgstr "办公与数据"
+
+msgid "Office & Reports"
+msgstr "办公与报告"
+
+msgid "Offline mode · Local Ollama & redb ready"
+msgstr "离线模式 · 本地 Ollama 与 redb 已就绪"
+
+msgid "Offline · Local Ollama & redb Active"
+msgstr "离线 · 本地 Ollama 与 redb 已激活"
+
+msgid "Offline · Local Ready"
+msgstr "离线 · 本地就绪"
+
+msgid "Open Editor"
+msgstr "打开编辑器"
+
+msgid "Open Logs"
+msgstr "打开日志"
+msgid "OpenAI Responses"
+msgstr "OpenAI Responses"
+
+msgid "Operator"
+msgstr "操作员"
+
+msgid "Optional for localhost Ollama"
+msgstr "本地 Ollama 可留空"
+
+msgid "P2P Agent Teams & durable cron DAGs"
+msgstr "P2P 智能体团队与持久 cron DAG"
+
+msgid "POWER USER"
+msgstr "高级用户"
+
+msgid "Permission Boundary"
+msgstr "权限边界"
+
+msgid "Personalize your operator profile, interface language, and native theme."
+msgstr "个性化你的操作员资料、界面语言和原生主题。"
+
+msgid "Pick & Edit"
+msgstr "选择与编辑"
+
+msgid "Pick & Edit ON"
+msgstr "选择与编辑已开启"
+
+msgid "Platform API Key"
+msgstr "平台 API 密钥"
+
+msgid "Preferences persisted locally in redb"
+msgstr "偏好设置持久化保存在本地 redb"
+
+msgid "Profile & Theme"
+msgstr "资料与主题"
+
+msgid "Protocol / Format (click to cycle)"
+msgstr "协议 / 格式（点击切换）"
+
+msgid "Providers"
+msgstr "提供商"
+
+msgid "RECOMMENDED"
+msgstr "推荐"
+
+msgid "RUNTIME ACTIVE · redb ACID"
+msgstr "运行时激活 · redb ACID"
+
+msgid "Read Only"
+msgstr "只读"
+
+msgid "Ready"
+msgstr "就绪"
+
+msgid "Ready to Launch AXION"
+msgstr "已就绪，可启动 AXION"
+
+msgid "Reasoning"
+msgstr "推理"
+
+msgid "Recently delivered"
+msgstr "最近交付"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Reject"
+msgstr "拒绝"
+
+msgid "Rendered .xlsx formula audit, .pptx, .docx, HTML-PDF, and LaTeX / Typst manuscripts"
+msgstr "渲染后 .xlsx 公式审计、.pptx、.docx、HTML-PDF 与 LaTeX / Typst 稿件"
+
+msgid "Repo & domain focus"
+msgstr "仓库与领域焦点"
+
+msgid "Restore Savepoint"
+msgstr "恢复保存点"
+
+msgid "Retry"
+msgstr "重试"
+
+msgid "Review & Launch"
+msgstr "检查并启动"
+
+msgid "Review & Launch →"
+msgstr "检查并启动 →"
+
+msgid "Review your persisted configuration below. Every setting remains editable in Settings anytime."
+msgstr "在下方复核已保存的配置。所有设置随时都可以在设置中修改。"
+
+msgid "Rollback"
+msgstr "回滚"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Runtimes & Safety"
+msgstr "运行时与安全"
+
+msgid "Runtimes & Safety Guardrails"
+msgstr "运行时与安全护栏"
+
+msgid "Rust, TS & CPG"
+msgstr "Rust、TS 与 CPG"
+
+msgid "STEP 1 OF 5 // INITIAL SETUP"
+msgstr "STEP 1 OF 5 // 初始设置"
+
+msgid "STEP 2 OF 5 // AI GATEWAY"
+msgstr "STEP 2 OF 5 // AI 网关"
+
+msgid "STEP 3 OF 5 // WORKSPACE & FOCUS"
+msgstr "STEP 3 OF 5 // 工作区与焦点"
+
+msgid "STEP 4 OF 5 // RUNTIMES & SAFETY"
+msgstr "STEP 4 OF 5 // 运行时与安全"
+
+msgid "STEP 5 OF 5 // READY TO LAUNCH"
+msgstr "STEP 5 OF 5 // 准备启动"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Savepoint #{}"
+msgstr "保存点 #{}"
+
+msgid "Savepoint Guard Active"
+msgstr "保存点守护已激活"
+
+msgid "Scientific Paper"
+msgstr "科学论文"
+
+msgid "Scientific Papers"
+msgstr "科学论文"
+
+msgid "Scoped Desktop Accessibility Inspector"
+msgstr "限定范围桌面辅助功能检查器"
+
+msgid "Scoped Runtime"
+msgstr "限定范围运行时"
+
+msgid "Search workspaces, symbols, actions..."
+msgstr "搜索工作区、符号、操作..."
+
+msgid "Session"
+msgstr "会话"
+
+msgid "Show"
+msgstr "显示"
+
+msgid "Skip setup"
+msgstr "跳过设置"
+
+msgid "Slint GPU Native"
+msgstr "原生 Slint GPU"
+
+msgid "Soft blush light"
+msgstr "柔和粉黛浅色"
+
+msgid "Standalone Android CLI & AVD"
+msgstr "独立 Android CLI 与 AVD"
+
+msgid "Standard"
+msgstr "标准"
+
+msgid "Start without a project"
+msgstr "不选择项目直接开始"
+
+msgid "Stored directly in OS Keychain — never written to redb storage or telemetry."
+msgstr "直接存储在 OS Keychain 中——绝不会写入 redb 存储或遥测。"
+
+msgid "Streaming Response"
+msgstr "流式响应"
+
+msgid "Submit a task below. AXION streams specialist execution steps, Tree-sitter slices, redb savepoints, and live preview assertions in one uninterrupted thread."
+msgstr "在下方提交任务。AXION 会在一个不间断的线程中流式输出专家执行步骤、Tree-sitter 切片、redb 保存点和实时预览断言。"
+
+msgid "System Sync"
+msgstr "跟随系统"
+
+msgid "Terminal green dark"
+msgstr "终端绿深色"
+
+msgid "Test Connection"
+msgstr "测试连接"
+
+msgid "Test Shortcut"
+msgstr "测试快捷键"
+
+msgid "Tools"
+msgstr "工具"
+
+msgid "Tree-sitter CPG, blast-radius & Git worktrees"
+msgstr "Tree-sitter CPG、影响范围与 Git worktree"
+
+msgid "Type a command, workspace file, symbol, skill, or session title..."
+msgstr "输入命令、工作区文件、符号、技能或会话标题..."
+
+msgid "Unread tasks"
+msgstr "未读任务"
+
+msgid "Use Local"
+msgstr "使用本地"
+
+msgid "Verified <100ms"
+msgstr "已验证 <100ms"
+
+msgid "Verify & enter workspace"
+msgstr "验证并进入工作区"
+msgid "View result"
+msgstr "查看结果"
+
+msgid "WORKSPACE"
+msgstr "工作区"
+
+msgid "WORKSPACES"
+msgstr "工作区列表"
+
+msgid "Warm charcoal dark"
+msgstr "暖调炭黑深色"
+
+msgid "Warm cream light"
+msgstr "暖调奶油浅色"
+
+msgid "Welcome to AXION"
+msgstr "欢迎使用 AXION"
+
+msgid "What shall we build across code, mobile, web, desktop, or research?"
+msgstr "我们接下来要在代码、移动端、Web、桌面还是研究中构建什么？"
+
+msgid "Windows UIA · macOS AXUIElement · Linux AT-SPI2 + VLM Grounding Fallback"
+msgstr "Windows UIA · macOS AXUIElement · Linux AT-SPI2 + VLM 定位回退"
+
+msgid "Working..."
+msgstr "处理中..."
+
+msgid "Workspace & Domain Focus Packs"
+msgstr "工作区与领域焦点包"
+
+msgid "Workspace & Packs"
+msgstr "工作区与包组"
+
+msgid "Workspace Write"
+msgstr "工作区写入"
+
+msgid "XLSX formulas, PPTX, DOCX & PDF critique"
+msgstr "XLSX 公式、PPTX、DOCX 与 PDF 评审"
+
+msgid "XLSX, PPTX, PDF"
+msgstr "XLSX、PPTX、PDF"
+
+msgid "Zero-Android-Studio"
+msgstr "零 Android Studio 依赖"
+
+msgid "Zero-Reset Hyper-Harness & redb Persistent Savepoints Armed"
+msgstr "零重置超级执行框架与 redb 持久保存点已就绪"
+
+msgid "sk-... (stored securely in OS Keychain)"
+msgstr "sk-... (安全存储在 OS Keychain)"
+
+msgid "· Pre-node ACID snapshot"
+msgstr "· 节点前 ACID 快照"
+
+msgid "← Back"
+msgstr "← 返回"
+
+msgid "日本語 (Japanese)"
+msgstr "日语(Japanese)"
+
+msgid "Architect"
+msgstr "架构师"
+
+msgid "Attach file"
+msgstr "附加文件"
+
+msgid "Close session"
+msgstr "关闭会话"
+
+msgid "Command Palette (Ctrl+K)"
+msgstr "命令面板 (Ctrl+K)"
+
+msgid "Conversation"
+msgstr "对话"
+
+msgid "Delivery history"
+msgstr "交付历史"
+
+msgid "Describe a goal for the team..."
+msgstr "描述团队要达成的目标..."
+
+msgid "Dispatch agent teams, review approvals, and track completed work."
+msgstr "派发智能体团队、审核审批并跟踪已完成的工作。"
+
+msgid "Help me break this goal into tasks for an agent team."
+msgstr "帮我将这个目标拆解为智能体团队的任务。"
+
+msgid "Help me outline a report from my source material."
+msgstr "帮我根据素材列出报告大纲。"
+
+msgid "Help me plan a change to this codebase."
+msgstr "帮我规划对此代码库的改动。"
+
+msgid "Help me review a web or mobile interface."
+msgstr "帮我评审 Web 或移动端界面。"
+
+msgid "Help me structure a scientific paper."
+msgstr "帮我构建科学论文的结构。"
+
+msgid "Home"
+msgstr "首页"
+
+msgid "Implementer"
+msgstr "实现者"
+
+msgid "Message"
+msgstr "消息"
+
+msgid "Mission Control"
+msgstr "任务控制中心"
+
+msgid "No models configured."
+msgstr "尚未配置模型。"
+
+msgid "No providers configured."
+msgstr "尚未配置提供商。"
+
+msgid "No tasks have been delivered yet."
+msgstr "尚无已交付的任务。"
+
+msgid "No unread tasks."
+msgstr "没有未读任务。"
+
+msgid "Office"
+msgstr "办公"
+
+msgid "Office Specialist"
+msgstr "办公专家"
+
+msgid "Preview"
+msgstr "预览"
+
+msgid "QA Verifier"
+msgstr "QA 验证者"
+
+msgid "Quick workflows"
+msgstr "快捷工作流"
+
+msgid "Researcher"
+msgstr "研究员"
+
+msgid "Search commands"
+msgstr "搜索命令"
+
+msgid "Search settings"
+msgstr "搜索设置"
+
+msgid "Send"
+msgstr "发送"
+
+msgid "Send a message below to start working in this session."
+msgstr "在下方发送消息，开始在此会话中工作。"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Spec Auditor"
+msgstr "规格审计者"
+
+msgid "Start a conversation"
+msgstr "开始对话"
+
+msgid "Start with a prompt or choose a workflow below."
+msgstr "输入提示开始，或从下方选择工作流。"
+
+msgid "Stop generating"
+msgstr "停止生成"
+
+msgid "Toggle navigation"
+msgstr "切换导航栏"
+
+msgid "Toggle preview pane"
+msgstr "切换预览窗格"
+
+msgid "Voice input"
+msgstr "语音输入"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Welcome, {}."
+msgstr "欢迎，{}。"
+
+msgid "What would you like to work on?"
+msgstr "你想处理什么？"

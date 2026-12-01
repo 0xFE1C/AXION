@@ -1,0 +1,36 @@
+// Shared keyboard, pointer, and assistive-technology activation for custom controls.
+export component ActionArea inherits Rectangle {
+    in property <string> label;
+    in property <bool> enabled: true;
+    in property <bool> actionable: true;
+    property <bool> can-activate: root.enabled && root.actionable;
+    out property <bool> has-hover: touch.has-hover;
+    out property <bool> focus-visible: focus.has-focus;
+    callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.can-activate;
+    accessible-action-default => {
+        if root.can-activate { root.clicked(); }
+    }
+
+    forward-focus: focus;
+
+    focus := FocusScope {
+        enabled: root.can-activate;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == " " {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.can-activate;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}

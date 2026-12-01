@@ -1,0 +1,311 @@
+import { Palette } from "std-widgets.slint";
+
+/// One complete AXION color palette (`04-uiux.md` Section 1.3). Index order is part of the UI contract.
+export struct ThemePalette {
+    name: string,
+    is-dark: bool,
+    bg-canvas: color,
+    bg-sidebar: color,
+    bg-surface: color,
+    bg-surface-deep: color,
+    bg-surface-elevated: color,
+    bg-brand-midnight: color,
+    tint-cyan: color,
+    tint-success: color,
+    tint-warning: color,
+    tint-danger: color,
+    border-subtle: color,
+    border-active: color,
+    accent-cyan: color,
+    accent-cobalt: color,
+    accent-indigo: color,
+    on-accent: color,
+    text-primary: color,
+    text-secondary: color,
+    text-muted: color,
+    status-success: color,
+    status-warning: color,
+    status-danger: color,
+}
+
+/// Global design tokens. Every color is derived from the active palette and animates
+/// for 320ms whenever the palette changes, so theme switches cross-fade across the whole UI.
+export global Theme {
+    /// Index into `palettes` (0 Obsidian Dark, 1 Crisp Light, 2 Nord Frost, 3 Aurora Violet,
+    /// 4 Emerald Terminal, 5 Ember Dusk, 6 Paper Sand, 7 Sakura Rose).
+    in-out property <int> palette-index: 0;
+    /// When true the OS color scheme decides between palette 0 (dark) and palette 1 (light).
+    in-out property <bool> follow-system: false;
+    out property <bool> system-prefers-dark: Palette.color-scheme != ColorScheme.light;
+    out property <int> active-index: follow-system ? (system-prefers-dark ? 0 : 1) : palette-index;
+    out property <bool> dark-mode: palettes[active-index].is-dark;
+
+    out property <[ThemePalette]> palettes: [
+        {
+            name: "Obsidian Dark",
+            is-dark: true,
+            bg-canvas: #0D1017,
+            bg-sidebar: #111620,
+            bg-surface: #171D28,
+            bg-surface-deep: #121824,
+            bg-surface-elevated: #1F2938,
+            bg-brand-midnight: #172843,
+            tint-cyan: #142D38,
+            tint-success: #11241A,
+            tint-warning: #241D11,
+            tint-danger: #261317,
+            border-subtle: #2B3546,
+            border-active: #7DE2EA,
+            accent-cyan: #7DE2EA,
+            accent-cobalt: #2B7FFF,
+            accent-indigo: #3E3B92,
+            on-accent: #071018,
+            text-primary: #F3F6FC,
+            text-secondary: #AAB6CA,
+            text-muted: #8593AA,
+            status-success: #22C55E,
+            status-warning: #F59E0B,
+            status-danger: #EF4444,
+        },
+        {
+            name: "Crisp Light",
+            is-dark: false,
+            bg-canvas: #F6F8FC,
+            bg-sidebar: #EDF1F8,
+            bg-surface: #FFFFFF,
+            bg-surface-deep: #F8FAFD,
+            bg-surface-elevated: #F0F4FA,
+            bg-brand-midnight: #E4ECFA,
+            tint-cyan: #E0F7FC,
+            tint-success: #E7F7ED,
+            tint-warning: #FEF6E6,
+            tint-danger: #FEECEE,
+            border-subtle: #D7DFEC,
+            border-active: #1D6CF2,
+            accent-cyan: #147582,
+            accent-cobalt: #2563EB,
+            accent-indigo: #4338CA,
+            on-accent: #FFFFFF,
+            text-primary: #0F172A,
+            text-secondary: #475569,
+            text-muted: #64748B,
+            status-success: #16A34A,
+            status-warning: #D97706,
+            status-danger: #DC2626,
+        },
+        {
+            name: "Nord Frost",
+            is-dark: true,
+            bg-canvas: #101520,
+            bg-sidebar: #151B28,
+            bg-surface: #1A2233,
+            bg-surface-deep: #161D2C,
+            bg-surface-elevated: #222C42,
+            bg-brand-midnight: #1C2A44,
+            tint-cyan: #15303F,
+            tint-success: #1B2A24,
+            tint-warning: #2B2618,
+            tint-danger: #2D1B21,
+            border-subtle: #2A3550,
+            border-active: #88C0D0,
+            accent-cyan: #88C0D0,
+            accent-cobalt: #5E81AC,
+            accent-indigo: #4C6A9C,
+            on-accent: #0B1520,
+            text-primary: #ECEFF4,
+            text-secondary: #A3B1CC,
+            text-muted: #6C7A96,
+            status-success: #A3BE8C,
+            status-warning: #EBCB8B,
+            status-danger: #BF616A,
+        },
+        {
+            name: "Aurora Violet",
+            is-dark: true,
+            bg-canvas: #0D0A16,
+            bg-sidebar: #130F1F,
+            bg-surface: #1A1428,
+            bg-surface-deep: #150F22,
+            bg-surface-elevated: #241C38,
+            bg-brand-midnight: #2A1F4A,
+            tint-cyan: #261B40,
+            tint-success: #10261E,
+            tint-warning: #2A2210,
+            tint-danger: #2C161B,
+            border-subtle: #2F2548,
+            border-active: #A78BFA,
+            accent-cyan: #A78BFA,
+            accent-cobalt: #7C5CFF,
+            accent-indigo: #5B3FB8,
+            on-accent: #0D0A16,
+            text-primary: #F4F0FF,
+            text-secondary: #B2A6D0,
+            text-muted: #7A6E9A,
+            status-success: #34D399,
+            status-warning: #FBBF24,
+            status-danger: #F87171,
+        },
+        {
+            name: "Emerald Terminal",
+            is-dark: true,
+            bg-canvas: #060B08,
+            bg-sidebar: #0A120D,
+            bg-surface: #0F1A13,
+            bg-surface-deep: #0C150F,
+            bg-surface-elevated: #16261C,
+            bg-brand-midnight: #0F2A1C,
+            tint-cyan: #0F2E20,
+            tint-success: #102A1A,
+            tint-warning: #2A2410,
+            tint-danger: #2C1616,
+            border-subtle: #1E3326,
+            border-active: #34D399,
+            accent-cyan: #34D399,
+            accent-cobalt: #10B981,
+            accent-indigo: #047857,
+            on-accent: #04120A,
+            text-primary: #E6F6EC,
+            text-secondary: #94B8A2,
+            text-muted: #5D7F6B,
+            status-success: #4ADE80,
+            status-warning: #FACC15,
+            status-danger: #F87171,
+        },
+        {
+            name: "Ember Dusk",
+            is-dark: true,
+            bg-canvas: #0F0B09,
+            bg-sidebar: #16100D,
+            bg-surface: #1E1511,
+            bg-surface-deep: #19110E,
+            bg-surface-elevated: #2A1D17,
+            bg-brand-midnight: #33201A,
+            tint-cyan: #35210F,
+            tint-success: #14261A,
+            tint-warning: #2B2410,
+            tint-danger: #2F1815,
+            border-subtle: #3A2A22,
+            border-active: #FB923C,
+            accent-cyan: #FB923C,
+            accent-cobalt: #F97316,
+            accent-indigo: #C2410C,
+            on-accent: #1A0E06,
+            text-primary: #FBF1EA,
+            text-secondary: #C9AE9E,
+            text-muted: #8B7163,
+            status-success: #4ADE80,
+            status-warning: #FACC15,
+            status-danger: #F87171,
+        },
+        {
+            name: "Paper Sand",
+            is-dark: false,
+            bg-canvas: #FAF6EE,
+            bg-sidebar: #F1EBDD,
+            bg-surface: #FFFDF8,
+            bg-surface-deep: #F6F1E5,
+            bg-surface-elevated: #EFE8D8,
+            bg-brand-midnight: #EADFC6,
+            tint-cyan: #FBEBD0,
+            tint-success: #E3F3E6,
+            tint-warning: #FCEBC8,
+            tint-danger: #FBE4E1,
+            border-subtle: #DDD2BC,
+            border-active: #B45309,
+            accent-cyan: #B45309,
+            accent-cobalt: #D97706,
+            accent-indigo: #7C2D12,
+            on-accent: #FFFFFF,
+            text-primary: #2B2217,
+            text-secondary: #5C4E3B,
+            text-muted: #8A7B66,
+            status-success: #15803D,
+            status-warning: #B45309,
+            status-danger: #B91C1C,
+        },
+        {
+            name: "Sakura Rose",
+            is-dark: false,
+            bg-canvas: #FFF7F8,
+            bg-sidebar: #FBEBEE,
+            bg-surface: #FFFFFF,
+            bg-surface-deep: #FDF1F3,
+            bg-surface-elevated: #F9E4E8,
+            bg-brand-midnight: #F8D9DF,
+            tint-cyan: #FDE3E9,
+            tint-success: #E5F4E8,
+            tint-warning: #FDEBCB,
+            tint-danger: #FDE1E4,
+            border-subtle: #EBCDD4,
+            border-active: #E11D48,
+            accent-cyan: #E11D48,
+            accent-cobalt: #DB2777,
+            accent-indigo: #9333EA,
+            on-accent: #FFFFFF,
+            text-primary: #2A1218,
+            text-secondary: #6B3A47,
+            text-muted: #9A6F7B,
+            status-success: #15803D,
+            status-warning: #B45309,
+            status-danger: #BE123C,
+        },
+    ];
+
+    out property <color> bg-canvas: palettes[active-index].bg-canvas;
+
+    out property <color> bg-sidebar: palettes[active-index].bg-sidebar;
+
+    out property <color> bg-surface: palettes[active-index].bg-surface;
+
+    out property <color> bg-surface-deep: palettes[active-index].bg-surface-deep;
+
+    out property <color> bg-surface-elevated: palettes[active-index].bg-surface-elevated;
+
+    out property <color> bg-brand-midnight: palettes[active-index].bg-brand-midnight;
+
+    out property <color> tint-cyan: palettes[active-index].tint-cyan;
+
+    out property <color> tint-success: palettes[active-index].tint-success;
+
+    out property <color> tint-warning: palettes[active-index].tint-warning;
+
+    out property <color> tint-danger: palettes[active-index].tint-danger;
+
+    out property <color> border-subtle: palettes[active-index].border-subtle;
+
+    out property <color> border-active: palettes[active-index].border-active;
+
+    out property <color> accent-cyan: palettes[active-index].accent-cyan;
+
+    out property <color> accent-cobalt: palettes[active-index].accent-cobalt;
+
+    out property <color> accent-indigo: palettes[active-index].accent-indigo;
+
+    out property <color> on-accent: palettes[active-index].on-accent;
+
+    out property <color> text-primary: palettes[active-index].text-primary;
+
+    out property <color> text-secondary: palettes[active-index].text-secondary;
+
+    out property <color> text-muted: palettes[active-index].text-muted;
+
+    out property <color> status-success: palettes[active-index].status-success;
+
+    out property <color> status-warning: palettes[active-index].status-warning;
+
+    out property <color> status-danger: palettes[active-index].status-danger;
+
+    out property <color> action-fill: dark-mode ? accent-cyan : border-active;
+
+    out property <brush> brand-gradient: @linear-gradient(135deg, accent-cyan 0%, accent-cobalt 55%, accent-indigo 100%);
+
+    out property <string> font-ui: "Inter";
+    out property <string> font-mono: "JetBrains Mono";
+
+    out property <length> radius-sm: 6px;
+    out property <length> radius-md: 10px;
+    out property <length> radius-lg: 16px;
+    out property <length> radius-pill: 999px;
+    out property <length> sidebar-width: 232px;
+    out property <length> titlebar-height: 54px;
+}

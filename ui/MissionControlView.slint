@@ -1,0 +1,579 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { BrandMedia, Icons } from "assets.slint";
+import { AxionButton, AxionPill, StatusBadge } from "components/components.slint";
+
+export struct ApprovalQueueItemModel {
+    approval-id: string,
+    title: string,
+    risk-summary: string,
+}
+
+export struct RunningTeamItemModel {
+    run-id: string,
+    title: string,
+    team-label: string,
+    progress-label: string,
+}
+
+export struct DeliveredTaskItemModel {
+    run-id: string,
+    title: string,
+    attribution: string,
+    trigger-label: string,
+    status: string, // "done" | "error"
+    unread: bool,
+}
+
+component MissionCard inherits Rectangle {
+    border-radius: Theme.radius-lg;
+    border-width: 1px;
+    border-color: Theme.border-subtle;
+    background: Theme.bg-surface;
+    animate background, border-color { duration: 320ms; easing: ease-in-out; }
+}
+
+/// The named specialists remain legible as their portrait columns shrink.
+component SpecialistRoster inherits HorizontalLayout {
+    in property <length> portrait-size: 38px;
+    spacing: 6px;
+
+    for specialist in [
+        { name: @tr("Architect"), portrait: BrandMedia.avatar-architect },
+        { name: @tr("Implementer"), portrait: BrandMedia.avatar-implementer },
+        { name: @tr("Spec Auditor"), portrait: BrandMedia.avatar-spec-auditor },
+        { name: @tr("QA Verifier"), portrait: BrandMedia.avatar-qa-verifier },
+        { name: @tr("Office"), portrait: BrandMedia.avatar-office-specialist },
+        { name: @tr("Researcher"), portrait: BrandMedia.avatar-researcher },
+    ] : VerticalLayout {
+        horizontal-stretch: 1;
+        min-width: 0px;
+        spacing: 6px;
+        alignment: start;
+
+        Rectangle {
+            height: root.portrait-size;
+
+            Rectangle {
+                width: root.portrait-size;
+                height: root.portrait-size;
+                x: (parent.width - self.width) / 2;
+                border-radius: self.width / 2;
+                border-width: 1px;
+                border-color: Theme.border-subtle;
+                clip: true;
+
+                Image {
+                    x: 0px;
+                    y: 0px;
+                    width: 100%;
+                    height: 100%;
+                    image-fit: cover;
+                    source: specialist.portrait;
+                }
+            }
+        }
+
+        Text {
+            text: specialist.name;
+            color: Theme.text-secondary;
+            font-family: Theme.font-ui;
+            font-size: 11px;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+            overflow: elide;
+        }
+    }
+}
+
+component QueueHeader inherits HorizontalLayout {
+    in property <string> title;
+    in property <image> icon;
+    in property <color> tint;
+    in property <color> accent;
+    in property <int> count;
+    spacing: 10px;
+
+    Rectangle {
+        width: 32px;
+        height: 32px;
+        border-radius: Theme.radius-md;
+        background: root.tint;
+
+        Image {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: 16px;
+            height: 16px;
+            source: root.icon;
+            colorize: root.accent;
+        }
+    }
+
+    Text {
+        horizontal-stretch: 1;
+        text: root.title;
+        color: Theme.text-primary;
+        font-family: Theme.font-ui;
+        font-weight: 650;
+        font-size: 15px;
+        wrap: word-wrap;
+        vertical-alignment: center;
+    }
+
+    Rectangle {
+        width: 38px;
+        height: 26px;
+        border-radius: Theme.radius-pill;
+        background: root.count > 0 ? root.tint : Theme.bg-surface-elevated;
+
+        Text {
+            text: root.count;
+            color: root.count > 0 ? root.accent : Theme.text-secondary;
+            font-family: Theme.font-mono;
+            font-size: 12px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+component QuietState inherits Text {
+    color: Theme.text-secondary;
+    font-family: Theme.font-ui;
+    font-size: 13px;
+    vertical-alignment: center;
+    wrap: word-wrap;
+}
+
+component RecordCopy inherits VerticalLayout {
+    in property <string> title;
+    in property <string> detail;
+    horizontal-stretch: 1;
+    min-width: 0px;
+    spacing: 4px;
+
+    Text {
+        text: root.title;
+        color: Theme.text-primary;
+        font-family: Theme.font-ui;
+        font-size: 14px;
+        font-weight: 600;
+        wrap: word-wrap;
+        overflow: elide;
+    }
+
+    if root.detail != "" : Text {
+        text: root.detail;
+        color: Theme.text-secondary;
+        font-family: Theme.font-ui;
+        font-size: 12px;
+        wrap: word-wrap;
+        overflow: elide;
+    }
+}
+
+/// The approval summary gets the entire row width above its actions.
+component NeedsActionCard inherits MissionCard {
+    in property <[ApprovalQueueItemModel]> items: [];
+    out property <length> content-height: body.preferred-height;
+    callback approve-item(string);
+    callback reject-item(string);
+
+    body := VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: self.preferred-height;
+        padding: 16px;
+        spacing: 10px;
+
+        QueueHeader {
+            title: @tr("Needs your action");
+            icon: Icons.status-warn;
+            tint: root.items.length > 0 ? Theme.tint-warning : Theme.bg-surface-elevated;
+            accent: root.items.length > 0 ? Theme.status-warning : Theme.text-secondary;
+            count: root.items.length;
+        }
+
+        if root.items.length == 0 : QuietState {
+            height: 46px;
+            text: @tr("No tasks need your input.");
+        }
+
+        for item in root.items : VerticalLayout {
+            spacing: 10px;
+            Rectangle { height: 1px; background: Theme.border-subtle; }
+            RecordCopy {
+                title: item.title;
+                detail: item.risk-summary;
+            }
+
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                AxionButton {
+                    label: @tr("Approve");
+                    variant: "secondary";
+                    clicked => { root.approve-item(item.approval-id); }
+                }
+                AxionButton {
+                    label: @tr("Reject");
+                    variant: "danger";
+                    clicked => { root.reject-item(item.approval-id); }
+                }
+            }
+        }
+    }
+}
+
+component RunningTeamsCard inherits MissionCard {
+    in property <[RunningTeamItemModel]> items: [];
+    out property <length> content-height: body.preferred-height;
+
+    body := VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: self.preferred-height;
+        padding: 16px;
+        spacing: 10px;
+
+        QueueHeader {
+            title: @tr("Running");
+            icon: Icons.nav-automations;
+            tint: root.items.length > 0 ? Theme.tint-cyan : Theme.bg-surface-elevated;
+            accent: root.items.length > 0 ? Theme.accent-cyan : Theme.text-secondary;
+            count: root.items.length;
+        }
+
+        if root.items.length == 0 : QuietState {
+            height: 46px;
+            text: @tr("No running tasks.");
+        }
+
+        for run in root.items : VerticalLayout {
+            spacing: 10px;
+            Rectangle { height: 1px; background: Theme.border-subtle; }
+
+            HorizontalLayout {
+                min-height: 48px;
+                spacing: 12px;
+
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    RecordCopy {
+                        title: run.title;
+                        detail: run.team-label;
+                    }
+                }
+
+                if run.progress-label != "" : VerticalLayout {
+                    alignment: center;
+                    width: self.preferred-width;
+                    StatusBadge {
+                        status: "running";
+                        label: run.progress-label;
+                    }
+                }
+            }
+        }
+    }
+}
+
+component DeliveredRow inherits HorizontalLayout {
+    in property <DeliveredTaskItemModel> task;
+    callback view-result();
+    min-height: 62px;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    spacing: 12px;
+
+    VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: 7px;
+            height: 7px;
+            border-radius: 4px;
+            background: root.task.unread ? Theme.accent-cyan : transparent;
+        }
+    }
+
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 1;
+        min-width: 0px;
+        RecordCopy {
+            title: root.task.title;
+            detail: root.task.attribution == "" ? root.task.trigger-label
+                : root.task.trigger-label == "" ? root.task.attribution
+                : root.task.attribution + " · " + root.task.trigger-label;
+        }
+    }
+
+    VerticalLayout {
+        alignment: center;
+        width: self.preferred-width;
+        StatusBadge {
+            status: root.task.status;
+            label: root.task.status == "done" ? @tr("Done") : @tr("Failed");
+        }
+    }
+
+    VerticalLayout {
+        alignment: center;
+        width: self.preferred-width;
+        AxionButton {
+            label: @tr("View result");
+            variant: "ghost";
+            clicked => { root.view-result(); }
+        }
+    }
+}
+
+/// Screen 5 — Autonomous Mission Control (`04-uiux.md` Section 3.5, `T017`).
+export component MissionControlView inherits Rectangle {
+    background: Theme.bg-canvas;
+    animate background { duration: 320ms; easing: ease-in-out; }
+
+    property <length> page-inset: root.width < 820px ? 20px : 36px;
+    property <length> page-top: root.height < 620px ? 22px : 38px;
+    property <bool> queues-stacked: page.width < 740px;
+
+    // UI States: "loading" | "empty" | "populated" | "streaming" | "error" | "offline" | "awaiting-approval"
+    in-out property <string> ui-state: "populated";
+    in-out property <string> delegation-prompt: "";
+    in-out property <string> selected-specialist: "Agent Team (All)";
+    in-out property <string> feed-tab: "recently_delivered"; // "recently_delivered" | "unread" | "all"
+
+    in-out property <[ApprovalQueueItemModel]> needs-action-items: [];
+    in-out property <[RunningTeamItemModel]> running-items: [];
+    in-out property <[DeliveredTaskItemModel]> delivered-items: [];
+
+    callback delegate-goal(string, string);
+    callback approve-item(string);
+    callback reject-item(string);
+    callback view-result(string);
+
+    function dispatch() {
+        if root.delegation-prompt != "" {
+            root.delegate-goal(root.selected-specialist, root.delegation-prompt);
+            root.delegation-prompt = "";
+        }
+    }
+
+    scroll := ScrollView {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        horizontal-scrollbar-policy: always-off;
+        content-width: self.visible-width;
+        content-height: max(self.visible-height, page.y + page.height + 24px);
+
+        page := VerticalLayout {
+            x: (scroll.visible-width - self.width) / 2;
+            y: root.page-top;
+            width: min(1120px, scroll.visible-width - 2 * root.page-inset);
+            height: self.preferred-height;
+            spacing: root.height < 620px ? 16px : 22px;
+
+            VerticalLayout {
+                spacing: 6px;
+
+                Text {
+                    text: @tr("Mission Control");
+                    color: Theme.text-primary;
+                    font-family: Theme.font-ui;
+                    font-size: root.queues-stacked ? 32px : 40px;
+                    font-weight: 700;
+                    wrap: word-wrap;
+                }
+
+                Text {
+                    text: @tr("Dispatch agent teams, review approvals, and track completed work.");
+                    color: Theme.text-secondary;
+                    font-family: Theme.font-ui;
+                    font-size: 14px;
+                    wrap: word-wrap;
+                }
+            }
+
+            MissionCard {
+                height: delegation.preferred-height;
+                background: @linear-gradient(120deg, Theme.bg-brand-midnight 0%, Theme.bg-surface 78%);
+
+                delegation := VerticalLayout {
+                    x: 0px;
+                    y: 0px;
+                    width: 100%;
+                    height: 100%;
+                    padding: 16px;
+                    spacing: 12px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Image {
+                            source: Icons.nav-teams;
+                            width: 18px;
+                            height: 18px;
+                            colorize: Theme.accent-cyan;
+                        }
+                        Text {
+                            text: root.selected-specialist == "Agent Team (All)"
+                                ? @tr("Agent Teams") : root.selected-specialist;
+                            color: Theme.text-primary;
+                            font-family: Theme.font-ui;
+                            font-size: 16px;
+                            font-weight: 650;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            min-width: 0px;
+                            height: 42px;
+                            border-radius: Theme.radius-md;
+                            border-width: 1px;
+                            border-color: goal.has-focus ? Theme.border-active : Theme.border-subtle;
+                            background: Theme.bg-surface-deep;
+                            clip: true;
+
+                            if root.delegation-prompt == "" : Text {
+                                x: 12px;
+                                width: parent.width - 24px;
+                                height: 100%;
+                                text: @tr("Describe a goal for the team...");
+                                color: Theme.text-secondary;
+                                font-family: Theme.font-ui;
+                                font-size: 13px;
+                                overflow: elide;
+                                vertical-alignment: center;
+                            }
+
+                            goal := TextInput {
+                                x: 12px;
+                                width: parent.width - 24px;
+                                height: 100%;
+                                text <=> root.delegation-prompt;
+                                color: Theme.text-primary;
+                                font-family: Theme.font-ui;
+                                font-size: 13px;
+                                vertical-alignment: center;
+                                single-line: true;
+                                accessible-label: @tr("Describe a goal for the team...");
+                                accepted => { root.dispatch(); }
+                            }
+                        }
+
+                        AxionButton {
+                            height: 42px;
+                            label: @tr("Dispatch Team");
+                            variant: "primary";
+                            enabled: root.delegation-prompt != "";
+                            clicked => { root.dispatch(); }
+                        }
+                    }
+
+                    Rectangle { height: 1px; background: Theme.border-subtle; }
+                    SpecialistRoster { portrait-size: root.queues-stacked ? 32px : 38px; }
+                }
+            }
+
+            queues := Rectangle {
+                height: root.queues-stacked
+                    ? approvals.content-height + 12px + running.content-height
+                    : max(approvals.content-height, running.content-height);
+
+                approvals := NeedsActionCard {
+                    x: 0px;
+                    y: 0px;
+                    width: root.queues-stacked ? parent.width : (parent.width - 16px) / 2;
+                    height: root.queues-stacked ? self.content-height : parent.height;
+                    items: root.needs-action-items;
+                    approve-item(id) => { root.approve-item(id); }
+                    reject-item(id) => { root.reject-item(id); }
+                }
+
+                running := RunningTeamsCard {
+                    x: root.queues-stacked ? 0px : approvals.width + 16px;
+                    y: root.queues-stacked ? approvals.height + 12px : 0px;
+                    width: approvals.width;
+                    height: root.queues-stacked ? self.content-height : parent.height;
+                    items: root.running-items;
+                }
+            }
+
+            VerticalLayout {
+                spacing: 12px;
+
+                Text {
+                    text: @tr("Delivery history");
+                    color: Theme.text-primary;
+                    font-family: Theme.font-ui;
+                    font-size: 20px;
+                    font-weight: 650;
+                }
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    AxionPill {
+                        text: @tr("Recently delivered");
+                        active: root.feed-tab == "recently_delivered";
+                        clicked => { root.feed-tab = "recently_delivered"; }
+                    }
+                    AxionPill {
+                        text: @tr("Unread tasks");
+                        active: root.feed-tab == "unread";
+                        clicked => { root.feed-tab = "unread"; }
+                    }
+                    AxionPill {
+                        text: @tr("All tasks");
+                        active: root.feed-tab == "all";
+                        clicked => { root.feed-tab = "all"; }
+                    }
+                }
+
+                MissionCard {
+                    height: delivery-rows.preferred-height == 0px ? 82px : delivery-rows.preferred-height + 1px;
+                    clip: true;
+
+                    if delivery-rows.preferred-height == 0px : QuietState {
+                        x: 16px;
+                        width: parent.width - 32px;
+                        height: 100%;
+                        text: root.feed-tab == "unread"
+                            ? @tr("No unread tasks.") : @tr("No tasks have been delivered yet.");
+                    }
+
+                    delivery-rows := VerticalLayout {
+                        x: 0px;
+                        y: 1px;
+                        width: 100%;
+                        height: self.preferred-height;
+
+                        for task in root.delivered-items : VerticalLayout {
+                            if root.feed-tab != "unread" || task.unread : VerticalLayout {
+                                DeliveredRow {
+                                    task: task;
+                                    view-result => { root.view-result(task.run-id); }
+                                }
+                                Rectangle { height: 1px; background: Theme.border-subtle; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,85 @@
+import { Theme } from "../theme.slint";
+import { Icons } from "../assets.slint";
+
+/// Zero-Reset Context Virtualization Health Pill (`REQ-CORE-01`, `04-uiux.md`).
+/// Displays live L1 memory pressure, compaction generation, and async compaction activity
+/// so users NEVER see destructive "New Chat" warnings.
+export component ContextHealthPill inherits Rectangle {
+    in property <int> usage-percent: 0;
+    in property <int> compaction-generation: 0;
+    in property <bool> compacting: false;
+    callback clicked();
+
+    height: 28px;
+    border-radius: Theme.radius-pill;
+    border-width: 1px;
+    border-color: compacting ? Theme.accent-cyan
+        : usage-percent >= 75 ? Theme.status-warning
+        : touch.has-hover ? Theme.text-muted
+        : Theme.border-subtle;
+    background: compacting ? Theme.tint-cyan
+        : usage-percent >= 75 ? Theme.tint-warning
+        : touch.has-hover ? Theme.bg-surface-elevated
+        : Theme.bg-surface;
+    animate background, border-color { duration: 240ms; easing: ease-in-out; }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 11px;
+        spacing: 7px;
+        alignment: center;
+
+        VerticalLayout {
+            alignment: center;
+            Image {
+                source: Icons.memory-chip;
+                width: 13px;
+                height: 13px;
+                colorize: compacting ? Theme.accent-cyan
+                    : usage-percent >= 75 ? Theme.status-warning
+                    : Theme.status-success;
+            }
+        }
+
+        // Compact L1 fill progress meter
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 28px;
+                height: 5px;
+                border-radius: 3px;
+                background: Theme.bg-canvas;
+                clip: true;
+
+                Rectangle {
+                    x: 0px;
+                    y: 0px;
+                    height: 100%;
+                    width: parent.width * max(0, min(100, root.usage-percent)) / 100;
+                    border-radius: 3px;
+                    background: root.compacting ? Theme.accent-cyan
+                        : root.usage-percent >= 75 ? Theme.status-warning
+                        : Theme.status-success;
+                }
+            }
+        }
+
+        Text {
+            text: compacting
+                ? @tr("L1 {}% · Compacting #{}", usage-percent, compaction-generation + 1)
+                : @tr("L1 {}% · Gen #{}", usage-percent, compaction-generation);
+            color: compacting ? Theme.accent-cyan
+                : usage-percent >= 75 ? Theme.status-warning
+                : Theme.text-primary;
+            font-family: Theme.font-mono;
+            font-size: 11px;
+            font-weight: 500;
+            vertical-alignment: center;
+        }
+    }
+}

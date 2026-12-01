@@ -1,0 +1,13 @@
+/target/
+**/*.rs.bk
+*.redb
+*.redb-lock
+.DS_Store
+Thumbs.db
+/.axion-tmp/
+
+# Reference clones (Phase 0 research)
+/.references/
+
+# Spike build artifacts
+/spikes/**/target/

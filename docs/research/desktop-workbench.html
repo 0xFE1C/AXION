@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AXION · Konsep Workbench</title>
+<style>
+:root {
+  color-scheme: dark;
+  --window: #090d13; --nav: #0c1118; --surface: #111923; --raised: #151f2b;
+  --line: #293747; --text: #e8f0f8; --muted: #a4b3c3; --accent: #7de2ea;
+  --success: #9de4b0; --caution: #f4cb87;
+  font: 14px/1.5 Inter, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px; color: var(--text); background: #06080d; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.header { max-width: 1420px; margin: 0 auto 14px; display: flex; justify-content: space-between; color: var(--muted); gap: 16px; }
+.header strong { color: var(--text); }
+.shell { max-width: 1420px; margin: auto; min-height: 780px; border: 1px solid var(--line); border-radius: 14px; background: var(--window); overflow: hidden; box-shadow: 0 24px 80px #0008; }
+.titlebar { display: grid; grid-template-columns: 220px 1fr auto; align-items: center; background: var(--nav); border-bottom: 1px solid var(--line); min-height: 59px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 18px; font-weight: 800; letter-spacing: .16em; }
+.brand img { width: 28px; height: 28px; object-fit: contain; }
+.crumb { padding: 0 22px; color: var(--muted); }
+.crumb strong { color: var(--text); }
+.host { margin-right: 20px; color: var(--muted); white-space: nowrap; }
+.host::before { display: inline-block; content: ""; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; background: var(--success); }
+.grid { display: grid; grid-template-columns: 220px minmax(0,1fr) minmax(340px, 37%); min-height: 720px; }
+aside { padding: 20px 14px; background: var(--nav); border-right: 1px solid var(--line); }
+.nav-head { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 26px 10px 10px; }
+.nav-line { display: block; padding: 9px 10px; color: var(--muted); }
+.nav-line.current { background: var(--raised); color: var(--text); border: 1px solid var(--line); border-radius: 7px; }
+.nav-icon { color: var(--accent); margin-right: 8px; }
+.surfaces { grid-column: 2 / span 2; display: grid; grid-template-columns: subgrid; }
+.thread { padding: 27px 28px 20px; display: flex; min-width: 0; flex-direction: column; }
+.context { color: var(--muted); font-size: 12px; margin: 0; }
+h1 { font-size: clamp(24px, 2.6vw, 35px); line-height: 1.1; margin: 5px 0 15px; letter-spacing: -.04em; }
+h2 { font-size: 17px; margin: 0 0 4px; }
+h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 20px 0 10px; }
+p { margin: 0 0 10px; }
+.status { color: var(--caution); font-weight: 550; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 13px 14px; margin: 0 0 10px; }
+.card p:last-child { margin: 0; }
+.request { margin-top: 11px; }
+.checklist { padding: 0; list-style: none; margin: 0; }
+.checklist li { display: flex; justify-content: space-between; gap: 12px; align-items: start; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.checklist li:last-child { border-bottom: 0; }
+.done { color: var(--success); }
+.detail { color: var(--muted); font-size: 12px; }
+.attention { border-color: #82673e; background: #221b12; }
+.attention summary { color: var(--caution); cursor: pointer; min-height: 30px; }
+.attention p + details { margin-top: 6px; }
+.composer { margin: auto 0 0; padding-top: 14px; }
+.composer div { border: 1px solid var(--line); border-radius: 9px; background: var(--surface); padding: 13px; color: var(--muted); min-height: 58px; }
+.composer p { margin: 6px 1px 0; }
+.inspector { border-left: 1px solid var(--line); padding: 22px 18px; background: var(--nav); min-width: 0; }
+.tabs { display: flex; gap: 5px; border-bottom: 1px solid var(--line); margin-bottom: 13px; }
+.tabs button, .compact button, .modes button { background: transparent; border: 0; padding: 9px 12px; color: var(--muted); border-bottom: 2px solid transparent; min-height: 38px; }
+.tabs button[aria-selected="true"], .compact button[aria-pressed="true"], .modes button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.modes { display: flex; gap: 5px; margin: 0 0 6px; flex-wrap: wrap; }
+.modes button { border: 1px solid var(--line); border-radius: 6px; padding-inline: 8px; font-size: 13px; }
+.modes button[aria-pressed="true"] { background: var(--surface); }
+.artifact { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: start; }
+.file-type { padding: 4px 3px; background: var(--raised); border-radius: 4px; font: 11px/1.5 ui-monospace, monospace; color: var(--accent); text-align: center; }
+.artifact strong { overflow-wrap: anywhere; }
+.metric { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.metric b { display: block; font-size: 21px; }
+pre { white-space: pre-wrap; font-size: 12px; margin: 0; }
+.added { color: var(--success); } .removed { color: #ffacad; }
+.compact { display: none; }
+@media (max-width: 1040px) {
+  body { padding: 16px; }
+  .titlebar,.grid { grid-template-columns: 160px minmax(0,1fr) minmax(290px,35%); }
+  .thread { padding-inline: 20px; }
+}
+@media (max-width: 920px) {
+  .titlebar,.grid { grid-template-columns: 130px minmax(0,1fr); }
+  .surfaces { grid-column: 2; display: block; }
+  .inspector { border: 0; }
+  .compact { display: flex; border-bottom: 1px solid var(--line); padding: 0 10px; }
+  .surfaces[data-view="conversation"] .inspector, .surfaces[data-view="evidence"] .thread { display: none; }
+  .host { display: none; }
+  .grid { min-height: 650px; }
+}
+@media (max-width: 550px) {
+  body { padding: 8px; }
+  .titlebar,.grid { grid-template-columns: 1fr; }
+  .brand { min-height: 46px; }
+  .crumb { display: none; }
+  aside { display: none; }
+  .surfaces { grid-column: 1; }
+}
+[hidden] { display: none !important; }
+</style>
+<header class="header"><span><strong>Konsep Workbench</strong> · Data contoh</span><span>AXION Desktop</span></header>
+<main class="shell">
+  <div class="titlebar">
+    <div class="brand"><img src="../../assets/branding/logo_nobg.webp" alt="">AXION</div>
+    <div class="crumb">Workspace / <strong id="workspaceTitle">Operasi &amp; Strategi</strong></div>
+    <div class="host">Perangkat ini</div>
+  </div>
+  <div class="grid">
+    <aside aria-label="Navigasi workspace">
+      <span class="nav-line"><span class="nav-icon">⌂</span> Beranda</span>
+      <span class="nav-line"><span class="nav-icon">◫</span> Mission Control</span>
+      <div class="nav-head">Contoh workspace</div>
+      <div class="modes" aria-label="Pilih contoh workspace">
+        <button type="button" data-mode="combined" aria-pressed="true">Gabungan</button>
+        <button type="button" data-mode="code" aria-pressed="false">Coding</button>
+        <button type="button" data-mode="research" aria-pressed="false">Riset</button>
+      </div>
+      <span class="nav-line current" id="navTitle">Paket bulanan</span>
+    </aside>
+    <div class="surfaces" data-view="conversation">
+      <div class="compact" aria-label="Pilih area utama">
+        <button type="button" data-view="conversation" aria-pressed="true">Percakapan</button>
+        <button type="button" data-view="evidence" aria-pressed="false">Bukti</button>
+      </div>
+      <section class="thread" aria-labelledby="taskHeading">
+        <p class="context" id="taskContext">Riset · Data · Office</p>
+        <h1 id="taskHeading">Paket laporan bulanan</h1>
+        <p class="status" id="taskStatus">Menunggu persetujuan pengiriman</p>
+        <article class="card request"><p id="request">Bandingkan angka Oktober dan November. Buat workbook, ringkasan PDF, presentasi dan draf email untuk tim operasi.</p></article>
+        <h3>Rencana dan pemeriksaan</h3>
+        <div class="card"><ol class="checklist" id="checklist"></ol></div>
+        <h3 id="noticeHeading">Persetujuan diperlukan</h3>
+        <article class="card attention" id="notice"></article>
+        <div class="composer"><div id="composer">Tambahkan arahan untuk laporan ini…</div><p class="detail">Kerjakan · Izin workspace · Koneksi lokal</p></div>
+      </section>
+      <section class="inspector" aria-label="Bukti hasil">
+        <div class="tabs" role="tablist" aria-label="Inspektor">
+          <button type="button" id="tab-0" role="tab" aria-selected="true" aria-controls="inspection">Hasil</button>
+          <button type="button" id="tab-1" role="tab" aria-selected="false" aria-controls="inspection" tabindex="-1">Asal</button>
+          <button type="button" id="tab-2" role="tab" aria-selected="false" aria-controls="inspection" tabindex="-1">Pemeriksaan</button>
+        </div>
+        <div id="inspection" role="tabpanel" aria-labelledby="tab-0" tabindex="0"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+const card = (title, body, note = "") => `<article class="card"><h2>${title}</h2><p>${body}</p>${note ? `<p class="detail">${note}</p>` : ""}</article>`;
+const file = (type, name, note) => `<article class="card artifact"><span class="file-type">${type}</span><div><strong>${name}</strong><p class="detail">${note}</p></div></article>`;
+const mockData = {
+  combined: {
+    workspace: "Operasi & Strategi", nav: "Paket bulanan", context: "Riset · Data · Office",
+    title: "Paket laporan bulanan", status: "Menunggu persetujuan pengiriman",
+    request: "Bandingkan angka Oktober dan November. Buat workbook, ringkasan PDF, presentasi dan draf email untuk tim operasi.",
+    steps: [["Ambil snapshot transaksi", "Selesai"], ["Jalankan kueri dan cek total", "Terverifikasi"], ["Buat dan buka ulang hasil office", "Terverifikasi"], ["Siapkan draf email untuk review", "Menunggu"]],
+    noticeTitle: "Persetujuan diperlukan",
+    notice: "<p><strong>Kirim paket November</strong></p><p>Tujuan tim-operasi@example.test · 3 lampiran</p><details><summary>Tinjau dampak</summary><p class='detail'>Persetujuan mengikat penerima dan versi lampiran. Status penerimaan diperiksa setelah pengiriman.</p></details>",
+    composer: "Tambahkan arahan untuk laporan ini…",
+    tabs: ["Hasil", "Asal", "Pemeriksaan"],
+    panels: [
+      `<h2>Versi 2 · Siap ditinjau</h2><p class="detail">3 file · November 2026</p>
+       <div class="metric"><div class="card"><span class="detail">Baris transaksi</span><b>12.480</b></div><div class="card"><span class="detail">Perubahan pendapatan</span><b class="done">+8,4%</b></div></div>
+       ${file("XLSX","metrik-november.xlsx","4 sheet · Formula dihitung ulang")}
+       ${file("PDF","ringkasan-november.pdf","6 halaman · Render diperiksa")}
+       ${file("PPTX","ulasan-november.pptx","8 slide · File dapat diedit")}`,
+      card("Snapshot data", "transaksi-november.parquet → metrik.sql → metrik-november.xlsx", "Seluruh input terpaku pada versi 2") + card("Turunan yang menggunakan metrik", "Tabel 1 pada PDF, grafik di slide 3 dan paragraf pertama draf email."),
+      card("Rekonsiliasi data", "Total per bulan cocok dengan kontrol. 12.480 baris, 0 baris terbuang.") + card("Pemeriksaan file", "Workbook dibuka ulang. PDF dan presentasi berisi angka yang sama.", "Bukti ini berasal dari fixture konsep.")
+    ]
+  },
+  code: {
+    workspace: "Platform & Layanan", nav: "Retry webhook", context: "Coding · Worktree",
+    title: "Perbaiki retry webhook", status: "Diff siap ditinjau",
+    request: "Pastikan retry tidak membuat duplikat event ketika respons dari antrean terlambat. Tambah pengujian regresi.",
+    steps: [["Telusuri dispatcher dan antrean", "Selesai"], ["Tambahkan deduplikasi pada worktree", "Selesai"], ["Jalankan tes terkait", "Terverifikasi"], ["Integrasikan patch", "Menunggu"]],
+    noticeTitle: "Review perubahan", notice: "<p><strong>3 file siap diperiksa</strong></p><p>Worktree axion/retry-webhook · base 32b740c</p><p class='detail'>Pengujian lulus pada worktree. Review diperlukan sebelum apply.</p>",
+    composer: "Minta penyesuaian perubahan…",
+    tabs: ["Diff", "Rencana", "Pemeriksaan"],
+    panels: [card("src/dispatcher.rs", "Perubahan pembentukan kunci retry") + '<pre class="card"><span class="removed">− let key = attempt_id();</span>\n<span class="added">+ let key = event.stable_id();</span>\n  queue.submit(key, payload)?;</pre>',
+      card("Dispatcher dan antrean", "Identifikasi operasi logis, pertahankan key antar attempt, dan tambah tes timeout."),
+      card("Hasil pengujian", "Unit 12/12 · Integrasi 3/3", "Regresi retry duplikat diuji pada fixture antrean.")]
+  },
+  research: {
+    workspace: "Riset Produk", nav: "Adopsi standar", context: "Riset · Sumber terpilih",
+    title: "Kesiapan adopsi standar", status: "Ringkasan siap ditinjau · 1 sumber belum terakses",
+    request: "Tinjau dokumentasi standar dan catatan internal terpilih. Buat ringkasan kesiapan serta daftar bagian yang perlu dikonfirmasi.",
+    steps: [["Rangkum pertanyaan dan batas sumber", "Selesai"], ["Ekstrak klaim dengan lokasi sumber", "Selesai"], ["Periksa klaim yang bertentangan", "Terverifikasi"], ["Konfirmasi satu lampiran", "Tertunda"]],
+    noticeTitle: "Bukti parsial", notice: "<p><strong>Lampiran migrasi belum dapat dibuka</strong></p><p>4 klaim didukung sumber yang tersedia.</p><p class='detail'>Kesimpulan tentang jalur migrasi tercatat sebagai perlu konfirmasi.</p>",
+    composer: "Tambahkan sumber atau pertanyaan…",
+    tabs: ["Klaim", "Sumber", "Laporan"],
+    panels: [card("Klaim 01 · Kesiapan dasar", "Profil lokal mencakup kemampuan yang dibutuhkan untuk pilot.", "Bukti: kontrak §4.2 · halaman 8") + card("Klaim 04 · Migrasi", "Jalur migrasi masih memerlukan konfirmasi.", "Bukti parsial: catatan migrasi · akses tertunda"),
+      file("PDF","kontrak-standar.pdf","Halaman 8–10 · Sumber utama") + file("TXT","catatan-evaluasi.txt","Baris 18–24 · Diskusi tim"),
+      file("PDF","ringkasan-kesiapan.pdf","Versi 1 · 4 klaim didukung") + card("Cakupan", "Satu pertanyaan terbuka tetap tercantum di laporan.") ]
+  }
+};
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+const modeButtons = [...document.querySelectorAll(".modes button")];
+const viewButtons = [...document.querySelectorAll(".compact button")];
+const inspector = document.getElementById("inspection");
+let active = mockData.combined;
+function selectTab(index, focus = false) {
+  tabs.forEach((tab, position) => {
+    tab.setAttribute("aria-selected", String(index === position));
+    tab.tabIndex = index === position ? 0 : -1;
+  });
+  inspector.innerHTML = active.panels[index];
+  inspector.setAttribute("aria-labelledby", tabs[index].id);
+  if (focus) tabs[index].focus();
+}
+function selectMode(mode) {
+  active = mockData[mode];
+  const fields = { workspaceTitle: "workspace", navTitle: "nav", taskContext: "context", taskHeading: "title", taskStatus: "status", request: "request", noticeHeading: "noticeTitle", composer: "composer" };
+  Object.entries(fields).forEach(([id, field]) => document.getElementById(id).textContent = active[field]);
+  document.getElementById("notice").innerHTML = active.notice;
+  document.getElementById("checklist").innerHTML = active.steps.map(([name,status], i) => `<li><span>${name}</span><span class="${i < 3 && status !== "Tertunda" ? "done" : "status"}">${status}</span></li>`).join("");
+  modeButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
+  tabs.forEach((tab, index) => tab.textContent = active.tabs[index]);
+  selectTab(0);
+}
+modeButtons.forEach(button => button.addEventListener("click", () => selectMode(button.dataset.mode)));
+viewButtons.forEach(button => button.addEventListener("click", () => {
+  document.querySelector(".surfaces").dataset.view = button.dataset.view;
+  viewButtons.forEach(candidate => candidate.setAttribute("aria-pressed", String(candidate === button)));
+}));
+tabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => selectTab(index));
+  tab.addEventListener("keydown", event => {
+    const targets = { ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1 };
+    if (event.key in targets) { event.preventDefault(); selectTab(targets[event.key], true); }
+  });
+});
+selectMode("combined");
+</script>
+</html>

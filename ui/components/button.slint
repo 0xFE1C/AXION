@@ -1,0 +1,56 @@
+import { Theme } from "../theme.slint";
+import { ActionArea } from "action_area.slint";
+
+export component AxionButton inherits ActionArea {
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    in property <string> variant: "secondary"; // "primary" | "secondary" | "ghost" | "danger"
+    in property <bool> loading: false;
+    actionable: !root.loading;
+
+    height: 34px;
+    border-radius: Theme.radius-md;
+    border-width: root.focus-visible ? 2px : variant == "secondary" ? 1px
+        : variant == "primary" ? 1px
+        : 0px;
+    border-color: root.focus-visible ? Theme.text-primary : variant == "primary"
+        ? (root.has-hover && root.enabled ? Theme.accent-cyan : Theme.accent-cobalt)
+        : (root.has-hover && root.enabled ? Theme.border-active : Theme.border-subtle);
+    background: variant == "primary" ? Theme.action-fill
+        : variant == "danger" ? (root.has-hover && root.enabled ? Theme.status-danger : Theme.tint-danger)
+        : variant == "ghost" ? (root.has-hover && root.enabled ? Theme.bg-surface-elevated : transparent)
+        : (root.has-hover && root.enabled ? Theme.bg-surface-elevated : Theme.bg-surface);
+    opacity: root.enabled ? (variant == "primary" && root.has-hover ? 0.94 : 1.0) : 0.45;
+    animate border-color, opacity { duration: 180ms; easing: ease-out; }
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 6px;
+        alignment: center;
+
+        if root.has-icon : VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                width: 15px;
+                height: 15px;
+                colorize: variant == "primary" ? Theme.on-accent
+                    : variant == "danger" ? (root.has-hover && root.enabled ? #FFFFFF : Theme.status-danger)
+                    : Theme.text-primary;
+            }
+        }
+
+        Text {
+            text: root.loading ? @tr("Working...") : root.label;
+            color: variant == "primary" ? Theme.on-accent
+                : variant == "danger" ? (root.has-hover && root.enabled ? #FFFFFF : Theme.status-danger)
+                : variant == "ghost" ? (root.has-hover && root.enabled ? Theme.text-primary : Theme.text-secondary)
+                : Theme.text-primary;
+            font-family: Theme.font-ui;
+            font-size: 13px;
+            font-weight: variant == "primary" ? 600 : 500;
+            vertical-alignment: center;
+        }
+    }
+}

@@ -1,0 +1,413 @@
+import { Theme, ThemePalette } from "theme.slint";
+import { Icons, BrandMedia } from "assets.slint";
+import { SplashWindow } from "SplashWindow.slint";
+import { OnboardingView } from "OnboardingView.slint";
+import { HomeView } from "HomeView.slint";
+import { WorkbenchView, TimelineEntryModel } from "WorkbenchView.slint";
+import {
+    MissionControlView,
+    ApprovalQueueItemModel,
+    RunningTeamItemModel,
+    DeliveredTaskItemModel,
+} from "MissionControlView.slint";
+import {
+    SettingsView,
+    SettingsNavItemModel,
+    ProviderListItemModel,
+    ModelListItemModel,
+} from "SettingsView.slint";
+import { CustomTitlebar, SessionTabModel } from "components/titlebar.slint";
+import { MainSidebar, WorkspaceTreeItemModel } from "components/sidebar.slint";
+import {
+    AxionButton,
+    AxionPill,
+    CapabilityBadge,
+    StatusBadge,
+    PermissionShield,
+    ContextHealthPill,
+    ModalGuard,
+} from "components/components.slint";
+
+export {
+    Theme,
+    ThemePalette,
+    Icons,
+    BrandMedia,
+    SplashWindow,
+    SettingsNavItemModel,
+    ProviderListItemModel,
+    ModelListItemModel,
+    SessionTabModel,
+    WorkspaceTreeItemModel,
+    TimelineEntryModel,
+    ApprovalQueueItemModel,
+    RunningTeamItemModel,
+    DeliveredTaskItemModel,
+}
+
+/// Headless showcase window used to validate all base components & Theme tokens (`T004`).
+export component ComponentKitShowcase inherits Window {
+    title: @tr("AXION Component Kit");
+    preferred-width: 640px;
+    preferred-height: 400px;
+    background: Theme.bg-canvas;
+    animate background { duration: 320ms; easing: ease-in-out; }
+
+    in-out property <bool> modal-open: false;
+    in-out property <int> click-count: 0;
+    in-out property <int> l1-usage: 42;
+    in-out property <int> compaction-gen: 3;
+    in-out property <bool> compacting: false;
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+
+        HorizontalLayout {
+            spacing: 8px;
+            AxionButton {
+                label: @tr("Launch AXION");
+                variant: "primary";
+                clicked => { root.click-count += 1; }
+            }
+            AxionPill {
+                text: @tr("Build Software");
+                icon: Icons.rt-codegraph;
+                has-icon: true;
+                active: true;
+            }
+            CapabilityBadge { label: "1M"; highlighted: true; }
+            StatusBadge { status: "done"; label: @tr("Done"); }
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            PermissionShield { tier: "workspace_write"; }
+            PermissionShield { tier: "full_access_autonomous"; }
+            ContextHealthPill {
+                usage-percent: root.l1-usage;
+                compaction-generation: root.compaction-gen;
+                compacting: root.compacting;
+            }
+        }
+    }
+
+    ModalGuard {
+        open: root.modal-open;
+        title: @tr("Confirm Action");
+        dismiss => { root.modal-open = false; }
+
+        Text {
+            text: @tr("ModalGuard enforces INV-016 WebView z-order safety.");
+            color: Theme.text-secondary;
+            font-family: Theme.font-ui;
+            font-size: 13px;
+        }
+    }
+}
+
+export component OnboardingWindow inherits Window {
+    title: @tr("AXION Setup");
+    min-width: 720px;
+    min-height: 520px;
+    preferred-width: 1120px;
+    preferred-height: 720px;
+    background: Theme.bg-canvas;
+    animate background { duration: 320ms; easing: ease-in-out; }
+
+    in-out property <int> current-step <=> view.current-step;
+    in-out property <string> display-name <=> view.display-name;
+    in-out property <string> connection-status <=> view.connection-status;
+    in-out property <bool> connection-ok <=> view.connection-ok;
+    in-out property <string> ui-language <=> view.ui-language;
+    in-out property <string> theme-choice <=> view.theme-choice;
+    callback skip-setup <=> view.skip-setup;
+    callback launch-axion <=> view.launch-axion;
+    callback language-selected <=> view.language-selected;
+    callback toggle-theme <=> view.toggle-theme;
+
+    /// Translated probe so tests can assert the live interface language (`@tr` re-evaluates on switch).
+    out property <string> probe-skip-label: @tr("Skip setup");
+
+    view := OnboardingView {
+        width: 100%;
+        height: 100%;
+    }
+}
+
+export component SettingsWindow inherits Window {
+    title: @tr("AXION Settings");
+    min-width: 720px;
+    min-height: 520px;
+    preferred-width: 1180px;
+    preferred-height: 760px;
+    background: Theme.bg-canvas;
+    animate background { duration: 320ms; easing: ease-in-out; }
+
+    in-out property <string> search-query <=> view.search-query;
+    in-out property <[SettingsNavItemModel]> nav-items <=> view.nav-items;
+    in-out property <[ProviderListItemModel]> providers <=> view.providers;
+    in-out property <[ModelListItemModel]> models <=> view.models;
+    in-out property <string> test-connection-status <=> view.test-connection-status;
+    in-out property <bool> test-connection-ok <=> view.test-connection-ok;
+    /// Active settings section, exposed so deep links and headless render tests can open
+    /// `appearance` (the language + palette surface) directly.
+    in-out property <string> active-section <=> view.active-section;
+    in-out property <string> ui-language <=> view.ui-language;
+
+    view := SettingsView {
+        width: 100%;
+        height: 100%;
+    }
+}
+
+/// Primary AXION Frameless Native Desktop Shell (`T015`–`T017`).
+export component AppWindow inherits Window {
+    title: "AXION";
+    min-width: 720px;
+    min-height: 520px;
+    preferred-width: 1280px;
+    preferred-height: 820px;
+    background: Theme.bg-canvas;
+    animate background { duration: 320ms; easing: ease-in-out; }
+
+    // Routes: "onboarding" | "home" | "workbench" | "mission_control" | "settings"
+    in-out property <string> active-route: "home";
+    in-out property <bool> sidebar-open: true;
+    private property <bool> compact-nav: root.width < 900px;
+    private property <bool> compact-nav-expanded: false;
+    private property <string> mission-nav: "automations";
+    in-out property <bool> right-pane-open: true;
+    in-out property <bool> command-palette-open: false;
+    in-out property <int> pending-approval-count: 0;
+    in-out property <string> user-display-name: "Felix";
+    in-out property <string> ui-language: "en";
+    in-out property <string> theme-choice: "obsidian_dark";
+
+    in-out property <[SessionTabModel]> tabs: [];
+    in-out property <[WorkspaceTreeItemModel]> workspace-items: [];
+    in-out property <bool> home-offline: false;
+    in-out property <string> home-error: "";
+    in-out property <string> home-execution-mode: "Standard";
+    in-out property <string> home-permission-tier: "workspace_write";
+    in-out property <string> home-prompt-text: "";
+
+    // Workbench bindings (`T016`)
+    in-out property <string> wb-session-title: "Active Session";
+    in-out property <int> wb-l1-usage: 32;
+    in-out property <int> wb-compaction-gen: 0;
+    in-out property <bool> wb-compacting: false;
+    in-out property <[TimelineEntryModel]> wb-timeline: [];
+    in-out property <bool> wb-has-approval: false;
+    in-out property <string> wb-approval-id: "";
+    in-out property <string> wb-approval-title: "";
+    in-out property <string> wb-approval-risk: "";
+    in-out property <bool> wb-picker-active: false;
+    in-out property <string> wb-picked-badge: "";
+
+    // Mission Control bindings (`T017`)
+    in-out property <[ApprovalQueueItemModel]> mc-needs-action: [];
+    in-out property <[RunningTeamItemModel]> mc-running: [];
+    in-out property <[DeliveredTaskItemModel]> mc-delivered: [];
+
+    callback language-selected(string);
+    callback theme-selected(string);
+    callback new-session();
+    callback submit-home-prompt(string);
+    callback modal-visibility-changed(bool);
+    callback workbench-rollback(string);
+    callback approval-decided(string, bool);
+
+    function start-session() {
+        root.active-route = "home";
+        root.new-session();
+    }
+
+    function open-command-palette() {
+        if !root.command-palette-open {
+            root.command-palette-open = true;
+            root.modal-visibility-changed(true);
+        }
+    }
+
+    function dismiss-command-palette() {
+        root.command-palette-open = false;
+        root.modal-visibility-changed(false);
+    }
+
+    forward-focus: shell-shortcuts;
+
+    shell-shortcuts := FocusScope {
+        key-pressed(event) => {
+            if root.active-route != "settings" && root.active-route != "onboarding" {
+                if event.modifiers.control && (event.text == "k" || event.text == "K") {
+                    root.open-command-palette();
+                    return accept;
+                }
+                if !root.command-palette-open && event.modifiers.control && (event.text == "n" || event.text == "N") {
+                    root.start-session();
+                    return accept;
+                }
+            }
+            if root.command-palette-open && event.text == Key.Escape {
+                root.dismiss-command-palette();
+                return accept;
+            }
+            return reject;
+        }
+
+        VerticalLayout {
+            x: 0px;
+            y: 0px;
+            width: 100%;
+            height: 100%;
+
+            if root.active-route != "onboarding" && root.active-route != "settings" : CustomTitlebar {
+                tabs: root.tabs;
+                sidebar-open: root.compact-nav ? root.compact-nav-expanded : root.sidebar-open;
+                right-pane-open: root.right-pane-open;
+                show-right-pane: root.active-route == "workbench";
+                route-label: root.active-route == "mission_control" ? @tr("Mission Control") : "";
+                toggle-sidebar => {
+                    if root.compact-nav {
+                        root.compact-nav-expanded = !root.compact-nav-expanded;
+                    } else {
+                        root.sidebar-open = !root.sidebar-open;
+                    }
+                }
+                toggle-right-pane => { root.right-pane-open = !root.right-pane-open; }
+                new-tab => { root.start-session(); }
+                open-command-palette => { root.open-command-palette(); }
+            }
+
+            if root.active-route == "onboarding" : OnboardingView {
+                vertical-stretch: 1;
+                display-name <=> root.user-display-name;
+                ui-language <=> root.ui-language;
+                theme-choice <=> root.theme-choice;
+                language-selected(lang) => { root.language-selected(lang); }
+                toggle-theme(id) => { root.theme-selected(id); }
+                skip-setup => { root.active-route = "home"; }
+                launch-axion => { root.active-route = "home"; }
+            }
+
+            if root.active-route == "settings" : SettingsView {
+                vertical-stretch: 1;
+                user-display-name: root.user-display-name;
+                ui-language <=> root.ui-language;
+                theme-choice <=> root.theme-choice;
+                language-selected(lang) => { root.language-selected(lang); }
+                toggle-theme(id) => { root.theme-selected(id); }
+                back-to-workspace => { root.active-route = "home"; }
+            }
+
+            if root.active-route == "home" || root.active-route == "workbench" || root.active-route == "mission_control" : HorizontalLayout {
+                vertical-stretch: 1;
+
+                if root.compact-nav || root.sidebar-open : MainSidebar {
+                    width: root.compact-nav
+                        ? (root.compact-nav-expanded ? 208px : 64px)
+                        : max(206px, min(252px, root.width * 0.19));
+                    compact: root.compact-nav && !root.compact-nav-expanded;
+                    active-nav: root.active-route == "mission_control" ? root.mission-nav : "home";
+                    pending-approval-count: root.pending-approval-count;
+                    user-display-name: root.user-display-name;
+                    workspace-items: root.workspace-items;
+                    open-home => { root.active-route = "home"; }
+                    new-session => { root.start-session(); }
+                    open-automations => {
+                        root.mission-nav = "automations";
+                        root.active-route = "mission_control";
+                    }
+                    open-agent-teams => {
+                        root.mission-nav = "teams";
+                        root.active-route = "mission_control";
+                    }
+                    open-settings => { root.active-route = "settings"; }
+                }
+
+                if root.active-route == "home" : HomeView {
+                    horizontal-stretch: 1;
+                    greeting-title: @tr("Welcome, {}.", root.user-display-name);
+                    prompt-text <=> root.home-prompt-text;
+                    execution-mode: root.home-execution-mode;
+                    permission-tier: root.home-permission-tier;
+                    offline: root.home-offline;
+                    error-banner: root.home-error;
+                    cycle-mode => {
+                        if root.home-execution-mode == "Standard" {
+                            root.home-execution-mode = "Agent Team";
+                        } else if root.home-execution-mode == "Agent Team" {
+                            root.home-execution-mode = "Autonomous";
+                        } else {
+                            root.home-execution-mode = "Standard";
+                        }
+                    }
+                    cycle-permission => {
+                        if root.home-permission-tier == "workspace_write" {
+                            root.home-permission-tier = "scoped_runtime";
+                        } else if root.home-permission-tier == "scoped_runtime" {
+                            root.home-permission-tier = "full_access_autonomous";
+                        } else if root.home-permission-tier == "full_access_autonomous" {
+                            root.home-permission-tier = "read_only";
+                        } else {
+                            root.home-permission-tier = "workspace_write";
+                        }
+                    }
+                    select-domain-chip(chip) => {
+                        if chip == "autonomous_task" {
+                            root.home-execution-mode = "Autonomous";
+                        } else if chip == "build_software" {
+                            root.home-execution-mode = "Agent Team";
+                        }
+                    }
+                    submit-prompt(txt) => {
+                        root.active-route = "workbench";
+                        root.submit-home-prompt(txt);
+                    }
+                }
+
+                if root.active-route == "workbench" : WorkbenchView {
+                    horizontal-stretch: 1;
+                    session-title: root.wb-session-title;
+                    l1-usage-percent: root.wb-l1-usage;
+                    compaction-generation: root.wb-compaction-gen;
+                    compacting-in-background: root.wb-compacting;
+                    right-pane-open: root.right-pane-open;
+                    timeline-entries: root.wb-timeline;
+                    has-pending-approval: root.wb-has-approval;
+                    pending-approval-id: root.wb-approval-id;
+                    pending-approval-title: root.wb-approval-title;
+                    pending-approval-risk: root.wb-approval-risk;
+                    browser-picker-active: root.wb-picker-active;
+                    picked-source-badge: root.wb-picked-badge;
+                    toggle-browser-picker => { root.wb-picker-active = !root.wb-picker-active; }
+                    rollback-savepoint(sp) => { root.workbench-rollback(sp); }
+                    approve-hitl(id, _session) => { root.approval-decided(id, true); }
+                    reject-hitl(id) => { root.approval-decided(id, false); }
+                }
+
+                if root.active-route == "mission_control" : MissionControlView {
+                    horizontal-stretch: 1;
+                    needs-action-items: root.mc-needs-action;
+                    running-items: root.mc-running;
+                    delivered-items: root.mc-delivered;
+                    approve-item(id) => { root.approval-decided(id, true); }
+                    reject-item(id) => { root.approval-decided(id, false); }
+                    view-result(_rid) => { root.active-route = "workbench"; }
+                }
+            }
+        }
+
+        ModalGuard {
+            open: root.command-palette-open;
+            title: @tr("Command Palette (Ctrl+K)");
+            dismiss => { root.dismiss-command-palette(); }
+            Text {
+                text: @tr("Type a command, workspace file, symbol, skill, or session title...");
+                color: Theme.text-secondary;
+                font-size: 13px;
+            }
+        }
+    }
+}

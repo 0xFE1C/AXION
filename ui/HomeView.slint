@@ -1,0 +1,283 @@
+import { Theme } from "theme.slint";
+import { BrandMedia, Icons } from "assets.slint";
+import { ActionArea } from "components/action_area.slint";
+import { UnifiedComposer } from "components/composer.slint";
+
+struct Workflow {
+    id: string,
+    title: string,
+    sub: string,
+    prompt: string,
+    icon: image,
+}
+
+component HomeDomainCard inherits ActionArea {
+    in property <Workflow> workflow;
+
+    label: root.workflow.title;
+    horizontal-stretch: 1;
+    min-width: 0px;
+    height: 104px;
+    clip: true;
+    border-radius: Theme.radius-lg;
+    border-width: 1px;
+    border-color: self.focus-visible || self.has-hover ? Theme.border-active : Theme.border-subtle;
+    background: self.has-hover ? Theme.bg-surface-elevated : Theme.bg-surface;
+    animate background, border-color { duration: 180ms; easing: ease-out; }
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 5px;
+        alignment: start;
+
+        Rectangle {
+            width: 29px;
+            height: 29px;
+            border-radius: 8px;
+            background: Theme.tint-cyan;
+            Image {
+                source: root.workflow.icon;
+                width: 15px;
+                height: 15px;
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                colorize: Theme.accent-cyan;
+            }
+        }
+        Text {
+            text: root.workflow.title;
+            color: Theme.text-primary;
+            font-family: Theme.font-ui;
+            font-size: 13px;
+            font-weight: 650;
+            overflow: elide;
+        }
+        Text {
+            text: root.workflow.sub;
+            color: Theme.text-muted;
+            font-family: Theme.font-ui;
+            font-size: 11px;
+            overflow: elide;
+        }
+    }
+}
+
+/// Workspace Home and quick workflow entry points (04-uiux.md §3.3).
+export component HomeView inherits Rectangle {
+    background: Theme.bg-canvas;
+    animate background { duration: 320ms; easing: ease-in-out; }
+    clip: true;
+
+    property <length> gutter: root.width >= 1000px ? 40px : root.width >= 720px ? 28px : 20px;
+    property <length> content-width: min(1080px, root.width - root.gutter * 2);
+    property <bool> wide-cards: root.content-width >= 880px;
+    property <int> column-count: root.wide-cards ? 5 : 3;
+    property <length> card-gap: 10px;
+    property <[Workflow]> workflows: [
+        { id: "build_software", title: @tr("Build Software"), sub: @tr("Rust, TS & CPG"), prompt: @tr("Help me plan a change to this codebase."), icon: Icons.rt-codegraph },
+        { id: "mobile_web", title: @tr("Mobile & Web"), sub: @tr("AVD & Picker"), prompt: @tr("Help me review a web or mobile interface."), icon: Icons.rt-browser },
+        { id: "office_reports", title: @tr("Office & Reports"), sub: @tr("XLSX, PPTX, PDF"), prompt: @tr("Help me outline a report from my source material."), icon: Icons.rt-office-doc },
+        { id: "scientific_paper", title: @tr("Scientific Paper"), sub: @tr("LaTeX & Typst"), prompt: @tr("Help me structure a scientific paper."), icon: Icons.rt-science-paper },
+        { id: "autonomous_task", title: @tr("Autonomous Task"), sub: @tr("Agent Teams"), prompt: @tr("Help me break this goal into tasks for an agent team."), icon: Icons.mode-autonomous },
+    ];
+
+    in-out property <string> ui-state: "populated";
+    in-out property <string> greeting-title: @tr("Welcome, {}.", "Felix");
+    in-out property <string> greeting-subtitle: @tr("Start with a prompt or choose a workflow below.");
+    in-out property <string> prompt-text: "";
+    in-out property <string> workspace-label: "AXION";
+    in-out property <string> git-branch-label: "main";
+    in-out property <string> execution-mode: "Standard";
+    in-out property <string> permission-tier: "workspace_write";
+    in-out property <string> active-model-label: "claude-sonnet-4-5 · High";
+    in-out property <bool> offline: false;
+    in-out property <string> error-banner: "";
+    in-out property <bool> show-quick-context: true;
+
+    callback submit-prompt(string);
+    callback select-domain-chip(string);
+    callback cycle-mode();
+    callback cycle-permission();
+
+    function use-workflow(workflow: Workflow) {
+        if root.prompt-text == "" {
+            root.prompt-text = workflow.prompt;
+        }
+        root.select-domain-chip(workflow.id);
+        composer.focus-prompt();
+    }
+
+    content := Flickable {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        content-width: self.width;
+        content-height: max(self.height, page.preferred-height + 2 * root.gutter);
+
+        page := VerticalLayout {
+            x: (content.width - self.width) / 2;
+            y: root.gutter;
+            width: root.content-width;
+            height: self.preferred-height;
+            spacing: root.height < 580px ? 16px : 24px;
+            alignment: start;
+
+            welcome := Rectangle {
+                height: max(root.height < 580px ? 146px : 194px, welcome-text.preferred-height + 36px);
+                border-radius: 20px;
+                border-width: 1px;
+                border-color: Theme.border-subtle;
+                background: Theme.bg-brand-midnight;
+                clip: true;
+
+                Image {
+                    source: BrandMedia.splash-bg;
+                    width: 100%;
+                    height: 100%;
+                    image-fit: cover;
+                    opacity: Theme.dark-mode ? 0.52 : 0.12;
+                }
+                Rectangle {
+                    width: 100%;
+                    height: 100%;
+                    background: @linear-gradient(90deg, Theme.bg-surface 10%, Theme.bg-surface 30%, Theme.bg-brand-midnight.with-alpha(0.08) 100%);
+                }
+
+                if welcome.width >= 530px : Rectangle {
+                    property <length> artwork-width: min(parent.width * 0.40, 385px);
+                    x: parent.width - self.width;
+                    y: 0px;
+                    width: self.artwork-width;
+                    height: 100%;
+                    clip: true;
+
+                    Image {
+                        width: min(parent.height * 0.76, 162px);
+                        height: self.width;
+                        x: (parent.width - self.width) / 2 + 14px;
+                        y: (parent.height - self.height) / 2;
+                        image-fit: contain;
+                        source: BrandMedia.logo-nobg;
+                    }
+                }
+
+                welcome-text := VerticalLayout {
+                    x: welcome.width < 680px ? 20px : 30px;
+                    y: (welcome.height - self.height) / 2;
+                    width: welcome.width >= 530px ? welcome.width * 0.61 - self.x : welcome.width - self.x * 2;
+                    height: self.preferred-height;
+                    spacing: 8px;
+
+                    if root.show-quick-context : HorizontalLayout {
+                        height: 18px;
+                        spacing: 7px;
+                        alignment: start;
+
+                        Image { width: 14px; height: 14px; y: 2px; source: Icons.nav-workspace; colorize: Theme.accent-cyan; }
+                        Text {
+                            text: root.workspace-label;
+                            color: Theme.text-secondary;
+                            font-family: Theme.font-ui;
+                            font-size: 12px;
+                            font-weight: 650;
+                            overflow: elide;
+                            max-width: 135px;
+                            vertical-alignment: center;
+                        }
+                        Image { width: 13px; height: 13px; y: 2.5px; source: Icons.git-branch; colorize: Theme.text-muted; }
+                        Text {
+                            text: root.git-branch-label;
+                            color: Theme.text-muted;
+                            font-family: Theme.font-mono;
+                            font-size: 11px;
+                            overflow: elide;
+                            max-width: 110px;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    Text {
+                        text: root.greeting-title;
+                        color: Theme.text-primary;
+                        font-family: Theme.font-ui;
+                        font-size: welcome.width < 680px ? 32px : 47px;
+                        font-weight: 700;
+                        letter-spacing: -0.8px;
+                        wrap: word-wrap;
+                    }
+                    Text {
+                        text: root.greeting-subtitle;
+                        color: Theme.text-secondary;
+                        font-family: Theme.font-ui;
+                        font-size: 14px;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            if root.error-banner != "" || root.offline : Rectangle {
+                property <bool> is-error: root.error-banner != "";
+                height: status-line.preferred-height + 20px;
+                border-radius: Theme.radius-md;
+                border-width: 1px;
+                border-color: Theme.border-subtle;
+                background: self.is-error ? Theme.tint-danger : Theme.tint-warning;
+                status-line := Text {
+                    x: 12px;
+                    y: 10px;
+                    width: parent.width - 24px;
+                    text: root.error-banner != "" ? root.error-banner : @tr("Offline · Local Ollama & redb Active");
+                    color: Theme.text-primary;
+                    font-family: Theme.font-ui;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+            }
+
+            composer := UnifiedComposer {
+                prompt-text <=> root.prompt-text;
+                execution-mode: root.execution-mode;
+                permission-tier: root.permission-tier;
+                active-model-label: root.active-model-label;
+                offline: root.offline;
+                show-workspace: false;
+                placeholder: @tr("What would you like to work on?");
+                compact: root.height < 580px;
+                submit(txt) => { root.submit-prompt(txt); }
+                cycle-mode => { root.cycle-mode(); }
+                cycle-permission => { root.cycle-permission(); }
+            }
+
+            VerticalLayout {
+                spacing: 10px;
+
+                Text {
+                    text: @tr("Quick workflows");
+                    color: Theme.text-primary;
+                    font-family: Theme.font-ui;
+                    font-size: 18px;
+                    font-weight: 650;
+                }
+
+                HorizontalLayout {
+                    spacing: root.card-gap;
+                    for workflow in (root.wide-cards ? root.workflows : [root.workflows[0], root.workflows[1], root.workflows[2]]) : HomeDomainCard {
+                        width: (root.content-width - (root.column-count - 1) * root.card-gap) / root.column-count;
+                        workflow: workflow;
+                        clicked => { root.use-workflow(workflow); }
+                    }
+                }
+                if !root.wide-cards : HorizontalLayout {
+                    spacing: root.card-gap;
+                    alignment: start;
+                    for workflow in [root.workflows[3], root.workflows[4]] : HomeDomainCard {
+                        width: (root.content-width - (root.column-count - 1) * root.card-gap) / root.column-count;
+                        workflow: workflow;
+                        clicked => { root.use-workflow(workflow); }
+                    }
+                }
+            }
+        }
+    }
+}

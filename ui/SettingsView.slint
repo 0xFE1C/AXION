@@ -1,0 +1,737 @@
+import { ScrollView } from "std-widgets.slint";
+import { ActionArea } from "components/action_area.slint";
+import { Theme } from "theme.slint";
+import { Icons } from "assets.slint";
+import {
+    AxionButton,
+    CapabilityBadge,
+    LanguagePicker,
+    StatusBadge,
+    ThemeCard,
+    ThemeCatalog,
+} from "components/components.slint";
+
+export struct SettingsNavItemModel {
+    id: string,
+    group: string,
+    label: string,
+}
+
+export struct ProviderListItemModel {
+    provider-id: string,
+    display-name: string,
+    is-custom: bool,
+    enabled: bool,
+    health-state: string, // "ok" | "warn" | "error" | "unknown"
+}
+
+export struct ModelListItemModel {
+    model-id: string,
+    display-name: string,
+    context-badge: string,
+    supports-vision: bool,
+    supports-tools: bool,
+    supports-reasoning: bool,
+    enabled: bool,
+}
+
+component SettingsChoice inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected;
+    in property <bool> show-status: false;
+    in property <color> status-color;
+    in property <bool> wrap-label: false;
+    callback clicked();
+
+    height: 40px;
+    border-radius: Theme.radius-md;
+    border-width: 1px;
+    border-color: action.focus-visible ? Theme.border-active : selected ? Theme.border-subtle : transparent;
+    background: selected ? Theme.tint-cyan : action.has-hover ? Theme.bg-surface-elevated : transparent;
+    animate background, border-color { duration: 180ms; easing: ease-out; }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.label;
+            color: root.selected ? Theme.text-primary : Theme.text-secondary;
+            font-family: Theme.font-ui;
+            font-size: 13px;
+            font-weight: root.selected ? 600 : 500;
+            wrap: root.wrap-label ? word-wrap : no-wrap;
+            overflow: root.wrap-label ? clip : elide;
+            vertical-alignment: center;
+        }
+
+        if root.show-status : Rectangle {
+            width: 7px;
+            height: 7px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 4px;
+            background: root.status-color;
+        }
+    }
+
+    action := ActionArea {
+        label: root.label;
+        clicked => { root.clicked(); }
+    }
+}
+
+component SettingsInput inherits VerticalLayout {
+    in property <string> label;
+    in property <bool> masked: false;
+    in-out property <string> value;
+    spacing: 8px;
+
+    Text {
+        text: root.label;
+        color: Theme.text-secondary;
+        font-size: 13px;
+        font-weight: 500;
+        wrap: word-wrap;
+    }
+
+    Rectangle {
+        height: 42px;
+        border-radius: Theme.radius-md;
+        border-width: 1px;
+        border-color: field.has-focus ? Theme.border-active : Theme.border-subtle;
+        background: Theme.bg-surface-deep;
+        animate background, border-color { duration: 180ms; easing: ease-out; }
+
+        field := TextInput {
+            x: 12px;
+            width: parent.width - 24px;
+            height: 100%;
+            text <=> root.value;
+            input-type: root.masked ? InputType.password : InputType.text;
+            color: Theme.text-primary;
+            font-family: Theme.font-mono;
+            font-size: 12px;
+            vertical-alignment: center;
+            accessible-role: text-input;
+            accessible-label: root.label;
+        }
+    }
+}
+
+component SettingsProviderChoice inherits SettingsChoice {
+    in property <ProviderListItemModel> provider;
+    label: provider.display-name;
+    show-status: true;
+    status-color: !provider.enabled ? Theme.text-muted
+        : provider.health-state == "ok" ? Theme.status-success
+        : provider.health-state == "warn" ? Theme.status-warning
+        : provider.health-state == "error" ? Theme.status-danger
+        : Theme.text-muted;
+}
+
+/// Screen 6 — Two-Column Settings with Dual-Pane Model Settings Manager (`04-uiux.md` Section 3.6, `T010`).
+export component SettingsView inherits Rectangle {
+    background: Theme.bg-canvas;
+    animate background { duration: 320ms; easing: ease-in-out; }
+
+    property <length> nav-w: max(176px, min(248px, root.width * 0.20));
+    property <length> stage-w: root.width - root.nav-w;
+    property <length> pad-x: max(20px, min(44px, root.stage-w * 0.045));
+    property <length> content-w: min(1152px, root.stage-w - root.pad-x * 2);
+    property <bool> stack-providers: root.content-w < 680px;
+    property <length> prov-list-w: max(176px, min(248px, root.content-w * 0.25));
+    property <int> provider-rows: ceil(root.providers.length / 3);
+    property <length> prov-list-h: max(78px, min(138px, 54px + root.provider-rows * 42px));
+    property <length> theme-card-h: max(106px, min(142px, (root.height - 290px) / 3));
+    property <int> theme-cols: root.content-w - 48px < 520px ? 2 : 3;
+
+    // UI States: "loading" | "empty" | "populated" | "streaming" | "error" | "offline" | "awaiting-approval"
+    in-out property <string> ui-state: "populated";
+    in-out property <string> search-query: "";
+    in-out property <string> active-section: "model_settings";
+    in-out property <string> user-display-name: "Felix";
+    in-out property <string> ui-language: "en";
+    in-out property <string> theme-choice: "obsidian_dark";
+
+    in-out property <[SettingsNavItemModel]> nav-items: [
+        { id: "appearance", group: "Basics", label: @tr("Appearance") },
+        { id: "model_settings", group: "Basics", label: @tr("Model Settings") },
+        { id: "browser_use", group: "Basics", label: @tr("Browser") },
+        { id: "computer_use", group: "Basics", label: @tr("Desktop") },
+        { id: "remote_devices", group: "Basics", label: @tr("Mobile") },
+    ];
+    in-out property <[ProviderListItemModel]> providers: [];
+    in-out property <string> selected-provider-id: "omniroute";
+    in-out property <string> selected-provider-name: "OmniRoute";
+    in-out property <bool> selected-provider-enabled: true;
+    in-out property <string> form-base-url: "http://localhost:20128/v1";
+    in-out property <string> form-api-format: "Chat completions (/v1/chat/completions)";
+    in-out property <string> form-api-key: "";
+    in-out property <bool> show-api-key: false;
+    in-out property <[ModelListItemModel]> models: [];
+    in-out property <string> test-connection-status: "";
+    in-out property <bool> test-connection-ok: false;
+
+    callback back-to-workspace();
+    callback search-changed(string);
+    callback select-section(string);
+    callback select-provider(string);
+    callback add-provider();
+    callback save-provider();
+    callback test-connection(string);
+    callback add-model();
+    callback toggle-model(string, bool);
+    callback language-selected(string);
+    callback toggle-theme(string);
+
+    function choose-provider(id: string) {
+        root.selected-provider-id = id;
+        root.select-provider(id);
+    }
+
+    function choose-theme(id: string, index: int) {
+        root.theme-choice = id;
+        Theme.follow-system = index < 0;
+        if index >= 0 {
+            Theme.palette-index = index;
+        }
+        root.toggle-theme(id);
+    }
+
+    HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+
+        Rectangle {
+            width: root.nav-w;
+            background: Theme.bg-sidebar;
+            accessible-role: navigation;
+            animate background { duration: 320ms; easing: ease-in-out; }
+
+            Rectangle {
+                x: parent.width - 1px;
+                width: 1px;
+                height: 100%;
+                background: Theme.border-subtle;
+            }
+
+            VerticalLayout {
+                padding: 16px;
+                spacing: 16px;
+
+                SettingsChoice {
+                    label: @tr("<- Back to workspace");
+                    height: 44px;
+                    wrap-label: true;
+                    clicked => { root.back-to-workspace(); }
+                }
+
+                Rectangle {
+                    height: 42px;
+                    border-radius: Theme.radius-md;
+                    border-width: 1px;
+                    border-color: search.has-focus ? Theme.border-active : Theme.border-subtle;
+                    background: Theme.bg-surface-deep;
+                    animate border-color { duration: 180ms; easing: ease-out; }
+
+                    Image {
+                        source: Icons.nav-search;
+                        x: 10px;
+                        y: (parent.height - self.height) / 2;
+                        width: 15px;
+                        height: 15px;
+                        colorize: Theme.text-secondary;
+                    }
+
+                    if root.search-query == "" : Text {
+                        x: 34px;
+                        width: parent.width - 44px;
+                        height: 100%;
+                        text: @tr("Search settings");
+                        color: Theme.text-muted;
+                        font-size: 12px;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+
+                    search := TextInput {
+                        x: 34px;
+                        width: parent.width - 44px;
+                        height: 100%;
+                        text <=> root.search-query;
+                        color: Theme.text-primary;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                        accessible-role: text-input;
+                        accessible-label: @tr("Search settings");
+                        edited => { root.search-changed(self.text); }
+                    }
+                }
+
+                nav-scroll := ScrollView {
+                    vertical-stretch: 1;
+                    horizontal-scrollbar-policy: always-off;
+                    content-width: self.visible-width;
+                    content-height: max(self.visible-height, nav-col.preferred-height);
+
+                    nav-col := VerticalLayout {
+                        x: 0px;
+                        y: 0px;
+                        width: nav-scroll.visible-width;
+                        height: self.preferred-height;
+                        alignment: start;
+                        spacing: 4px;
+
+                        for item in root.nav-items : SettingsChoice {
+                            label: item.label;
+                            selected: item.id == root.active-section;
+                            clicked => {
+                                root.active-section = item.id;
+                                root.select-section(item.id);
+                            }
+                        }
+                    }
+                }
+
+                if root.user-display-name != "" : Rectangle {
+                    height: 42px;
+
+                    Rectangle {
+                        y: 0px;
+                        width: 100%;
+                        height: 1px;
+                        background: Theme.border-subtle;
+                    }
+
+                    Text {
+                        x: 8px;
+                        y: 10px;
+                        width: parent.width - 16px;
+                        height: parent.height - 10px;
+                        text: root.user-display-name;
+                        color: Theme.text-secondary;
+                        font-size: 13px;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+            clip: true;
+            accessible-role: main;
+
+            VerticalLayout {
+                x: (parent.width - self.width) / 2;
+                y: 0px;
+                width: root.content-w;
+                height: 100%;
+                padding-top: root.height < 620px ? 20px : 32px;
+                padding-bottom: root.height < 620px ? 20px : 32px;
+                spacing: 20px;
+
+                VerticalLayout {
+                    alignment: start;
+                    spacing: 6px;
+
+                    HorizontalLayout {
+                        spacing: 12px;
+
+                        Text {
+                            horizontal-stretch: 1;
+                            text: root.active-section == "model_settings" ? @tr("Model Settings")
+                                : root.active-section == "appearance" ? @tr("Appearance")
+                                : root.active-section;
+                            color: Theme.text-primary;
+                            font-family: Theme.font-ui;
+                            font-size: root.stack-providers ? 26px : 32px;
+                            font-weight: 700;
+                            wrap: word-wrap;
+                            vertical-alignment: center;
+                        }
+
+                        if root.active-section != "appearance" : AxionButton {
+                            height: 40px;
+                            label: @tr("Refresh");
+                            icon: Icons.action-refresh;
+                            has-icon: !root.stack-providers;
+                            variant: "secondary";
+                            clicked => { root.test-connection(root.selected-provider-id); }
+                        }
+
+                        if root.active-section != "appearance" : AxionButton {
+                            height: 40px;
+                            label: @tr("+ Add provider");
+                            variant: "primary";
+                            clicked => { root.add-provider(); }
+                        }
+                    }
+
+                    Text {
+                        text: root.active-section == "appearance"
+                            ? @tr("Choose from 9 native palettes with smooth animated cross-fade and switch interface language live.")
+                            : @tr("Manage AI providers, wire protocols, OS Keychain credentials, and capability badges.");
+                        color: Theme.text-secondary;
+                        font-size: 14px;
+                        wrap: word-wrap;
+                    }
+                }
+
+                if root.active-section == "appearance" : Rectangle {
+                    vertical-stretch: 1;
+                    border-radius: Theme.radius-lg;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    background: Theme.bg-surface;
+                    animate background, border-color { duration: 320ms; easing: ease-in-out; }
+                    clip: true;
+
+                    app-scroll := ScrollView {
+                        width: 100%;
+                        height: 100%;
+                        horizontal-scrollbar-policy: always-off;
+                        content-width: self.visible-width;
+                        content-height: max(self.visible-height, app-col.preferred-height);
+
+                        app-col := VerticalLayout {
+                            x: 0px;
+                            y: 0px;
+                            width: app-scroll.visible-width;
+                            height: self.preferred-height;
+                            padding: 20px;
+                            alignment: start;
+                            spacing: 24px;
+
+                            VerticalLayout {
+                                spacing: 8px;
+
+                                Text {
+                                    text: @tr("Interface Language");
+                                    color: Theme.text-primary;
+                                    font-size: 15px;
+                                    font-weight: 600;
+                                }
+
+                                LanguagePicker {
+                                    selected: root.ui-language;
+                                    row-height: 42px;
+                                    picked(lang) => {
+                                        root.ui-language = lang;
+                                        root.language-selected(lang);
+                                    }
+                                }
+                            }
+
+                            VerticalLayout {
+                                spacing: 10px;
+
+                                Text {
+                                    text: @tr("Appearance");
+                                    color: Theme.text-primary;
+                                    font-size: 15px;
+                                    font-weight: 600;
+                                }
+
+                                for row in (root.theme-cols == 2 ? 5 : 3) : HorizontalLayout {
+                                    spacing: 10px;
+
+                                    for col in root.theme-cols : Rectangle {
+                                        horizontal-stretch: 1;
+                                        height: root.theme-card-h;
+
+                                        if row * root.theme-cols + col < 9 : ThemeCard {
+                                            width: 100%;
+                                            height: 100%;
+                                            option: ThemeCatalog.options[row * root.theme-cols + col];
+                                            selected: root.theme-choice == self.option.id;
+                                            clicked => { root.choose-theme(self.option.id, self.option.pal); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.active-section != "appearance" : Rectangle {
+                    vertical-stretch: 1;
+                    clip: true;
+
+                    Rectangle {
+                        x: 0px;
+                        y: 0px;
+                        width: root.stack-providers ? parent.width : root.prov-list-w;
+                        height: root.stack-providers ? root.prov-list-h : parent.height;
+                        border-radius: Theme.radius-lg;
+                        border-width: 1px;
+                        border-color: Theme.border-subtle;
+                        background: Theme.bg-surface;
+                        animate background, border-color { duration: 320ms; easing: ease-in-out; }
+                        clip: true;
+
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 8px;
+
+                            Text {
+                                text: @tr("Providers");
+                                color: Theme.text-primary;
+                                font-size: 15px;
+                                font-weight: 600;
+                            }
+
+                            if root.providers.length == 0 : Text {
+                                text: @tr("No providers configured.");
+                                color: Theme.text-secondary;
+                                font-size: 12px;
+                                wrap: word-wrap;
+                            }
+
+                            if root.providers.length > 0 && root.stack-providers : compact-list := ScrollView {
+                                vertical-stretch: 1;
+                                horizontal-scrollbar-policy: always-off;
+                                content-width: self.visible-width;
+                                content-height: max(self.visible-height, providers-grid.preferred-height);
+
+                                providers-grid := VerticalLayout {
+                                    x: 0px;
+                                    y: 0px;
+                                    width: compact-list.visible-width;
+                                    height: self.preferred-height;
+                                    spacing: 4px;
+
+                                    for row in root.provider-rows : HorizontalLayout {
+                                        spacing: 4px;
+
+                                        for col in 3 : Rectangle {
+                                            horizontal-stretch: 1;
+                                            height: 38px;
+
+                                            if row * 3 + col < root.providers.length : SettingsProviderChoice {
+                                                width: 100%;
+                                                height: 100%;
+                                                provider: root.providers[row * 3 + col];
+                                                selected: self.provider.provider-id == root.selected-provider-id;
+                                                clicked => { root.choose-provider(self.provider.provider-id); }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            if root.providers.length > 0 && !root.stack-providers : prov-scroll := ScrollView {
+                                vertical-stretch: 1;
+                                horizontal-scrollbar-policy: always-off;
+                                content-width: self.visible-width;
+                                content-height: max(self.visible-height, provider-col.preferred-height);
+
+                                provider-col := VerticalLayout {
+                                    x: 0px;
+                                    y: 0px;
+                                    width: prov-scroll.visible-width;
+                                    height: self.preferred-height;
+                                    spacing: 4px;
+
+                                    for provider in root.providers : SettingsProviderChoice {
+                                        provider: provider;
+                                        selected: provider.provider-id == root.selected-provider-id;
+                                        clicked => { root.choose-provider(provider.provider-id); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        x: root.stack-providers ? 0px : root.prov-list-w + 16px;
+                        y: root.stack-providers ? root.prov-list-h + 12px : 0px;
+                        width: parent.width - self.x;
+                        height: parent.height - self.y;
+                        border-radius: Theme.radius-lg;
+                        border-width: 1px;
+                        border-color: Theme.border-subtle;
+                        background: Theme.bg-surface;
+                        animate background, border-color { duration: 320ms; easing: ease-in-out; }
+                        clip: true;
+
+                        detail-scroll := ScrollView {
+                            width: 100%;
+                            height: 100%;
+                            horizontal-scrollbar-policy: always-off;
+                            content-width: self.visible-width;
+                            content-height: max(self.visible-height, detail-col.preferred-height);
+
+                            detail-col := VerticalLayout {
+                                x: 0px;
+                                y: 0px;
+                                width: detail-scroll.visible-width;
+                                height: self.preferred-height;
+                                padding: root.stack-providers ? 16px : 24px;
+                                spacing: 18px;
+
+                                Text {
+                                    text: root.selected-provider-name;
+                                    color: Theme.text-primary;
+                                    font-size: 20px;
+                                    font-weight: 650;
+                                    overflow: elide;
+                                }
+
+                                HorizontalLayout {
+                                    spacing: 8px;
+                                    alignment: start;
+
+                                    AxionButton {
+                                        height: 40px;
+                                        label: @tr("Test Connection");
+                                        icon: Icons.action-plug-test;
+                                        has-icon: true;
+                                        variant: "secondary";
+                                        loading: root.ui-state == "loading";
+                                        clicked => { root.test-connection(root.selected-provider-id); }
+                                    }
+
+                                    AxionButton {
+                                        height: 40px;
+                                        label: @tr("Save");
+                                        variant: "primary";
+                                        clicked => { root.save-provider(); }
+                                    }
+                                }
+
+                                if root.test-connection-status != "" : Text {
+                                    text: root.test-connection-status;
+                                    color: root.test-connection-ok ? Theme.status-success : Theme.status-danger;
+                                    font-size: 13px;
+                                    wrap: word-wrap;
+                                }
+
+                                Rectangle { height: 1px; background: Theme.border-subtle; }
+
+                                SettingsInput {
+                                    label: @tr("Base URL");
+                                    value <=> root.form-base-url;
+                                }
+
+                                VerticalLayout {
+                                    spacing: 8px;
+
+                                    Text {
+                                        text: @tr("API format");
+                                        color: Theme.text-secondary;
+                                        font-size: 13px;
+                                        font-weight: 500;
+                                    }
+
+                                    Rectangle {
+                                        height: 42px;
+                                        border-radius: Theme.radius-md;
+                                        border-width: 1px;
+                                        border-color: Theme.border-subtle;
+                                        background: Theme.bg-surface-deep;
+
+                                        Text {
+                                            x: 12px;
+                                            width: parent.width - 24px;
+                                            height: 100%;
+                                            text: root.form-api-format;
+                                            color: Theme.text-primary;
+                                            font-family: Theme.font-mono;
+                                            font-size: 12px;
+                                            overflow: elide;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+
+                                SettingsInput {
+                                    label: @tr("API key (stored in OS Keychain only)");
+                                    value <=> root.form-api-key;
+                                    masked: !root.show-api-key;
+                                }
+
+                                Rectangle { height: 1px; background: Theme.border-subtle; }
+
+                                HorizontalLayout {
+                                    spacing: 12px;
+
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: @tr("Model list");
+                                        color: Theme.text-primary;
+                                        font-size: 16px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
+
+                                    AxionButton {
+                                        height: 40px;
+                                        label: @tr("+ Add model");
+                                        variant: "secondary";
+                                        clicked => { root.add-model(); }
+                                    }
+                                }
+
+                                if root.models.length == 0 : Text {
+                                    text: @tr("No models configured.");
+                                    color: Theme.text-secondary;
+                                    font-size: 13px;
+                                    wrap: word-wrap;
+                                }
+
+                                for model in root.models : Rectangle {
+                                    height: 82px;
+                                    border-radius: Theme.radius-md;
+                                    border-width: 1px;
+                                    border-color: Theme.border-subtle;
+                                    background: Theme.bg-surface-deep;
+
+                                    VerticalLayout {
+                                        padding: 10px;
+                                        spacing: 6px;
+
+                                        HorizontalLayout {
+                                            spacing: 8px;
+
+                                            Text {
+                                                horizontal-stretch: 1;
+                                                text: model.model-id;
+                                                color: Theme.text-primary;
+                                                font-family: Theme.font-mono;
+                                                font-size: 12px;
+                                                overflow: elide;
+                                                vertical-alignment: center;
+                                            }
+
+                                            StatusBadge {
+                                                width: 78px;
+                                                status: model.enabled ? "done" : "offline";
+                                                label: model.enabled ? @tr("Active") : @tr("Off");
+                                            }
+                                        }
+
+                                        HorizontalLayout {
+                                            alignment: start;
+                                            spacing: 6px;
+
+                                            if model.context-badge != "" : CapabilityBadge { label: model.context-badge; highlighted: true; }
+                                            if model.supports-vision : CapabilityBadge { label: "Vision"; }
+                                            if model.supports-tools : CapabilityBadge { label: @tr("Tools"); }
+                                            if model.supports-reasoning : CapabilityBadge { label: @tr("Reasoning"); highlighted: true; }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

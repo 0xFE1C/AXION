@@ -1,0 +1,198 @@
+import { Theme, ThemePalette } from "../theme.slint";
+import { Icons } from "../assets.slint";
+
+/// One selectable appearance in onboarding / settings. `pal` is the `Theme.palettes` index,
+/// or `-1` for "System Sync" (follows the OS color scheme).
+export struct ThemeOption {
+    id: string,
+    label: string,
+    sub: string,
+    pal: int,
+}
+
+/// The 9 appearance choices, in display order (3 columns x 3 rows). Ids match `ThemeMode` in `schema.rs`.
+export global ThemeCatalog {
+    out property <[ThemeOption]> options: [
+        { id: "obsidian_dark", label: "Obsidian Dark", sub: @tr("Default · Native Slint"), pal: 0 },
+        { id: "light", label: @tr("Crisp Light"), sub: @tr("High-contrast daylight"), pal: 1 },
+        { id: "system", label: @tr("System Sync"), sub: @tr("Follow OS profile"), pal: -1 },
+        { id: "nord_frost", label: "Nord Frost", sub: @tr("Cool slate-blue dark"), pal: 2 },
+        { id: "aurora_violet", label: "Aurora Violet", sub: @tr("Deep violet dark"), pal: 3 },
+        { id: "emerald_terminal", label: "Emerald Terminal", sub: @tr("Terminal green dark"), pal: 4 },
+        { id: "ember_dusk", label: "Ember Dusk", sub: @tr("Warm charcoal dark"), pal: 5 },
+        { id: "paper_sand", label: "Paper Sand", sub: @tr("Warm cream light"), pal: 6 },
+        { id: "sakura_rose", label: "Sakura Rose", sub: @tr("Soft blush light"), pal: 7 },
+    ];
+}
+
+/// Appearance card with a miniature window drawn in the option's own palette,
+/// so the preview always matches what the theme will look like.
+export component ThemeCard inherits Rectangle {
+    in property <ThemeOption> option;
+    in property <bool> selected: false;
+    callback clicked();
+
+    property <ThemePalette> a: Theme.palettes[max(option.pal, 0)];
+    property <ThemePalette> b: Theme.palettes[option.pal < 0 ? 1 : option.pal];
+
+    min-height: 92px;
+    preferred-height: 112px;
+    border-radius: Theme.radius-md;
+    border-width: selected ? 1.5px : 1px;
+    border-color: selected ? Theme.border-active
+        : touch.has-hover ? Theme.text-muted
+        : Theme.border-subtle;
+    background: selected ? Theme.tint-cyan
+        : touch.has-hover ? Theme.bg-surface-elevated
+        : Theme.bg-surface;
+    animate border-color, background { duration: 220ms; easing: ease-out; }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 7px;
+
+        // Miniature window preview scales proportionally with ThemeCard size
+        Rectangle {
+            vertical-stretch: 1;
+            min-height: 48px;
+            border-radius: 7px;
+            border-width: 1px;
+            border-color: a.border-subtle;
+            background: a.bg-canvas;
+            clip: true;
+
+            property <length> sb-w: max(18px, min(42px, self.width * 0.16));
+            property <length> body-x: sb-w + 8px;
+            property <length> body-w: max(36px, self.width - body-x - 10px);
+            property <length> bar-h: max(5px, min(9px, self.height * 0.10));
+
+            if root.option.pal < 0 : Rectangle {
+                x: parent.width / 2;
+                y: 0px;
+                width: parent.width / 2;
+                height: 100%;
+                background: b.bg-canvas;
+            }
+
+            Rectangle { x: 0px; y: 0px; width: parent.sb-w; height: 100%; background: a.bg-sidebar; }
+            Rectangle { x: parent.body-x; y: 7px; width: 5px; height: 5px; border-radius: 2.5px; background: #EF4444; }
+            Rectangle { x: parent.body-x + 8px; y: 7px; width: 5px; height: 5px; border-radius: 2.5px; background: #F59E0B; }
+            Rectangle { x: parent.body-x + 16px; y: 7px; width: 5px; height: 5px; border-radius: 2.5px; background: #22C55E; }
+
+            // Signature 3-swatch accent pill on top-right of mini preview
+            Rectangle { x: parent.width - 30px; y: 7px; width: 6px; height: 6px; border-radius: 3px; background: a.accent-cyan; }
+            Rectangle { x: parent.width - 21px; y: 7px; width: 6px; height: 6px; border-radius: 3px; background: a.accent-cobalt; }
+            Rectangle { x: parent.width - 12px; y: 7px; width: 6px; height: 6px; border-radius: 3px; background: a.accent-indigo; }
+
+            // Sidebar miniature nav items on roomy previews
+            if self.height >= 72px : Rectangle { x: 5px; y: 12px; width: parent.sb-w - 10px; height: 4px; border-radius: 2px; background: a.accent-cyan; opacity: 0.7; }
+            if self.height >= 72px : Rectangle { x: 5px; y: 22px; width: (parent.sb-w - 10px) * 0.75; height: 4px; border-radius: 2px; background: a.border-subtle; }
+            if self.height >= 72px : Rectangle { x: 5px; y: 31px; width: (parent.sb-w - 10px) * 0.85; height: 4px; border-radius: 2px; background: a.border-subtle; opacity: 0.7; }
+
+            Rectangle {
+                x: parent.body-x;
+                y: max(20px, parent.height * 0.30);
+                width: root.option.pal < 0 ? max(24px, parent.width / 2 - parent.body-x - 8px) : parent.body-w * 0.38;
+                height: parent.bar-h;
+                border-radius: parent.bar-h / 2;
+                background: a.accent-cyan;
+            }
+            Rectangle {
+                x: parent.body-x;
+                y: max(30px, parent.height * 0.50);
+                width: root.option.pal < 0 ? max(24px, parent.width / 2 - parent.body-x - 10px) : parent.body-w * 0.68;
+                height: max(4px, parent.bar-h - 1px);
+                border-radius: 2px;
+                background: a.border-subtle;
+            }
+            Rectangle {
+                x: parent.body-x;
+                y: max(39px, parent.height * 0.67);
+                width: root.option.pal < 0 ? max(20px, parent.width / 2 - parent.body-x - 14px) : parent.body-w * 0.50;
+                height: max(4px, parent.bar-h - 1px);
+                border-radius: 2px;
+                background: a.bg-surface-elevated;
+            }
+
+            // Extra miniature composer bar on larger preview cards
+            if self.height >= 76px && root.option.pal >= 0 : Rectangle {
+                x: parent.body-x;
+                y: parent.height - 16px;
+                width: parent.body-w;
+                height: 10px;
+                border-radius: 4px;
+                border-width: 1px;
+                border-color: a.border-subtle;
+                background: a.bg-surface;
+            }
+
+            if root.option.pal < 0 : Rectangle {
+                x: parent.width / 2 + 8px;
+                y: max(20px, parent.height * 0.30);
+                width: max(24px, (parent.width / 2 - 18px) * 0.52);
+                height: parent.bar-h;
+                border-radius: parent.bar-h / 2;
+                background: b.accent-cyan;
+            }
+            if root.option.pal < 0 : Rectangle {
+                x: parent.width / 2 + 8px;
+                y: max(30px, parent.height * 0.50);
+                width: max(24px, (parent.width / 2 - 18px) * 0.78);
+                height: max(4px, parent.bar-h - 1px);
+                border-radius: 2px;
+                background: b.border-subtle;
+            }
+            if root.option.pal < 0 : Rectangle {
+                x: parent.width / 2 + 8px;
+                y: max(39px, parent.height * 0.67);
+                width: max(20px, (parent.width / 2 - 18px) * 0.60);
+                height: max(4px, parent.bar-h - 1px);
+                border-radius: 2px;
+                background: b.bg-surface-elevated;
+            }
+        }
+
+        HorizontalLayout {
+            alignment: space-between;
+            spacing: 6px;
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 1px;
+                Text {
+                    text: root.option.label;
+                    color: Theme.text-primary;
+                    font-family: Theme.font-ui;
+                    font-size: 11.5px;
+                    font-weight: 600;
+                    overflow: elide;
+                }
+                Text {
+                    text: root.option.sub;
+                    color: root.selected ? Theme.accent-cyan : Theme.text-muted;
+                    font-family: Theme.font-ui;
+                    font-size: 9.5px;
+                    overflow: elide;
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+                Image {
+                    source: Icons.status-check;
+                    width: 14px;
+                    height: 14px;
+                    colorize: Theme.accent-cyan;
+                    opacity: root.selected ? 1.0 : 0.0;
+                    animate opacity { duration: 220ms; easing: ease-out; }
+                }
+            }
+        }
+    }
+}

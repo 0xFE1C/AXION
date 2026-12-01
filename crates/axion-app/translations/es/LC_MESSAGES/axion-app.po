@@ -1,0 +1,823 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "+ Add model"
+msgstr "+ Añadir modelo"
+
+msgid "+ Add provider"
+msgstr "+ Añadir proveedor"
+
+msgid "/home/felix/projects/my-workspace (optional)"
+msgstr "/home/felix/projects/my-workspace (opcional)"
+
+msgid "9 palettes · animated live preview"
+msgstr "9 paletas · vista previa animada en vivo"
+
+msgid "<- Back to workspace"
+msgstr "<- Volver al espacio de trabajo"
+
+msgid "@ context · / commands"
+msgstr "@ contexto · / comandos"
+
+msgid "A X I O N"
+msgstr "A X I O N"
+
+msgid "ABORT"
+msgstr "ABORTAR"
+
+msgid "AI Provider"
+msgstr "Proveedor de IA"
+
+msgid "AI Provider & Keychain"
+msgstr "Proveedor de IA y Keychain"
+
+msgid "API format"
+msgstr "Formato de API"
+
+msgid "API key (stored in OS Keychain only)"
+msgstr "Clave de API (solo en el Keychain del SO)"
+
+msgid "AUTOMATIONS"
+msgstr "AUTOMATIZACIONES"
+
+msgid "AVD & Picker"
+msgstr "AVD y selector"
+
+msgid "AXION / main"
+msgstr "AXION / main"
+
+msgid "AXION Component Kit"
+msgstr "Kit de componentes de AXION"
+
+msgid "AXION Settings"
+msgstr "Ajustes de AXION"
+
+msgid "AXION Setup"
+msgstr "Configuración inicial de AXION"
+
+msgid "Active"
+msgstr "Activo"
+
+msgid "Adjustable per task"
+msgstr "Ajustable por tarea"
+
+msgid "Agent Team"
+msgstr "Equipo de agentes"
+
+msgid "Agent Teams"
+msgstr "Equipos de agentes"
+
+msgid "All tasks"
+msgstr "Todas las tareas"
+
+msgid "Android AVD & Cross-Platform iOS Stream"
+msgstr "AVD de Android y transmisión de iOS multiplataforma"
+
+msgid "Android CLI & Kill-Switch"
+msgstr "CLI de Android y Kill-Switch"
+
+msgid "Anthropic Messages"
+msgstr "Anthropic Messages"
+
+msgid "Appearance"
+msgstr "Apariencia"
+
+msgid "Approve"
+msgstr "Aprobar"
+
+msgid "Approve Once"
+msgstr "Aprobar una vez"
+
+msgid "Armed"
+msgstr "Armado"
+
+msgid "Ask AXION anything, @ files/symbols/sessions, / commands or skills..."
+msgstr "Pregunta lo que quieras a AXION, @ archivos/símbolos/sesiones, / comandos o skills..."
+
+msgid "Ask follow-up, @ files/symbols, or / commands..."
+msgstr "Pregunta de seguimiento, @ archivos/símbolos o / comandos..."
+
+msgid "Automations"
+msgstr "Automatizaciones"
+
+msgid "Autonomous"
+msgstr "Autónomo"
+
+msgid "Autonomous Task"
+msgstr "Tarea autónoma"
+
+msgid "Autonomous execution guarded by redb savepoints."
+msgstr "Ejecución autónoma protegida por puntos de guardado de redb."
+
+msgid "Bahasa Indonesia"
+msgstr "Indonesio"
+
+msgid "Base Endpoint URL"
+msgstr "URL del endpoint base"
+
+msgid "Base URL"
+msgstr "URL base"
+
+msgid "Browser"
+msgstr "Navegador"
+
+msgid "Browser CDP, AVD & scoped window QA."
+msgstr "Navegador CDP, AVD y QA de ventanas con alcance definido."
+
+msgid "Build Software"
+msgstr "Crear software"
+
+msgid "Built-in Browser & Click-to-Edit"
+msgstr "Navegador integrado y clic para editar"
+
+msgid "CDP Ready"
+msgstr "CDP listo"
+
+msgid "Chat Completions"
+msgstr "Chat Completions"
+
+msgid "Choose a default repository folder (or start without one) and enable your primary workflow packs."
+msgstr "Elige una carpeta de repositorio predeterminada (o empieza sin ninguna) y activa tus paquetes de flujo de trabajo principales."
+
+msgid "Choose from 9 native palettes with smooth animated cross-fade and switch interface language live."
+msgstr "Elige entre 9 paletas nativas con una transición animada fluida y cambia el idioma de la interfaz en vivo."
+
+msgid "Click-to-Edit Picker Armed (CDP Overlay)"
+msgstr "Selector de clic para editar armado (superposición CDP)"
+
+msgid "Click-to-Edit browser picker, AVD & iOS bridge"
+msgstr "Selector de navegador de clic para editar, AVD y puente iOS"
+
+msgid "Configure later"
+msgstr "Configurar más tarde"
+
+msgid "Confirm Action"
+msgstr "Confirmar acción"
+
+msgid "Connect Your First AI Provider"
+msgstr "Conecta tu primer proveedor de IA"
+
+msgid "Connect a frontier cloud API or local Ollama instance. Secrets stay strictly in your OS Keychain."
+msgstr "Conecta una API en la nube o una instancia local de Ollama. Los secretos permanecen estrictamente en el Keychain de tu SO."
+
+msgid "Console ({} err)"
+msgstr "Consola ({} errores)"
+
+msgid "Context"
+msgstr "Contexto"
+
+msgid "Continue →"
+msgstr "Continuar →"
+
+msgid "Continuous Zero-Reset Session Ready"
+msgstr "Sesión continua sin reinicio lista"
+
+msgid "Cool slate-blue dark"
+msgstr "Oscuro azul pizarra frío"
+
+msgid "Crisp Light"
+msgstr "Claro nítido"
+
+msgid "DEFAULT PERMISSION BOUNDARY"
+msgstr "LÍMITE DE PERMISOS PREDETERMINADO"
+
+msgid "Deep violet dark"
+msgstr "Oscuro violeta profundo"
+
+msgid "Default Workspace"
+msgstr "Espacio de trabajo predeterminado"
+
+msgid "Default Workspace Folder"
+msgstr "Carpeta de espacio de trabajo predeterminada"
+
+msgid "Default · Native Slint"
+msgstr "Predeterminado · Slint nativo"
+
+msgid "Desktop"
+msgstr "Escritorio"
+
+msgid "Desktop OS Kill-Switch"
+msgstr "Kill-Switch del SO de escritorio"
+
+msgid "Disabled"
+msgstr "Desactivado"
+
+msgid "Disarmed (Unscoped)"
+msgstr "Desarmado (sin alcance)"
+
+msgid "Dispatch Team"
+msgstr "Enviar al equipo"
+
+msgid "Display Name"
+msgstr "Nombre visible"
+
+msgid "Docs"
+msgstr "Documentación"
+
+msgid "Document & Academic Preview"
+msgstr "Vista previa de documentos y académica"
+
+msgid "Domain Focus Packs (toggle any combination)"
+msgstr "Paquetes de enfoque por dominio (activa cualquier combinación)"
+
+msgid "Done"
+msgstr "Hecho"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Edit repo files & run safe verification checks."
+msgstr "Edita archivos del repositorio y ejecuta comprobaciones de verificación seguras."
+
+msgid "Enable optional native preview engines and configure your default agent permission boundary."
+msgstr "Activa motores de vista previa nativos opcionales y configura el límite de permisos predeterminado de tus agentes."
+
+msgid "Enabled"
+msgstr "Activado"
+
+msgid "English"
+msgstr "Inglés"
+
+msgid "Enter your display name..."
+msgstr "Introduce tu nombre visible..."
+
+msgid "Enterprise Coding"
+msgstr "Desarrollo empresarial"
+
+msgid "Evening, {}."
+msgstr "Buenas noches, {}."
+
+msgid "Every mutating DAG node records an ACID redb::Savepoint and Git worktree snapshot before execution (INV-004)."
+msgstr "Cada nodo del DAG que modifica datos registra un redb::Savepoint ACID y una instantánea del árbol de trabajo de Git antes de ejecutarse (INV-004)."
+
+msgid "Failed"
+msgstr "Fallido"
+
+msgid "Follow OS profile"
+msgstr "Seguir el perfil del SO"
+
+msgid "Full Access"
+msgstr "Acceso completo"
+
+msgid "Git Worktrees & Persistent Savepoints"
+msgstr "Árboles de trabajo de Git y puntos de guardado persistentes"
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "High-contrast daylight"
+msgstr "Luz diurna de alto contraste"
+
+msgid "Identity & appearance"
+msgstr "Identidad y apariencia"
+
+msgid "Init Git"
+msgstr "Iniciar Git"
+
+msgid "Interface Language"
+msgstr "Idioma de la interfaz"
+
+msgid "Isolated Subprocesses"
+msgstr "Subprocesos aislados"
+
+msgid "Join AXION Agent Teams to create together."
+msgstr "Únete a los Equipos de agentes de AXION para crear en conjunto."
+
+msgid "KEYCHAIN ONLY"
+msgstr "SOLO KEYCHAIN"
+
+msgid "KILL-SWITCH TRIPPED"
+msgstr "KILL-SWITCH ACTIVADO"
+
+msgid "L1 {}% · Compacting #{}"
+msgstr "L1 {}% · Compactando #{}"
+
+msgid "L1 {}% · Gen #{}"
+msgstr "L1 {}% · Gen #{}"
+
+msgid "LOCAL USER"
+msgstr "USUARIO LOCAL"
+
+msgid "LaTeX & Typst"
+msgstr "LaTeX & Typst"
+
+msgid "LaTeX / Typst, BibTeX/CSL & visual layout check"
+msgstr "LaTeX / Typst, BibTeX/CSL y comprobación visual de la maquetación"
+
+msgid "Launch AXION"
+msgstr "Iniciar AXION"
+
+msgid "Launch AXION →"
+msgstr "Iniciar AXION →"
+
+msgid "Live Embedded Browser Preview"
+msgstr "Vista previa integrada del navegador en vivo"
+
+msgid "Local Operator"
+msgstr "Operador local"
+
+msgid "Local Ready"
+msgstr "Local listo"
+
+msgid "Local redb ACID Storage"
+msgstr "Almacenamiento local ACID de redb"
+
+msgid "Local · {}"
+msgstr "Local · {}"
+
+msgid "Manage AI providers, wire protocols, OS Keychain credentials, and capability badges."
+msgstr "Gestiona proveedores de IA, protocolos de conexión, credenciales del Keychain del SO e insignias de capacidades."
+
+msgid "Marketplace & Skills"
+msgstr "Marketplace y skills"
+
+msgid "Mobile"
+msgstr "Móvil"
+
+msgid "Mobile & Web"
+msgstr "Móvil y web"
+
+msgid "Mobile & Web Live QA"
+msgstr "QA en vivo para móvil y web"
+
+msgid "ModalGuard enforces INV-016 WebView z-order safety."
+msgstr "ModalGuard garantiza la seguridad del orden z de WebView (INV-016)."
+
+msgid "Model Settings"
+msgstr "Ajustes de modelos"
+
+msgid "Model list"
+msgstr "Lista de modelos"
+
+msgid "Multi-Page Visual Critique Canvas"
+msgstr "Lienzo de crítica visual multipágina"
+
+msgid "NATIVE AI WORKSPACE"
+msgstr "ESPACIO DE TRABAJO DE IA NATIVO"
+
+msgid "Native Autonomous Multi-Domain AI"
+msgstr "IA nativa autónoma multidominio"
+
+msgid "Native i18n"
+msgstr "i18n nativo"
+
+msgid "Needs Approval: {}"
+msgstr "Requiere aprobación: {}"
+
+msgid "Needs your action"
+msgstr "Requiere tu acción"
+
+msgid "Network ({} fail)"
+msgstr "Red ({} fallos)"
+
+msgid "New Session"
+msgstr "Nueva sesión"
+
+msgid "No running tasks."
+msgstr "No hay tareas en ejecución."
+
+msgid "No sessions yet"
+msgstr "Aún no hay sesiones"
+
+msgid "No tasks need your input."
+msgstr "Ninguna tarea requiere tu intervención."
+
+msgid "OFFLINE · LOCAL READY"
+msgstr "SIN CONEXIÓN · LOCAL LISTO"
+
+msgid "OPTIONAL FOR LOCAL"
+msgstr "OPCIONAL PARA LOCAL"
+
+msgid "OPTIONAL RUNTIME ENGINES"
+msgstr "MOTORES DE EJECUCIÓN OPCIONALES"
+
+msgid "OS Keychain & Ollama"
+msgstr "Keychain del SO y Ollama"
+
+msgid "OS Keychain Secret Isolation"
+msgstr "Aislamiento de secretos en el Keychain del SO"
+
+msgid "Off"
+msgstr "Desactivado"
+
+msgid "Office & Data"
+msgstr "Ofimática y datos"
+
+msgid "Office & Reports"
+msgstr "Ofimática e informes"
+
+msgid "Offline mode · Local Ollama & redb ready"
+msgstr "Modo sin conexión · Ollama local y redb listos"
+
+msgid "Offline · Local Ollama & redb Active"
+msgstr "Sin conexión · Ollama local y redb activos"
+
+msgid "Offline · Local Ready"
+msgstr "Sin conexión · Local listo"
+
+msgid "Open Editor"
+msgstr "Abrir editor"
+
+msgid "Open Logs"
+msgstr "Abrir registros"
+
+msgid "OpenAI Responses"
+msgstr "OpenAI Responses"
+
+msgid "Operator"
+msgstr "Operador"
+
+msgid "Optional for localhost Ollama"
+msgstr "Opcional para Ollama en localhost"
+
+msgid "P2P Agent Teams & durable cron DAGs"
+msgstr "Equipos de agentes P2P y DAG de cron duraderos"
+
+msgid "POWER USER"
+msgstr "USUARIO AVANZADO"
+
+msgid "Permission Boundary"
+msgstr "Límite de permisos"
+
+msgid "Personalize your operator profile, interface language, and native theme."
+msgstr "Personaliza tu perfil de operador, el idioma de la interfaz y el tema nativo."
+
+msgid "Pick & Edit"
+msgstr "Seleccionar y editar"
+
+msgid "Pick & Edit ON"
+msgstr "Seleccionar y editar ACTIVADO"
+
+msgid "Platform API Key"
+msgstr "Clave de API de la plataforma"
+
+msgid "Preferences persisted locally in redb"
+msgstr "Preferencias guardadas localmente en redb"
+
+msgid "Profile & Theme"
+msgstr "Perfil y tema"
+
+msgid "Protocol / Format (click to cycle)"
+msgstr "Protocolo / formato (clic para alternar)"
+
+msgid "Providers"
+msgstr "Proveedores"
+
+msgid "RECOMMENDED"
+msgstr "RECOMENDADO"
+
+msgid "RUNTIME ACTIVE · redb ACID"
+msgstr "EJECUCIÓN ACTIVA · redb ACID"
+
+msgid "Read Only"
+msgstr "Solo lectura"
+
+msgid "Ready"
+msgstr "Listo"
+
+msgid "Ready to Launch AXION"
+msgstr "Listo para iniciar AXION"
+
+msgid "Reasoning"
+msgstr "Razonamiento"
+
+msgid "Recently delivered"
+msgstr "Entregado recientemente"
+
+msgid "Refresh"
+msgstr "Actualizar"
+
+msgid "Reject"
+msgstr "Rechazar"
+
+msgid "Rendered .xlsx formula audit, .pptx, .docx, HTML-PDF, and LaTeX / Typst manuscripts"
+msgstr "Auditoría de fórmulas en .xlsx, .pptx, .docx, HTML-PDF y manuscritos LaTeX / Typst renderizados"
+
+msgid "Repo & domain focus"
+msgstr "Repositorio y enfoque por dominio"
+
+msgid "Restore Savepoint"
+msgstr "Restaurar punto de guardado"
+
+msgid "Retry"
+msgstr "Reintentar"
+
+msgid "Review & Launch"
+msgstr "Revisar e iniciar"
+
+msgid "Review & Launch →"
+msgstr "Revisar e iniciar →"
+
+msgid "Review your persisted configuration below. Every setting remains editable in Settings anytime."
+msgstr "Revisa abajo tu configuración guardada. Todos los ajustes siguen siendo editables en Ajustes en cualquier momento."
+
+msgid "Rollback"
+msgstr "Revertir"
+
+msgid "Running"
+msgstr "En ejecución"
+
+msgid "Runtimes & Safety"
+msgstr "Entornos de ejecución y seguridad"
+
+msgid "Runtimes & Safety Guardrails"
+msgstr "Entornos de ejecución y barreras de seguridad"
+
+msgid "Rust, TS & CPG"
+msgstr "Rust, TS & CPG"
+
+msgid "STEP 1 OF 5 // INITIAL SETUP"
+msgstr "PASO 1 DE 5 // CONFIGURACIÓN INICIAL"
+
+msgid "STEP 2 OF 5 // AI GATEWAY"
+msgstr "PASO 2 DE 5 // PASARELA DE IA"
+
+msgid "STEP 3 OF 5 // WORKSPACE & FOCUS"
+msgstr "PASO 3 DE 5 // ESPACIO DE TRABAJO Y ENFOQUE"
+
+msgid "STEP 4 OF 5 // RUNTIMES & SAFETY"
+msgstr "PASO 4 DE 5 // ENTORNOS DE EJECUCIÓN Y SEGURIDAD"
+
+msgid "STEP 5 OF 5 // READY TO LAUNCH"
+msgstr "PASO 5 DE 5 // LISTO PARA INICIAR"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Savepoint #{}"
+msgstr "Punto de guardado #{}"
+
+msgid "Savepoint Guard Active"
+msgstr "Protección de puntos de guardado activa"
+
+msgid "Scientific Paper"
+msgstr "Artículo científico"
+
+msgid "Scientific Papers"
+msgstr "Artículos científicos"
+
+msgid "Scoped Desktop Accessibility Inspector"
+msgstr "Inspector de accesibilidad de escritorio con alcance definido"
+
+msgid "Scoped Runtime"
+msgstr "Entorno de ejecución con alcance definido"
+
+msgid "Search workspaces, symbols, actions..."
+msgstr "Buscar espacios de trabajo, símbolos, acciones..."
+
+msgid "Session"
+msgstr "Sesión"
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "Skip setup"
+msgstr "Omitir configuración"
+
+msgid "Slint GPU Native"
+msgstr "Slint GPU nativo"
+
+msgid "Soft blush light"
+msgstr "Claro rubor suave"
+
+msgid "Standalone Android CLI & AVD"
+msgstr "CLI de Android y AVD autónomos"
+
+msgid "Standard"
+msgstr "Estándar"
+
+msgid "Start without a project"
+msgstr "Empezar sin proyecto"
+
+msgid "Stored directly in OS Keychain — never written to redb storage or telemetry."
+msgstr "Guardado directamente en el Keychain del SO: nunca se escribe en el almacenamiento de redb ni en la telemetría."
+
+msgid "Streaming Response"
+msgstr "Respuesta en streaming"
+
+msgid "Submit a task below. AXION streams specialist execution steps, Tree-sitter slices, redb savepoints, and live preview assertions in one uninterrupted thread."
+msgstr "Envía una tarea abajo. AXION transmite los pasos de ejecución de los especialistas, los fragmentos de Tree-sitter, los puntos de guardado de redb y las aserciones de vista previa en vivo en un único hilo ininterrumpido."
+
+msgid "System Sync"
+msgstr "Sincronizar con el sistema"
+
+msgid "Terminal green dark"
+msgstr "Oscuro verde terminal"
+
+msgid "Test Connection"
+msgstr "Probar conexión"
+
+msgid "Test Shortcut"
+msgstr "Probar atajo"
+
+msgid "Tools"
+msgstr "Herramientas"
+
+msgid "Tree-sitter CPG, blast-radius & Git worktrees"
+msgstr "Tree-sitter CPG, radio de impacto y árboles de trabajo de Git"
+
+msgid "Type a command, workspace file, symbol, skill, or session title..."
+msgstr "Escribe un comando, archivo del espacio de trabajo, símbolo, skill o título de sesión..."
+
+msgid "Unread tasks"
+msgstr "Tareas sin leer"
+
+msgid "Use Local"
+msgstr "Usar local"
+
+msgid "Verified <100ms"
+msgstr "Verificado <100 ms"
+
+msgid "Verify & enter workspace"
+msgstr "Verificar y entrar al espacio de trabajo"
+
+msgid "View result"
+msgstr "Ver resultado"
+
+msgid "WORKSPACE"
+msgstr "ESPACIO DE TRABAJO"
+
+msgid "WORKSPACES"
+msgstr "ESPACIOS DE TRABAJO"
+
+msgid "Warm charcoal dark"
+msgstr "Oscuro carbón cálido"
+
+msgid "Warm cream light"
+msgstr "Claro crema cálido"
+
+msgid "Welcome to AXION"
+msgstr "Bienvenido a AXION"
+
+msgid "What shall we build across code, mobile, web, desktop, or research?"
+msgstr "¿Qué vamos a crear: código, móvil, web, escritorio o investigación?"
+
+msgid "Windows UIA · macOS AXUIElement · Linux AT-SPI2 + VLM Grounding Fallback"
+msgstr "Windows UIA · macOS AXUIElement · Linux AT-SPI2 y respaldo VLM Grounding"
+
+msgid "Working..."
+msgstr "Trabajando..."
+
+msgid "Workspace & Domain Focus Packs"
+msgstr "Espacio de trabajo y paquetes de enfoque por dominio"
+
+msgid "Workspace & Packs"
+msgstr "Espacio de trabajo y paquetes"
+
+msgid "Workspace Write"
+msgstr "Escritura en el espacio de trabajo"
+
+msgid "XLSX formulas, PPTX, DOCX & PDF critique"
+msgstr "Crítica de fórmulas XLSX, PPTX, DOCX y PDF"
+
+msgid "XLSX, PPTX, PDF"
+msgstr "XLSX, PPTX, PDF"
+
+msgid "Zero-Android-Studio"
+msgstr "Sin Android Studio"
+
+msgid "Zero-Reset Hyper-Harness & redb Persistent Savepoints Armed"
+msgstr "Hyper-Harness sin reinicio y puntos de guardado persistentes de redb armados"
+
+msgid "sk-... (stored securely in OS Keychain)"
+msgstr "sk-... (guardado de forma segura en el Keychain del SO)"
+
+msgid "· Pre-node ACID snapshot"
+msgstr "· Instantánea ACID previa al nodo"
+
+msgid "← Back"
+msgstr "← Atrás"
+
+msgid "日本語 (Japanese)"
+msgstr "Japonés"
+
+msgid "Architect"
+msgstr "Arquitecto"
+
+msgid "Attach file"
+msgstr "Adjuntar archivo"
+
+msgid "Close session"
+msgstr "Cerrar sesión"
+
+msgid "Command Palette (Ctrl+K)"
+msgstr "Paleta de comandos (Ctrl+K)"
+
+msgid "Conversation"
+msgstr "Conversación"
+
+msgid "Delivery history"
+msgstr "Historial de entregas"
+
+msgid "Describe a goal for the team..."
+msgstr "Describe un objetivo para el equipo..."
+
+msgid "Dispatch agent teams, review approvals, and track completed work."
+msgstr "Envía equipos de agentes, revisa aprobaciones y sigue el trabajo completado."
+
+msgid "Help me break this goal into tasks for an agent team."
+msgstr "Ayúdame a dividir este objetivo en tareas para un equipo de agentes."
+
+msgid "Help me outline a report from my source material."
+msgstr "Ayúdame a esbozar un informe a partir de mi material de origen."
+
+msgid "Help me plan a change to this codebase."
+msgstr "Ayúdame a planificar un cambio en este código base."
+
+msgid "Help me review a web or mobile interface."
+msgstr "Ayúdame a revisar una interfaz web o móvil."
+
+msgid "Help me structure a scientific paper."
+msgstr "Ayúdame a estructurar un artículo científico."
+
+msgid "Home"
+msgstr "Inicio"
+
+msgid "Implementer"
+msgstr "Implementador"
+
+msgid "Message"
+msgstr "Mensaje"
+
+msgid "Mission Control"
+msgstr "Centro de control"
+
+msgid "No models configured."
+msgstr "No hay modelos configurados."
+
+msgid "No providers configured."
+msgstr "No hay proveedores configurados."
+
+msgid "No tasks have been delivered yet."
+msgstr "Aún no se ha entregado ninguna tarea."
+
+msgid "No unread tasks."
+msgstr "No hay tareas sin leer."
+
+msgid "Office"
+msgstr "Ofimática"
+
+msgid "Office Specialist"
+msgstr "Especialista en ofimática"
+
+msgid "Preview"
+msgstr "Vista previa"
+
+msgid "QA Verifier"
+msgstr "Verificador de QA"
+
+msgid "Quick workflows"
+msgstr "Flujos de trabajo rápidos"
+
+msgid "Researcher"
+msgstr "Investigador"
+
+msgid "Search commands"
+msgstr "Buscar comandos"
+
+msgid "Search settings"
+msgstr "Buscar ajustes"
+
+msgid "Send"
+msgstr "Enviar"
+
+msgid "Send a message below to start working in this session."
+msgstr "Envía un mensaje abajo para empezar a trabajar en esta sesión."
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Spec Auditor"
+msgstr "Auditor de especificaciones"
+
+msgid "Start a conversation"
+msgstr "Iniciar una conversación"
+
+msgid "Start with a prompt or choose a workflow below."
+msgstr "Empieza con un prompt o elige un flujo de trabajo abajo."
+
+msgid "Stop generating"
+msgstr "Detener generación"
+
+msgid "Toggle navigation"
+msgstr "Mostrar u ocultar la navegación"
+
+msgid "Toggle preview pane"
+msgstr "Mostrar u ocultar el panel de vista previa"
+
+msgid "Voice input"
+msgstr "Entrada de voz"
+
+msgid "Warning"
+msgstr "Advertencia"
+
+msgid "Welcome, {}."
+msgstr "Bienvenido, {}."
+
+msgid "What would you like to work on?"
+msgstr "¿En qué te gustaría trabajar?"

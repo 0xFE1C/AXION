@@ -1,0 +1,129 @@
+import { Theme } from "../theme.slint";
+
+import { ActionArea } from "action_area.slint";
+
+export component AxionPill inherits ActionArea {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    in property <bool> active: false;
+    in property <bool> mono: false;
+
+    label: root.text;
+    height: 28px;
+    border-radius: Theme.radius-pill;
+    border-width: 1px;
+    border-color: root.focus-visible ? Theme.border-active : active ? Theme.border-active
+        : root.has-hover ? Theme.text-muted
+        : Theme.border-subtle;
+    background: active ? Theme.tint-cyan
+        : root.has-hover ? Theme.bg-surface-elevated
+        : Theme.bg-surface;
+    animate border-color, background { duration: 180ms; easing: ease-out; }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 11px;
+        spacing: 6px;
+        alignment: center;
+
+        if root.has-icon : VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                width: 13px;
+                height: 13px;
+                colorize: active ? Theme.accent-cyan : Theme.text-secondary;
+            }
+        }
+
+        Text {
+            text: root.text;
+            color: active ? Theme.text-primary : Theme.text-secondary;
+            font-family: mono ? Theme.font-mono : Theme.font-ui;
+            font-size: 12px;
+            font-weight: active ? 600 : 500;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component CapabilityBadge inherits Rectangle {
+    in property <string> label;
+    in property <bool> highlighted: false;
+
+    height: 19px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: highlighted ? Theme.accent-cyan : Theme.border-subtle;
+    background: highlighted ? Theme.tint-cyan : Theme.bg-surface-elevated;
+
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 6px;
+        alignment: center;
+
+        Text {
+            text: root.label;
+            color: highlighted ? Theme.accent-cyan : Theme.text-secondary;
+            font-family: Theme.font-mono;
+            font-size: 10px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component StatusBadge inherits Rectangle {
+    in property <string> status: "done"; // "done" | "running" | "warning" | "error" | "offline"
+    in property <string> label: @tr("Done");
+
+    height: 24px;
+    border-radius: Theme.radius-pill;
+    border-width: 1px;
+    border-color: status == "done" ? Theme.status-success
+        : status == "running" ? Theme.accent-cyan
+        : status == "warning" ? Theme.status-warning
+        : status == "error" ? Theme.status-danger
+        : Theme.border-subtle;
+    background: status == "done" ? Theme.tint-success
+        : status == "running" ? Theme.tint-cyan
+        : status == "warning" ? Theme.tint-warning
+        : status == "error" ? Theme.tint-danger
+        : Theme.bg-surface-elevated;
+    animate background, border-color { duration: 280ms; easing: ease-in-out; }
+
+    HorizontalLayout {
+        padding-left: 9px;
+        padding-right: 10px;
+        spacing: 6px;
+        alignment: center;
+
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 6px;
+                height: 6px;
+                border-radius: 3px;
+                background: status == "done" ? Theme.status-success
+                    : status == "running" ? Theme.accent-cyan
+                    : status == "warning" ? Theme.status-warning
+                    : status == "error" ? Theme.status-danger
+                    : Theme.text-muted;
+            }
+        }
+
+        Text {
+            text: root.label;
+            color: status == "done" ? Theme.status-success
+                : status == "running" ? Theme.accent-cyan
+                : status == "warning" ? Theme.status-warning
+                : status == "error" ? Theme.status-danger
+                : Theme.text-muted;
+            font-family: Theme.font-mono;
+            font-size: 11px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+}

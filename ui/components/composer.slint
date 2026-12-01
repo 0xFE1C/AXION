@@ -1,0 +1,274 @@
+import { Theme } from "../theme.slint";
+import { Icons } from "../assets.slint";
+import { ActionArea } from "action_area.slint";
+import { AxionPill, CapabilityBadge, PermissionShield } from "components.slint";
+
+component ComposerIcon inherits ActionArea {
+    in property <image> glyph;
+
+    width: self.height;
+    height: 40px;
+    border-radius: Theme.radius-md;
+    border-width: 1px;
+    border-color: self.focus-visible ? Theme.border-active : Theme.border-subtle;
+    background: self.has-hover ? Theme.bg-surface-elevated : transparent;
+
+    Image {
+        width: 16px;
+        height: 16px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        source: root.glyph;
+        colorize: Theme.text-secondary;
+    }
+}
+
+/// Shared prompt editor, context selectors and message actions.
+export component UnifiedComposer inherits Rectangle {
+    in-out property <string> prompt-text: "";
+    in-out property <string> workspace-label: "AXION";
+    in-out property <string> git-branch-label: "main";
+    in-out property <string> execution-mode: "Standard";
+    in-out property <string> permission-tier: "workspace_write";
+    in-out property <string> active-model-label: "claude-sonnet-4-5 · High";
+    in-out property <bool> streaming: false;
+    in-out property <bool> offline: false;
+    in-out property <string> attached-context-pill: "";
+    in property <bool> compact: false;
+    in property <bool> show-workspace: true;
+
+    private property <bool> short-model: root.width < 540px;
+    private property <bool> stacked-controls: root.width < 400px;
+    private property <length> tool-size: root.compact ? 36px : 40px;
+    in property <string> placeholder: root.compact
+        ? @tr("Ask follow-up, @ files/symbols, or / commands...")
+        : @tr("What would you like to work on?");
+
+    callback submit(string);
+    callback cancel-stream();
+    callback cycle-mode();
+    callback cycle-permission();
+    callback trigger-attach();
+    callback trigger-voice();
+    callback select-model();
+
+    public function focus-prompt() { input.focus(); }
+
+    function send-prompt() {
+        if root.streaming {
+            root.cancel-stream();
+        } else if root.prompt-text != "" {
+            root.submit(root.prompt-text);
+        }
+    }
+
+    height: composer-body.preferred-height;
+    border-radius: 18px;
+    border-width: 1px;
+    border-color: input.has-focus ? Theme.border-active : Theme.border-subtle;
+    background: Theme.bg-surface;
+    animate background, border-color { duration: 220ms; easing: ease-out; }
+    clip: true;
+
+    composer-body := VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        padding: root.compact ? 12px : 15px;
+        spacing: root.compact ? 8px : 11px;
+
+        HorizontalLayout {
+            spacing: 7px;
+
+            AxionPill {
+                text: root.execution-mode == "Agent Team" ? @tr("Agent Team")
+                    : root.execution-mode == "Autonomous" ? @tr("Autonomous")
+                    : @tr("Standard");
+                icon: root.execution-mode == "Agent Team" ? Icons.mode-team
+                    : root.execution-mode == "Autonomous" ? Icons.mode-autonomous
+                    : Icons.mode-standard;
+                height: 30px;
+                has-icon: true;
+                active: root.execution-mode != "Standard";
+                clicked => { root.cycle-mode(); }
+            }
+            if root.show-workspace && root.width >= 470px : AxionPill {
+                text: root.workspace-label;
+                icon: Icons.nav-workspace;
+                has-icon: true;
+                actionable: false;
+            }
+            if root.show-workspace && root.width >= 550px : AxionPill {
+                text: root.git-branch-label;
+                icon: Icons.git-branch;
+                has-icon: true;
+                mono: true;
+                actionable: false;
+            }
+            if root.attached-context-pill != "" : Text {
+                text: root.attached-context-pill;
+                color: Theme.accent-cyan;
+                font-family: Theme.font-mono;
+                font-size: 11px;
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+            if root.attached-context-pill == "" : Rectangle { horizontal-stretch: 1; }
+            if root.attached-context-pill == "" && root.width >= 500px : Text {
+                text: @tr("@ context · / commands");
+                color: Theme.text-muted;
+                font-family: Theme.font-mono;
+                font-size: 11px;
+                vertical-alignment: center;
+            }
+        }
+
+        Rectangle {
+            height: root.compact ? 56px : 76px;
+            background: Theme.bg-surface-deep;
+            border-radius: Theme.radius-md;
+
+            if root.prompt-text == "" : Text {
+                x: 11px;
+                y: 9px;
+                width: parent.width - 22px;
+                text: root.placeholder;
+                color: Theme.text-muted;
+                font-family: Theme.font-ui;
+                font-size: 14px;
+                wrap: word-wrap;
+                accessible-role: none;
+            }
+
+            input := TextInput {
+                x: 11px;
+                y: 9px;
+                width: parent.width - 22px;
+                height: parent.height - 18px;
+                text <=> root.prompt-text;
+                accessible-label: @tr("Message");
+                color: Theme.text-primary;
+                font-family: Theme.font-ui;
+                font-size: 15px;
+                single-line: false;
+                wrap: word-wrap;
+                key-pressed(event) => {
+                    if !root.streaming && event.modifiers.control && event.text == Key.Return {
+                        root.send-prompt();
+                        return accept;
+                    }
+                    return reject;
+                }
+                accepted => {
+                    if !root.streaming { root.send-prompt(); }
+                }
+            }
+        }
+
+        if root.stacked-controls : HorizontalLayout {
+            alignment: start;
+            PermissionShield {
+                tier: root.permission-tier;
+                height: root.tool-size;
+                clicked => { root.cycle-permission(); }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 7px;
+
+            ComposerIcon {
+                label: @tr("Attach file");
+                glyph: Icons.composer-attach;
+                height: root.tool-size;
+                clicked => { root.trigger-attach(); }
+            }
+
+            if !root.stacked-controls : PermissionShield {
+                tier: root.permission-tier;
+                height: root.tool-size;
+                clicked => { root.cycle-permission(); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+
+            ActionArea {
+                label: root.active-model-label;
+                height: root.tool-size;
+                border-radius: Theme.radius-md;
+                border-width: 1px;
+                border-color: self.has-hover || self.focus-visible ? Theme.border-active : Theme.border-subtle;
+                background: self.has-hover ? Theme.bg-surface-elevated : Theme.bg-surface-deep;
+                clicked => { root.select-model(); }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    spacing: 6px;
+                    alignment: center;
+
+                    Text {
+                        max-width: root.stacked-controls ? 120px : max(54px, min(240px, root.width - (root.short-model ? 315px : 405px)));
+                        text: root.offline ? @tr("Local · {}", root.active-model-label) : root.active-model-label;
+                        color: Theme.text-primary;
+                        font-family: Theme.font-mono;
+                        font-size: 11px;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+
+                    if root.width >= 665px : VerticalLayout { alignment: center; CapabilityBadge { label: "1M"; highlighted: true; } }
+                    if root.width >= 740px : VerticalLayout { alignment: center; CapabilityBadge { label: "Vision"; } }
+                }
+            }
+
+            ComposerIcon {
+                label: @tr("Voice input");
+                glyph: Icons.composer-mic;
+                height: root.tool-size;
+                clicked => { root.trigger-voice(); }
+            }
+
+            send := ActionArea {
+                label: root.streaming ? @tr("Stop generating") : @tr("Send");
+                enabled: root.streaming || root.prompt-text != "";
+                height: root.tool-size;
+                min-width: root.tool-size;
+                border-radius: Theme.radius-md;
+                border-width: self.focus-visible ? 2px : 1px;
+                border-color: self.focus-visible ? Theme.text-primary : self.enabled ? transparent : Theme.border-subtle;
+                background: !self.enabled ? Theme.bg-surface-elevated
+                    : root.streaming ? Theme.tint-danger : Theme.action-fill;
+                opacity: self.has-hover ? 0.88 : 1.0;
+                clicked => { root.send-prompt(); }
+
+                HorizontalLayout {
+                    padding-left: root.short-model ? 9px : 12px;
+                    padding-right: root.short-model ? 9px : 12px;
+                    spacing: 7px;
+                    alignment: center;
+
+                    VerticalLayout {
+                        alignment: center;
+                        Image {
+                            source: root.streaming ? Icons.composer-stop : Icons.composer-send;
+                            width: 16px;
+                            height: 16px;
+                            colorize: !send.enabled ? Theme.text-muted
+                                : root.streaming ? Theme.text-primary : Theme.on-accent;
+                        }
+                    }
+                    if !root.short-model : Text {
+                        text: send.label;
+                        color: !send.enabled ? Theme.text-muted
+                            : root.streaming ? Theme.text-primary : Theme.on-accent;
+                        font-family: Theme.font-ui;
+                        font-size: 13px;
+                        font-weight: 650;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+}

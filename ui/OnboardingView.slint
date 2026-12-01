@@ -1,0 +1,1769 @@
+import { ScrollView } from "std-widgets.slint";
+import { ActionArea } from "components/action_area.slint";
+import { Theme } from "theme.slint";
+import { BrandMedia, Icons } from "assets.slint";
+import {
+    AxionButton,
+    AxionPill,
+    LanguagePicker,
+    StatusBadge,
+    ThemeCard,
+    ThemeCatalog,
+} from "components/components.slint";
+
+/// Private responsive helper for Step 1 Display Name input (used in both 2-col and stacked layouts).
+component OnboardingDisplayNameField inherits VerticalLayout {
+    in-out property <string> display-name;
+    alignment: start;
+    spacing: 8px;
+
+    Text {
+        text: @tr("Display Name");
+        color: Theme.text-primary;
+        font-size: 13px;
+        font-weight: 600;
+        vertical-alignment: center;
+    }
+
+    Rectangle {
+        height: 48px;
+        border-radius: Theme.radius-sm;
+        border-width: 1px;
+        border-color: name-input.has-focus ? Theme.border-active : Theme.border-subtle;
+        background: Theme.bg-canvas;
+
+        if root.display-name == "" : Text {
+            x: 12px;
+            width: parent.width - 24px;
+            height: 100%;
+            text: @tr("Enter your display name...");
+            color: Theme.text-muted;
+            font-size: 13px;
+            overflow: elide;
+            vertical-alignment: center;
+        }
+
+        name-input := TextInput {
+            x: 12px;
+            width: parent.width - 24px;
+            height: 100%;
+            text <=> root.display-name;
+            accessible-role: text-input;
+            accessible-label: @tr("Display Name");
+            color: Theme.text-primary;
+            font-family: Theme.font-ui;
+            font-size: 13px;
+            vertical-alignment: center;
+        }
+    }
+}
+
+/// Private responsive helper for Step 1 Interface Language selector (12 bundled catalogs).
+component OnboardingLanguageField inherits VerticalLayout {
+    in property <string> selected-language: "en";
+    callback picked(string);
+    alignment: start;
+    spacing: 8px;
+
+    Text {
+        text: @tr("Interface Language");
+        color: Theme.text-primary;
+        font-size: 13px;
+        font-weight: 600;
+        vertical-alignment: center;
+    }
+
+    LanguagePicker {
+        selected: root.selected-language;
+        picked(lang) => { root.picked(lang); }
+    }
+}
+
+/// Private responsive helper for Step 2 Endpoint URL input.
+component OnboardingEndpointField inherits VerticalLayout {
+    in-out property <string> provider-base-url;
+    alignment: start;
+    spacing: 5px;
+
+    Text {
+        height: 16px;
+        text: @tr("Base Endpoint URL");
+        color: Theme.text-secondary;
+        font-size: 11px;
+        font-weight: 600;
+        vertical-alignment: center;
+    }
+    Rectangle {
+        height: 38px;
+        border-radius: Theme.radius-sm;
+        border-width: 1px;
+        border-color: url-input.has-focus ? Theme.border-active : Theme.border-subtle;
+        background: Theme.bg-canvas;
+
+        if root.provider-base-url == "" : Text {
+            x: 10px;
+            width: parent.width - 20px;
+            height: 100%;
+            text: "https://api.openai.com/v1";
+            color: Theme.text-muted;
+            font-family: Theme.font-mono;
+            font-size: 12px;
+            overflow: elide;
+            vertical-alignment: center;
+        }
+
+        url-input := TextInput {
+            x: 10px;
+            width: parent.width - 20px;
+            height: 100%;
+            text <=> root.provider-base-url;
+            accessible-role: text-input;
+            accessible-label: @tr("Base Endpoint URL");
+            color: Theme.text-primary;
+            font-family: Theme.font-mono;
+            font-size: 12px;
+            vertical-alignment: center;
+        }
+    }
+}
+
+/// Private responsive helper for Step 2 Protocol/Format cycler.
+component OnboardingProtocolField inherits VerticalLayout {
+    in-out property <string> provider-api-format;
+    alignment: start;
+    spacing: 5px;
+
+    Text {
+        height: 16px;
+        text: @tr("Protocol / Format (click to cycle)");
+        color: Theme.text-secondary;
+        font-size: 11px;
+        font-weight: 600;
+        overflow: elide;
+        vertical-alignment: center;
+    }
+    Rectangle {
+        height: 38px;
+        border-radius: Theme.radius-sm;
+        border-width: 1px;
+        border-color: fmt-touch.focus-visible || fmt-touch.has-hover ? Theme.border-active : Theme.border-subtle;
+        background: fmt-touch.has-hover ? Theme.bg-surface-elevated : Theme.bg-canvas;
+
+        fmt-touch := ActionArea {
+            label: @tr("Protocol / Format (click to cycle)");
+            clicked => {
+                if root.provider-api-format == "openai_responses" {
+                    root.provider-api-format = "openai_chat_completions";
+                } else if root.provider-api-format == "openai_chat_completions" {
+                    root.provider-api-format = "anthropic_messages";
+                } else if root.provider-api-format == "anthropic_messages" {
+                    root.provider-api-format = "gemini_native";
+                } else {
+                    root.provider-api-format = "openai_responses";
+                }
+            }
+        }
+
+        HorizontalLayout {
+            padding-left: 10px;
+            padding-right: 10px;
+            alignment: space-between;
+            Text {
+                horizontal-stretch: 1;
+                text: root.provider-api-format == "openai_responses" ? @tr("OpenAI Responses")
+                    : root.provider-api-format == "anthropic_messages" ? @tr("Anthropic Messages")
+                    : root.provider-api-format == "gemini_native" ? "Gemini Native"
+                    : @tr("Chat Completions");
+                color: Theme.text-primary;
+                font-family: Theme.font-mono;
+                font-size: 11px;
+                overflow: elide;
+                vertical-alignment: center;
+            }
+            Text {
+                text: "▾";
+                color: Theme.text-muted;
+                font-size: 11px;
+                vertical-alignment: center;
+            }
+        }
+    }
+}
+
+component OnboardingStepHeader inherits VerticalLayout {
+    in property <string> step-caption;
+    in property <string> heading;
+    in property <string> description;
+    in property <bool> compact;
+
+    alignment: start;
+    spacing: 8px;
+
+    Text {
+        text: root.step-caption;
+        color: Theme.dark-mode ? Theme.accent-cyan : Theme.text-secondary;
+        font-family: Theme.font-mono;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.6px;
+        wrap: word-wrap;
+    }
+
+    Text {
+        text: root.heading;
+        color: Theme.text-primary;
+        font-family: Theme.font-ui;
+        font-size: root.compact ? 29px : 36px;
+        font-weight: 700;
+        wrap: word-wrap;
+    }
+
+    Text {
+        text: root.description;
+        color: Theme.text-secondary;
+        font-family: Theme.font-ui;
+        font-size: 14px;
+        wrap: word-wrap;
+    }
+}
+
+/// Screen 2 — 5-Step Persisted Interactive Onboarding (`04-uiux.md` Section 3.2, `T006`).
+/// Setup with persistent navigation and a scrollable form. The rail moves above the form on narrow windows.
+export component OnboardingView inherits Rectangle {
+    background: Theme.bg-canvas;
+    animate background { duration: 320ms; easing: ease-in-out; }
+
+    // Responsive geometry tokens
+    property <bool> compact-rail: root.width < 840px;
+    property <length> rail-w: root.compact-rail ? 0px : max(216px, min(260px, root.width * 0.20));
+    property <length> stage-w: max(320px, root.width - root.rail-w);
+    property <length> stage-pad-x: max(24px, min(48px, root.stage-w * 0.046));
+    property <length> stage-pad-y: root.height < 620px ? 20px : 32px;
+    property <length> content-w: min(root.stage-w - root.stage-pad-x * 2, 1040px);
+    property <bool> wide-stage: root.content-w >= 660px;
+    property <bool> narrow-stage: root.content-w < 540px;
+    property <length> stage-avail-h: root.height - (root.compact-rail ? 128px : 68px);
+    property <length> theme-card-h: max(104px, min(144px, (root.stage-avail-h - (root.wide-stage ? 244px : 308px)) / 3));
+    property <length> preset-card-h: max(54px, min(72px, root.stage-avail-h * 0.085));
+    property <length> pack-card-h: max(76px, min(116px, root.stage-avail-h * 0.135));
+    property <length> runtime-row-h: max(50px, min(64px, root.stage-avail-h * 0.075));
+    property <length> perm-card-h: max(124px, min(172px, root.stage-avail-h * 0.21));
+    property <length> review-row-h: max(48px, min(66px, root.stage-avail-h * 0.08));
+
+    // UI States: "loading" | "empty" | "populated" | "streaming" | "error" | "offline" | "awaiting-approval"
+    in-out property <string> ui-state: "populated";
+    in-out property <int> current-step: 1; // 1..=5
+    in-out property <string> display-name: "Felix";
+    in-out property <string> ui-language: "en";
+    in-out property <string> theme-choice: "obsidian_dark";
+    in-out property <string> provider-id: "openai";
+    in-out property <string> provider-base-url: "https://api.openai.com/v1";
+    in-out property <string> provider-api-format: "openai_responses";
+    in-out property <string> provider-api-key: "";
+    in-out property <string> connection-status: "";
+    in-out property <bool> connection-ok: false;
+    in-out property <string> ollama-detected-label: "";
+    in-out property <string> workspace-path: "";
+    in-out property <string> default-permission-tier: "workspace_write";
+    in-out property <string> error-banner: "";
+
+    // Interactive onboarding control states
+    in-out property <bool> show-api-key: false;
+    in-out property <bool> pack-coding: true;
+    in-out property <bool> pack-mobile-web: true;
+    in-out property <bool> pack-office: true;
+    in-out property <bool> pack-academic: false;
+    in-out property <bool> pack-automations: true;
+    in-out property <bool> runtime-android-enabled: true;
+    in-out property <bool> runtime-browser-enabled: true;
+    in-out property <bool> kill-switch-tested: false;
+
+    callback step-back();
+    callback step-continue();
+    callback skip-setup();
+    callback test-connection();
+    callback select-preset(string);
+    callback toggle-theme(string);
+    /// Fired when the user picks one of the 12 bundled interface languages; Rust applies it live.
+    callback language-selected(string);
+    callback launch-axion();
+
+    changed current-step => { stage-scroll.content-y = 0px; }
+
+    HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+
+        if !root.compact-rail : Rectangle {
+            width: root.rail-w;
+            background: Theme.bg-sidebar;
+            accessible-role: navigation;
+            animate background { duration: 320ms; easing: ease-in-out; }
+
+            // Right hairline divider
+            Rectangle {
+                x: parent.width - 1px;
+                y: 0px;
+                width: 1px;
+                height: 100%;
+                background: Theme.border-subtle;
+            }
+
+            VerticalLayout {
+                padding: 16px;
+                spacing: 24px;
+
+                HorizontalLayout {
+                    spacing: 12px;
+
+                    Rectangle {
+                        width: 40px;
+                        height: 40px;
+                        border-radius: Theme.radius-md;
+                        border-width: 1px;
+                        border-color: Theme.border-subtle;
+                        background: Theme.bg-brand-midnight;
+                        animate background, border-color { duration: 320ms; easing: ease-in-out; }
+
+                        Image {
+                            source: BrandMedia.logo-nobg;
+                            x: 6px;
+                            y: 6px;
+                            width: 28px;
+                            height: 28px;
+                            image-fit: contain;
+                        }
+                    }
+
+                    Text {
+                        text: "AXION";
+                        color: Theme.text-primary;
+                        font-family: Theme.font-ui;
+                        font-size: 16px;
+                        font-weight: 700;
+                        letter-spacing: 1px;
+                        vertical-alignment: center;
+                    }
+                }
+
+                // Vertical 5-Step Progress Stepper (clickable; completed steps carry green checkmarks)
+                VerticalLayout {
+                    spacing: 6px;
+
+                    for step-item[idx] in [
+                        { num: "01", title: @tr("Profile & Theme"), sub: @tr("Identity & appearance") },
+                        { num: "02", title: @tr("AI Provider"), sub: @tr("OS Keychain & Ollama") },
+                        { num: "03", title: @tr("Workspace & Packs"), sub: @tr("Repo & domain focus") },
+                        { num: "04", title: @tr("Runtimes & Safety"), sub: @tr("Android CLI & Kill-Switch") },
+                        { num: "05", title: @tr("Review & Launch"), sub: @tr("Verify & enter workspace") },
+                    ] : Rectangle {
+                        height: 48px;
+                        border-radius: Theme.radius-md;
+                        border-width: 1px;
+                        border-color: rail-touch.focus-visible ? Theme.border-active
+                            : (idx + 1) == root.current-step ? Theme.border-subtle : transparent;
+                        background: (idx + 1) == root.current-step ? Theme.tint-cyan
+                            : rail-touch.has-hover ? Theme.bg-surface
+                            : transparent;
+                        animate background, border-color { duration: 260ms; easing: ease-in-out; }
+
+                        if (idx + 1) == root.current-step : Rectangle {
+                            x: 0px;
+                            y: 10px;
+                            width: 3px;
+                            height: 28px;
+                            border-radius: 2px;
+                            background: Theme.accent-cyan;
+                        }
+
+                        rail-touch := ActionArea {
+                            label: step-item.title;
+                            clicked => { root.current-step = idx + 1; }
+                        }
+
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 10px;
+                            spacing: 11px;
+
+                            // Step Number / Completed Checkmark Circle
+                            Rectangle {
+                                width: 26px;
+                                height: 26px;
+                                y: (parent.height - self.height) / 2;
+                                border-radius: 13px;
+                                border-width: 1px;
+                                border-color: (idx + 1) == root.current-step ? Theme.accent-cyan
+                                    : (idx + 1) < root.current-step ? Theme.status-success
+                                    : Theme.border-subtle;
+                                background: (idx + 1) == root.current-step ? Theme.tint-cyan
+                                    : (idx + 1) < root.current-step ? Theme.tint-success
+                                    : Theme.bg-surface-deep;
+                                animate background, border-color { duration: 280ms; easing: ease-in-out; }
+
+                                if (idx + 1) < root.current-step : Image {
+                                    source: Icons.status-check;
+                                    width: 14px;
+                                    height: 14px;
+                                    x: 6px;
+                                    y: 6px;
+                                    colorize: Theme.status-success;
+                                }
+
+                                if (idx + 1) >= root.current-step : Text {
+                                    text: step-item.num;
+                                    color: (idx + 1) == root.current-step ? Theme.text-primary : Theme.text-muted;
+                                    font-family: Theme.font-mono;
+                                    font-size: 10px;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                spacing: 2px;
+
+                                Text {
+                                    text: step-item.title;
+                                    color: (idx + 1) == root.current-step ? Theme.text-primary
+                                        : (idx + 1) < root.current-step ? Theme.text-secondary
+                                        : Theme.text-muted;
+                                    font-family: Theme.font-ui;
+                                    font-size: 13px;
+                                    font-weight: (idx + 1) == root.current-step ? 600 : 500;
+                                    overflow: elide;
+                                }
+
+                                Text {
+                                    text: step-item.sub;
+                                    color: (idx + 1) == root.current-step ? Theme.text-secondary : Theme.text-muted;
+                                    font-family: Theme.font-ui;
+                                    font-size: 11px;
+                                    overflow: elide;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Rectangle { vertical-stretch: 1; }
+
+                AxionButton {
+                    label: @tr("Skip setup");
+                    variant: "ghost";
+                    height: 44px;
+                    clicked => { root.skip-setup(); }
+                }
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+            background: Theme.bg-canvas;
+            animate background { duration: 320ms; easing: ease-in-out; }
+            clip: true;
+
+            Image {
+                source: BrandMedia.onboarding-bg;
+                width: 100%;
+                height: 100%;
+                image-fit: cover;
+                opacity: Theme.dark-mode ? 0.17 : 0.03;
+                animate opacity { duration: 360ms; easing: ease-in-out; }
+            }
+
+            VerticalLayout {
+                if root.compact-rail : Rectangle {
+                    height: 60px;
+                    background: Theme.bg-sidebar;
+                    accessible-role: navigation;
+                    animate background { duration: 320ms; easing: ease-in-out; }
+
+                    Rectangle {
+                        x: 0px;
+                        y: parent.height - 1px;
+                        width: 100%;
+                        height: 1px;
+                        background: Theme.border-subtle;
+                    }
+
+                    HorizontalLayout {
+                        padding-left: 16px;
+                        padding-right: 16px;
+                        alignment: space-between;
+                        spacing: 10px;
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            VerticalLayout {
+                                alignment: center;
+                                Image {
+                                    source: BrandMedia.logo-nobg;
+                                    width: 24px;
+                                    height: 24px;
+                                    image-fit: contain;
+                                }
+                            }
+                            Text {
+                                text: "AXION";
+                                color: Theme.text-primary;
+                                font-family: Theme.font-ui;
+                                font-size: 14px;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: center;
+                            for step[s-idx] in [
+                                { number: "01", title: @tr("Profile & Theme") },
+                                { number: "02", title: @tr("AI Provider") },
+                                { number: "03", title: @tr("Workspace & Packs") },
+                                { number: "04", title: @tr("Runtimes & Safety") },
+                                { number: "05", title: @tr("Review & Launch") },
+                            ] : Rectangle {
+                                width: 44px;
+                                height: 44px;
+                                y: (parent.height - self.height) / 2;
+                                border-radius: Theme.radius-md;
+                                border-width: 1px;
+                                border-color: step-action.focus-visible ? Theme.border-active
+                                    : (s-idx + 1) == root.current-step ? Theme.accent-cyan
+                                    : (s-idx + 1) < root.current-step ? Theme.status-success
+                                    : Theme.border-subtle;
+                                background: (s-idx + 1) == root.current-step ? Theme.tint-cyan
+                                    : (s-idx + 1) < root.current-step ? Theme.tint-success
+                                    : step-action.has-hover ? Theme.bg-surface-elevated
+                                    : Theme.bg-surface-deep;
+
+                                step-action := ActionArea {
+                                    label: step.title;
+                                    clicked => { root.current-step = s-idx + 1; }
+                                }
+
+                                Text {
+                                    text: step.number;
+                                    color: (s-idx + 1) <= root.current-step ? Theme.text-primary : Theme.text-secondary;
+                                    font-family: Theme.font-mono;
+                                    font-size: 10px;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+
+                            AxionButton {
+                                height: 44px;
+                                label: @tr("Skip setup");
+                                variant: "ghost";
+                                clicked => { root.skip-setup(); }
+                            }
+                        }
+                    }
+                }
+
+                stage-scroll := ScrollView {
+                    vertical-stretch: 1;
+                    horizontal-scrollbar-policy: always-off;
+                    content-width: self.visible-width;
+                    content-height: max(self.visible-height, form-col.preferred-height + root.stage-pad-y * 2);
+
+                    form-col := VerticalLayout {
+                        width: root.content-w;
+                        height: self.preferred-height;
+                        x: (stage-scroll.visible-width - self.width) / 2;
+                        y: root.stage-pad-y;
+                        alignment: start;
+                        spacing: 20px;
+
+                        if root.error-banner != "" : StatusBadge {
+                            status: "error";
+                            label: root.error-banner;
+                        }
+
+                        if root.ui-state == "offline" : StatusBadge {
+                            status: "offline";
+                            label: @tr("Offline mode · Local Ollama & redb ready");
+                        }
+
+                        // -------------------------------------------------
+                        // STEP 1: Identity & Appearance
+                        // -------------------------------------------------
+                        if root.current-step == 1 : VerticalLayout {
+                            alignment: start;
+                            spacing: 16px;
+
+                            OnboardingStepHeader {
+                                step-caption: @tr("STEP 1 OF 5 // INITIAL SETUP");
+                                heading: @tr("Welcome to AXION");
+                                description: @tr("Personalize your operator profile, interface language, and native theme.");
+                                compact: root.content-w < 660px;
+                            }
+
+                            // Fields 1 & 2: Side-by-side on wide/standard screens, stacked on compact screens
+                            if root.wide-stage : HorizontalLayout {
+                                spacing: 18px;
+
+                                OnboardingDisplayNameField {
+                                    horizontal-stretch: 2;
+                                    display-name <=> root.display-name;
+                                }
+
+                                OnboardingLanguageField {
+                                    horizontal-stretch: 3;
+                                    selected-language: root.ui-language;
+                                    picked(lang) => {
+                                        root.ui-language = lang;
+                                        root.language-selected(lang);
+                                    }
+                                }
+                            }
+
+                            if !root.wide-stage : VerticalLayout {
+                                alignment: start;
+                                spacing: 12px;
+
+                                OnboardingDisplayNameField {
+                                    display-name <=> root.display-name;
+                                }
+
+                                OnboardingLanguageField {
+                                    selected-language: root.ui-language;
+                                    picked(lang) => {
+                                        root.ui-language = lang;
+                                        root.language-selected(lang);
+                                    }
+                                }
+                            }
+
+                            // Field 3: Appearance (9 palettes, fluid responsive height & live animated preview)
+                            VerticalLayout {
+                                alignment: start;
+                                spacing: 8px;
+
+                                Text {
+                                    text: @tr("Appearance");
+                                    color: Theme.text-primary;
+                                    font-size: 15px;
+                                    font-weight: 600;
+                                }
+
+                                VerticalLayout {
+                                    spacing: root.wide-stage ? 10px : 8px;
+
+                                    for row in 3 : HorizontalLayout {
+                                        spacing: root.wide-stage ? 10px : 8px;
+
+                                        for col in 3 : ThemeCard {
+                                            width: (root.content-w - (root.wide-stage ? 20px : 16px)) / 3;
+                                            height: root.theme-card-h;
+                                            option: ThemeCatalog.options[row * 3 + col];
+                                            selected: root.theme-choice == self.option.id;
+                                            clicked => {
+                                                root.theme-choice = self.option.id;
+                                                if self.option.pal < 0 {
+                                                    Theme.follow-system = true;
+                                                } else {
+                                                    Theme.follow-system = false;
+                                                    Theme.palette-index = self.option.pal;
+                                                }
+                                                root.toggle-theme(self.option.id);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                            // -------------------------------------------------
+                            // STEP 2: First AI Provider & OS Keychain
+                            // -------------------------------------------------
+                            if root.current-step == 2 : VerticalLayout {
+                                alignment: start;
+                                spacing: 16px;
+
+                                OnboardingStepHeader {
+                                    step-caption: @tr("STEP 2 OF 5 // AI GATEWAY");
+                                    heading: @tr("Connect Your First AI Provider");
+                                    description: @tr("Connect a frontier cloud API or local Ollama instance. Secrets stay strictly in your OS Keychain.");
+                                    compact: root.content-w < 660px;
+                                }
+
+                                // Slim Local Ollama Auto-Detect Banner
+                                if root.ollama-detected-label != "" : Rectangle {
+                                    height: 40px;
+                                    border-radius: Theme.radius-md;
+                                    border-width: 1px;
+                                    border-color: Theme.status-success;
+                                    background: Theme.tint-success;
+
+                                    HorizontalLayout {
+                                        padding-left: 12px;
+                                        padding-right: 8px;
+                                        alignment: space-between;
+
+                                        HorizontalLayout {
+                                            spacing: 8px;
+                                            Rectangle {
+                                                width: 7px;
+                                                height: 7px;
+                                                border-radius: 4px;
+                                                y: (parent.height - self.height) / 2;
+                                                background: Theme.status-success;
+                                            }
+                                            Text {
+                                                text: root.ollama-detected-label;
+                                                color: Theme.text-primary;
+                                                font-family: Theme.font-mono;
+                                                font-size: 11px;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+
+                                        AxionPill {
+                                            text: @tr("Use Local");
+                                            active: root.provider-id == "ollama";
+                                            clicked => {
+                                                root.provider-id = "ollama";
+                                                root.provider-base-url = "http://localhost:11434/v1";
+                                                root.provider-api-format = "openai_chat_completions";
+                                                root.select-preset("ollama");
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // 2x3 Provider Preset Grid
+                                VerticalLayout {
+                                    spacing: 8px;
+
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        for p in [
+                                            { id: "openai", name: "OpenAI", sub: "Responses API", icon: Icons.prov-openai, url: "https://api.openai.com/v1", fmt: "openai_responses" },
+                                            { id: "anthropic", name: "Anthropic", sub: "Claude 4.5", icon: Icons.prov-anthropic, url: "https://api.anthropic.com", fmt: "anthropic_messages" },
+                                            { id: "google", name: "Google Gemini", sub: "Gemini Native", icon: Icons.prov-google, url: "https://generativelanguage.googleapis.com", fmt: "gemini_native" },
+                                        ] : Rectangle {
+                                            horizontal-stretch: 1;
+                                            height: root.preset-card-h;
+                                            border-radius: Theme.radius-md;
+                                            border-width: root.provider-id == p.id ? 1.5px : 1px;
+                                            border-color: root.provider-id == p.id ? Theme.border-active : Theme.border-subtle;
+                                            background: root.provider-id == p.id ? Theme.tint-cyan : Theme.bg-surface;
+                                            animate background, border-color { duration: 240ms; easing: ease-in-out; }
+
+                                            TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => {
+                                                    root.provider-id = p.id;
+                                                    root.provider-base-url = p.url;
+                                                    root.provider-api-format = p.fmt;
+                                                    root.select-preset(p.id);
+                                                }
+                                            }
+
+                                            HorizontalLayout {
+                                                padding-left: 11px;
+                                                padding-right: 10px;
+                                                alignment: space-between;
+
+                                                HorizontalLayout {
+                                                    spacing: 9px;
+                                                    VerticalLayout {
+                                                        alignment: center;
+                                                        Image {
+                                                            source: p.icon;
+                                                            width: 17px;
+                                                            height: 17px;
+                                                            colorize: root.provider-id == p.id ? Theme.accent-cyan : Theme.text-secondary;
+                                                        }
+                                                    }
+                                                    VerticalLayout {
+                                                        alignment: center;
+                                                        spacing: 1px;
+                                                        Text {
+                                                            text: p.name;
+                                                            color: Theme.text-primary;
+                                                            font-size: 12px;
+                                                            font-weight: 600;
+                                                        }
+                                                        Text {
+                                                            text: p.sub;
+                                                            color: root.provider-id == p.id ? Theme.accent-cyan : Theme.text-muted;
+                                                            font-family: Theme.font-mono;
+                                                            font-size: 10px;
+                                                        }
+                                                    }
+                                                }
+
+                                                if root.provider-id == p.id : VerticalLayout {
+                                                    alignment: center;
+                                                    Image {
+                                                        source: Icons.status-check;
+                                                        width: 14px;
+                                                        height: 14px;
+                                                        colorize: Theme.accent-cyan;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        for p in [
+                                            { id: "deepseek", name: "DeepSeek", sub: "R1 / V3", icon: Icons.prov-custom, url: "https://api.deepseek.com/v1", fmt: "openai_chat_completions" },
+                                            { id: "ollama", name: "Ollama", sub: @tr("Local Ready"), icon: Icons.prov-ollama, url: "http://localhost:11434/v1", fmt: "openai_chat_completions" },
+                                            { id: "omniroute", name: "OmniRoute", sub: "Custom v1 Proxy", icon: Icons.prov-custom, url: "http://localhost:20128/v1", fmt: "openai_chat_completions" },
+                                        ] : Rectangle {
+                                            horizontal-stretch: 1;
+                                            height: root.preset-card-h;
+                                            border-radius: Theme.radius-md;
+                                            border-width: root.provider-id == p.id ? 1.5px : 1px;
+                                            border-color: root.provider-id == p.id ? Theme.border-active : Theme.border-subtle;
+                                            background: root.provider-id == p.id ? Theme.tint-cyan : Theme.bg-surface;
+                                            animate background, border-color { duration: 240ms; easing: ease-in-out; }
+
+                                            TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => {
+                                                    root.provider-id = p.id;
+                                                    root.provider-base-url = p.url;
+                                                    root.provider-api-format = p.fmt;
+                                                    root.select-preset(p.id);
+                                                }
+                                            }
+
+                                            HorizontalLayout {
+                                                padding-left: 11px;
+                                                padding-right: 10px;
+                                                alignment: space-between;
+
+                                                HorizontalLayout {
+                                                    spacing: 9px;
+                                                    VerticalLayout {
+                                                        alignment: center;
+                                                        Image {
+                                                            source: p.icon;
+                                                            width: 17px;
+                                                            height: 17px;
+                                                            colorize: root.provider-id == p.id ? Theme.accent-cyan : Theme.text-secondary;
+                                                        }
+                                                    }
+                                                    VerticalLayout {
+                                                        alignment: center;
+                                                        spacing: 1px;
+                                                        Text {
+                                                            text: p.name;
+                                                            color: Theme.text-primary;
+                                                            font-size: 12px;
+                                                            font-weight: 600;
+                                                        }
+                                                        Text {
+                                                            text: p.sub;
+                                                            color: p.id == "ollama" ? Theme.status-success
+                                                                : root.provider-id == p.id ? Theme.accent-cyan
+                                                                : Theme.text-muted;
+                                                            font-family: Theme.font-mono;
+                                                            font-size: 10px;
+                                                        }
+                                                    }
+                                                }
+
+                                                if root.provider-id == p.id : VerticalLayout {
+                                                    alignment: center;
+                                                    Image {
+                                                        source: Icons.status-check;
+                                                        width: 14px;
+                                                        height: 14px;
+                                                        colorize: Theme.accent-cyan;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Elevated Provider Configuration Card
+                                Rectangle {
+                                    border-radius: Theme.radius-lg;
+                                    border-width: 1px;
+                                    border-color: Theme.border-subtle;
+                                    background: Theme.bg-surface;
+
+                                    VerticalLayout {
+                                        padding: 16px;
+                                        alignment: start;
+                                        spacing: 12px;
+
+                                        // Row 1: Base URL + Interactive Protocol Selector (responsive 2-col or stacked)
+                                        if !root.narrow-stage : HorizontalLayout {
+                                            spacing: 12px;
+
+                                            OnboardingEndpointField {
+                                                horizontal-stretch: 3;
+                                                provider-base-url <=> root.provider-base-url;
+                                            }
+
+                                            OnboardingProtocolField {
+                                                horizontal-stretch: 2;
+                                                provider-api-format <=> root.provider-api-format;
+                                            }
+                                        }
+
+                                        if root.narrow-stage : VerticalLayout {
+                                            spacing: 10px;
+
+                                            OnboardingEndpointField {
+                                                provider-base-url <=> root.provider-base-url;
+                                            }
+
+                                            OnboardingProtocolField {
+                                                provider-api-format <=> root.provider-api-format;
+                                            }
+                                        }
+
+                                        // Row 2: Masked API Key + Show/Hide Toggle + Keychain Note
+                                        VerticalLayout {
+                                            spacing: 5px;
+                                            HorizontalLayout {
+                                                alignment: space-between;
+                                                Text {
+                                                    text: @tr("Platform API Key");
+                                                    color: Theme.text-secondary;
+                                                    font-size: 11px;
+                                                    font-weight: 600;
+                                                }
+                                                Text {
+                                                    text: root.provider-id == "ollama" ? @tr("OPTIONAL FOR LOCAL") : @tr("KEYCHAIN ONLY");
+                                                    color: Theme.accent-cyan;
+                                                    font-family: Theme.font-mono;
+                                                    font-size: 10px;
+                                                }
+                                            }
+
+                                            Rectangle {
+                                                height: 38px;
+                                                border-radius: Theme.radius-sm;
+                                                border-width: 1px;
+                                                border-color: key-input.has-focus ? Theme.border-active : Theme.border-subtle;
+                                                background: Theme.bg-canvas;
+
+                                                HorizontalLayout {
+                                                    padding-left: 10px;
+                                                    padding-right: 6px;
+                                                    spacing: 6px;
+
+                                                    Rectangle {
+                                                        horizontal-stretch: 1;
+                                                        background: transparent;
+
+                                                        if root.provider-api-key == "" : Text {
+                                                            width: 100%;
+                                                            height: 100%;
+                                                            text: root.provider-id == "ollama"
+                                                                ? @tr("Optional for localhost Ollama")
+                                                                : @tr("sk-... (stored securely in OS Keychain)");
+                                                            color: Theme.text-muted;
+                                                            font-family: Theme.font-mono;
+                                                            font-size: 12px;
+                                                            vertical-alignment: center;
+                                                        }
+
+                                                        key-input := TextInput {
+                                                            width: 100%;
+                                                            height: 100%;
+                                                            text <=> root.provider-api-key;
+                                                            accessible-role: text-input;
+                                                            accessible-label: @tr("Platform API Key");
+                                                            input-type: root.show-api-key ? InputType.text : InputType.password;
+                                                            color: Theme.text-primary;
+                                                            font-family: Theme.font-mono;
+                                                            font-size: 12px;
+                                                            vertical-alignment: center;
+                                                        }
+                                                    }
+
+                                                    Rectangle {
+                                                        height: 24px;
+                                                        y: 7px;
+                                                        border-radius: 5px;
+                                                        background: eye-touch.has-hover ? Theme.bg-surface-elevated : Theme.bg-surface;
+                                                        eye-touch := TouchArea {
+                                                            mouse-cursor: pointer;
+                                                            clicked => { root.show-api-key = !root.show-api-key; }
+                                                        }
+                                                        HorizontalLayout {
+                                                            padding-left: 8px;
+                                                            padding-right: 8px;
+                                                            Text {
+                                                                text: root.show-api-key ? @tr("Hide") : @tr("Show");
+                                                                color: Theme.text-secondary;
+                                                                font-family: Theme.font-mono;
+                                                                font-size: 10px;
+                                                                vertical-alignment: center;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                            Text {
+                                                text: @tr("Stored directly in OS Keychain — never written to redb storage or telemetry.");
+                                                color: Theme.text-muted;
+                                                font-size: 11px;
+                                            }
+                                        }
+
+                                        // Row 3: Live Test Connection & Verified Latency Pill
+                                        HorizontalLayout {
+                                            alignment: space-between;
+                                            spacing: 10px;
+
+                                            AxionButton {
+                                                label: @tr("Test Connection");
+                                                icon: Icons.action-plug-test;
+                                                has-icon: true;
+                                                variant: "secondary";
+                                                loading: root.ui-state == "loading";
+                                                clicked => { root.test-connection(); }
+                                            }
+
+                                            if root.connection-status != "" : VerticalLayout {
+                                                alignment: center;
+                                                StatusBadge {
+                                                    status: root.connection-ok ? "done" : "error";
+                                                    label: root.connection-status;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // -------------------------------------------------
+                            // STEP 3: Default Workspace & Interactive Domain Packs
+                            // -------------------------------------------------
+                            if root.current-step == 3 : VerticalLayout {
+                                alignment: start;
+                                spacing: 18px;
+
+                                OnboardingStepHeader {
+                                    step-caption: @tr("STEP 3 OF 5 // WORKSPACE & FOCUS");
+                                    heading: @tr("Workspace & Domain Focus Packs");
+                                    description: @tr("Choose a default repository folder (or start without one) and enable your primary workflow packs.");
+                                    compact: root.content-w < 660px;
+                                }
+
+                                // Labeled Workspace Path Input + Start Empty Quick Action
+                                VerticalLayout {
+                                    spacing: 6px;
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        Text {
+                                            text: @tr("Default Workspace Folder");
+                                            color: Theme.text-primary;
+                                            font-size: 12px;
+                                            font-weight: 600;
+                                        }
+                                        AxionPill {
+                                            text: @tr("Start without a project");
+                                            active: root.workspace-path == "";
+                                            clicked => { root.workspace-path = ""; }
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        height: 42px;
+                                        border-radius: Theme.radius-md;
+                                        border-width: 1px;
+                                        border-color: ws-input.has-focus ? Theme.border-active : Theme.border-subtle;
+                                        background: Theme.bg-surface;
+
+                                        if root.workspace-path == "" : Text {
+                                            x: 12px;
+                                            width: parent.width - 24px;
+                                            height: 100%;
+                                            text: @tr("/home/felix/projects/my-workspace (optional)");
+                                            color: Theme.text-muted;
+                                            font-family: Theme.font-mono;
+                                            font-size: 12px;
+                                            vertical-alignment: center;
+                                        }
+
+                                        ws-input := TextInput {
+                                            x: 12px;
+                                            width: parent.width - 24px;
+                                            height: 100%;
+                                            text <=> root.workspace-path;
+                                            accessible-role: text-input;
+                                            accessible-label: @tr("Default Workspace Folder");
+                                            color: Theme.text-primary;
+                                            font-family: Theme.font-mono;
+                                            font-size: 12px;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+
+                                // Interactive Toggleable Domain Focus Pack Cards
+                                VerticalLayout {
+                                    alignment: start;
+                                    spacing: 8px;
+                                    Text {
+                                        height: 18px;
+                                        text: @tr("Domain Focus Packs (toggle any combination)");
+                                        color: Theme.text-primary;
+                                        font-size: 12px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 10px;
+
+                                        Rectangle {
+                                            horizontal-stretch: 1;
+                                            height: root.pack-card-h;
+                                            border-radius: Theme.radius-md;
+                                            border-width: root.pack-coding ? 1.5px : 1px;
+                                            border-color: root.pack-coding ? Theme.border-active : Theme.border-subtle;
+                                            background: root.pack-coding ? Theme.tint-cyan : Theme.bg-surface;
+                                            TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => { root.pack-coding = !root.pack-coding; }
+                                            }
+                                            VerticalLayout {
+                                                padding: 12px;
+                                                spacing: 4px;
+                                                HorizontalLayout {
+                                                    alignment: space-between;
+                                                    HorizontalLayout {
+                                                        spacing: 7px;
+                                                        Image { source: Icons.rt-codegraph; width: 15px; height: 15px; colorize: root.pack-coding ? Theme.accent-cyan : Theme.text-secondary; vertical-alignment: center; }
+                                                        Text { text: @tr("Enterprise Coding"); color: Theme.text-primary; font-size: 12px; font-weight: 600; vertical-alignment: center; }
+                                                    }
+                                                    if root.pack-coding : Image { source: Icons.status-check; width: 14px; height: 14px; colorize: Theme.accent-cyan; vertical-alignment: center; }
+                                                }
+                                                Text { text: @tr("Tree-sitter CPG, blast-radius & Git worktrees"); color: Theme.text-muted; font-size: 11px; wrap: word-wrap; }
+                                            }
+                                        }
+
+                                        Rectangle {
+                                            horizontal-stretch: 1;
+                                            height: root.pack-card-h;
+                                            border-radius: Theme.radius-md;
+                                            border-width: root.pack-mobile-web ? 1.5px : 1px;
+                                            border-color: root.pack-mobile-web ? Theme.border-active : Theme.border-subtle;
+                                            background: root.pack-mobile-web ? Theme.tint-cyan : Theme.bg-surface;
+                                            TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => { root.pack-mobile-web = !root.pack-mobile-web; }
+                                            }
+                                            VerticalLayout {
+                                                padding: 12px;
+                                                spacing: 4px;
+                                                HorizontalLayout {
+                                                    alignment: space-between;
+                                                    HorizontalLayout {
+                                                        spacing: 7px;
+                                                        Image { source: Icons.rt-browser; width: 15px; height: 15px; colorize: root.pack-mobile-web ? Theme.accent-cyan : Theme.text-secondary; vertical-alignment: center; }
+                                                        Text { text: @tr("Mobile & Web Live QA"); color: Theme.text-primary; font-size: 12px; font-weight: 600; vertical-alignment: center; }
+                                                    }
+                                                    if root.pack-mobile-web : Image { source: Icons.status-check; width: 14px; height: 14px; colorize: Theme.accent-cyan; vertical-alignment: center; }
+                                                }
+                                                Text { text: @tr("Click-to-Edit browser picker, AVD & iOS bridge"); color: Theme.text-muted; font-size: 11px; wrap: word-wrap; }
+                                            }
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 10px;
+
+                                        Rectangle {
+                                            horizontal-stretch: 1;
+                                            height: root.pack-card-h;
+                                            border-radius: Theme.radius-md;
+                                            border-width: root.pack-office ? 1.5px : 1px;
+                                            border-color: root.pack-office ? Theme.border-active : Theme.border-subtle;
+                                            background: root.pack-office ? Theme.tint-cyan : Theme.bg-surface;
+                                            TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => { root.pack-office = !root.pack-office; }
+                                            }
+                                            VerticalLayout {
+                                                padding: 12px;
+                                                spacing: 4px;
+                                                HorizontalLayout {
+                                                    alignment: space-between;
+                                                    HorizontalLayout {
+                                                        spacing: 7px;
+                                                        Image { source: Icons.rt-office-doc; width: 15px; height: 15px; colorize: root.pack-office ? Theme.accent-cyan : Theme.text-secondary; vertical-alignment: center; }
+                                                        Text { text: @tr("Office & Data"); color: Theme.text-primary; font-size: 12px; font-weight: 600; vertical-alignment: center; }
+                                                    }
+                                                    if root.pack-office : Image { source: Icons.status-check; width: 14px; height: 14px; colorize: Theme.accent-cyan; vertical-alignment: center; }
+                                                }
+                                                Text { text: @tr("XLSX formulas, PPTX, DOCX & PDF critique"); color: Theme.text-muted; font-size: 11px; wrap: word-wrap; }
+                                            }
+                                        }
+
+                                        Rectangle {
+                                            horizontal-stretch: 1;
+                                            height: root.pack-card-h;
+                                            border-radius: Theme.radius-md;
+                                            border-width: root.pack-academic ? 1.5px : 1px;
+                                            border-color: root.pack-academic ? Theme.border-active : Theme.border-subtle;
+                                            background: root.pack-academic ? Theme.tint-cyan : Theme.bg-surface;
+                                            TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => { root.pack-academic = !root.pack-academic; }
+                                            }
+                                            VerticalLayout {
+                                                padding: 12px;
+                                                spacing: 4px;
+                                                HorizontalLayout {
+                                                    alignment: space-between;
+                                                    HorizontalLayout {
+                                                        spacing: 7px;
+                                                        Image { source: Icons.rt-science-paper; width: 15px; height: 15px; colorize: root.pack-academic ? Theme.accent-cyan : Theme.text-secondary; vertical-alignment: center; }
+                                                        Text { text: @tr("Scientific Papers"); color: Theme.text-primary; font-size: 12px; font-weight: 600; vertical-alignment: center; }
+                                                    }
+                                                    if root.pack-academic : Image { source: Icons.status-check; width: 14px; height: 14px; colorize: Theme.accent-cyan; vertical-alignment: center; }
+                                                }
+                                                Text { text: @tr("LaTeX / Typst, BibTeX/CSL & visual layout check"); color: Theme.text-muted; font-size: 11px; wrap: word-wrap; }
+                                            }
+                                        }
+
+                                        Rectangle {
+                                            horizontal-stretch: 1;
+                                            height: root.pack-card-h;
+                                            border-radius: Theme.radius-md;
+                                            border-width: root.pack-automations ? 1.5px : 1px;
+                                            border-color: root.pack-automations ? Theme.border-active : Theme.border-subtle;
+                                            background: root.pack-automations ? Theme.tint-cyan : Theme.bg-surface;
+                                            TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => { root.pack-automations = !root.pack-automations; }
+                                            }
+                                            VerticalLayout {
+                                                padding: 12px;
+                                                spacing: 4px;
+                                                HorizontalLayout {
+                                                    alignment: space-between;
+                                                    HorizontalLayout {
+                                                        spacing: 7px;
+                                                        Image { source: Icons.mode-autonomous; width: 15px; height: 15px; colorize: root.pack-automations ? Theme.accent-cyan : Theme.text-secondary; vertical-alignment: center; }
+                                                        Text { text: @tr("Automations"); color: Theme.text-primary; font-size: 12px; font-weight: 600; vertical-alignment: center; }
+                                                    }
+                                                    if root.pack-automations : Image { source: Icons.status-check; width: 14px; height: 14px; colorize: Theme.accent-cyan; vertical-alignment: center; }
+                                                }
+                                                Text { text: @tr("P2P Agent Teams & durable cron DAGs"); color: Theme.text-muted; font-size: 11px; wrap: word-wrap; }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // -------------------------------------------------
+                            // STEP 4: Runtimes & Safety Guardrails
+                            // -------------------------------------------------
+                            if root.current-step == 4 : VerticalLayout {
+                                alignment: start;
+                                spacing: 16px;
+
+                                OnboardingStepHeader {
+                                    step-caption: @tr("STEP 4 OF 5 // RUNTIMES & SAFETY");
+                                    heading: @tr("Runtimes & Safety Guardrails");
+                                    description: @tr("Enable optional native preview engines and configure your default agent permission boundary.");
+                                    compact: root.content-w < 660px;
+                                }
+
+                                // Section 1: Grouped Optional Runtime Engines Card
+                                VerticalLayout {
+                                    alignment: start;
+                                    spacing: 6px;
+                                    HorizontalLayout {
+                                        height: 18px;
+                                        alignment: space-between;
+                                        Text {
+                                            text: @tr("OPTIONAL RUNTIME ENGINES");
+                                            color: Theme.text-secondary;
+                                            font-family: Theme.font-mono;
+                                            font-size: 10px;
+                                            font-weight: 600;
+                                            letter-spacing: 0.6px;
+                                            vertical-alignment: center;
+                                        }
+                                        Text {
+                                            text: @tr("Isolated Subprocesses");
+                                            color: Theme.text-muted;
+                                            font-family: Theme.font-mono;
+                                            font-size: 10px;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        border-radius: Theme.radius-lg;
+                                        border-width: 1px;
+                                        border-color: Theme.border-subtle;
+                                        background: Theme.bg-surface;
+
+                                        VerticalLayout {
+                                            padding: 6px;
+                                            spacing: 2px;
+
+                                            // Row 1: Standalone Android CLI & AVD
+                                            HorizontalLayout {
+                                                height: root.runtime-row-h;
+                                                padding-left: 10px;
+                                                padding-right: 10px;
+                                                alignment: space-between;
+
+                                                HorizontalLayout {
+                                                    spacing: 10px;
+                                                    VerticalLayout {
+                                                        alignment: center;
+                                                        Image { source: Icons.rt-android; width: 17px; height: 17px; colorize: Theme.accent-cyan; }
+                                                    }
+                                                    VerticalLayout {
+                                                        alignment: center;
+                                                        spacing: 2px;
+                                                        Text { text: @tr("Standalone Android CLI & AVD"); color: Theme.text-primary; font-size: 13px; font-weight: 600; }
+                                                        Text { text: "~/.axion/toolchains/android · Zero Android Studio"; color: Theme.text-muted; font-family: Theme.font-mono; font-size: 10px; }
+                                                    }
+                                                }
+
+                                                VerticalLayout {
+                                                    alignment: center;
+                                                    AxionPill {
+                                                        text: root.runtime-android-enabled ? @tr("Enabled") : @tr("Disabled");
+                                                        active: root.runtime-android-enabled;
+                                                        clicked => { root.runtime-android-enabled = !root.runtime-android-enabled; }
+                                                    }
+                                                }
+                                            }
+
+                                            Rectangle { height: 1px; background: Theme.border-subtle; opacity: 0.6; }
+
+                                            // Row 2: Built-in Browser & Click-to-Edit
+                                            HorizontalLayout {
+                                                height: root.runtime-row-h;
+                                                padding-left: 10px;
+                                                padding-right: 10px;
+                                                alignment: space-between;
+
+                                                HorizontalLayout {
+                                                    spacing: 10px;
+                                                    VerticalLayout {
+                                                        alignment: center;
+                                                        Image { source: Icons.rt-browser; width: 17px; height: 17px; colorize: Theme.accent-cyan; }
+                                                    }
+                                                    VerticalLayout {
+                                                        alignment: center;
+                                                        spacing: 2px;
+                                                        Text { text: @tr("Built-in Browser & Click-to-Edit"); color: Theme.text-primary; font-size: 13px; font-weight: 600; }
+                                                        Text { text: "CDP WebView + #4BF3FF DOM Inspector"; color: Theme.text-muted; font-family: Theme.font-mono; font-size: 10px; }
+                                                    }
+                                                }
+
+                                                VerticalLayout {
+                                                    alignment: center;
+                                                    AxionPill {
+                                                        text: root.runtime-browser-enabled ? @tr("Ready") : @tr("Off");
+                                                        active: root.runtime-browser-enabled;
+                                                        clicked => { root.runtime-browser-enabled = !root.runtime-browser-enabled; }
+                                                    }
+                                                }
+                                            }
+
+                                            Rectangle { height: 1px; background: Theme.border-subtle; opacity: 0.6; }
+
+                                            // Row 3: Desktop OS Kill-Switch
+                                            HorizontalLayout {
+                                                height: root.runtime-row-h;
+                                                padding-left: 10px;
+                                                padding-right: 10px;
+                                                alignment: space-between;
+
+                                                HorizontalLayout {
+                                                    spacing: 10px;
+                                                    VerticalLayout {
+                                                        alignment: center;
+                                                        Image { source: Icons.rt-killswitch; width: 17px; height: 17px; colorize: Theme.status-warning; }
+                                                    }
+                                                    VerticalLayout {
+                                                        alignment: center;
+                                                        spacing: 2px;
+                                                        Text { text: @tr("Desktop OS Kill-Switch"); color: Theme.text-primary; font-size: 13px; font-weight: 600; }
+                                                        Text { text: "Global abort: Ctrl+Shift+Esc / Cmd+Shift+."; color: Theme.text-muted; font-family: Theme.font-mono; font-size: 10px; }
+                                                    }
+                                                }
+
+                                                HorizontalLayout {
+                                                    spacing: 8px;
+                                                    VerticalLayout {
+                                                        alignment: center;
+                                                        StatusBadge {
+                                                            status: root.kill-switch-tested ? "done" : "warning";
+                                                            label: root.kill-switch-tested ? @tr("Verified <100ms") : @tr("Armed");
+                                                        }
+                                                    }
+                                                    VerticalLayout {
+                                                        alignment: center;
+                                                        AxionPill {
+                                                            text: @tr("Test Shortcut");
+                                                            clicked => { root.kill-switch-tested = true; }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Section 2: 3 Selectable Permission Boundary Cards
+                                VerticalLayout {
+                                    alignment: start;
+                                    spacing: 8px;
+                                    HorizontalLayout {
+                                        height: 18px;
+                                        alignment: space-between;
+                                        Text {
+                                            text: @tr("DEFAULT PERMISSION BOUNDARY");
+                                            color: Theme.text-secondary;
+                                            font-family: Theme.font-mono;
+                                            font-size: 10px;
+                                            font-weight: 600;
+                                            letter-spacing: 0.6px;
+                                            vertical-alignment: center;
+                                        }
+                                        Text {
+                                            text: @tr("Adjustable per task");
+                                            color: Theme.text-muted;
+                                            font-family: Theme.font-mono;
+                                            font-size: 10px;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 10px;
+
+                                        // Tier 1: Workspace Write
+                                        Rectangle {
+                                            horizontal-stretch: 1;
+                                            height: root.perm-card-h;
+                                            border-radius: Theme.radius-md;
+                                            border-width: root.default-permission-tier == "workspace_write" ? 1.5px : 1px;
+                                            border-color: root.default-permission-tier == "workspace_write" ? Theme.border-active : Theme.border-subtle;
+                                            background: root.default-permission-tier == "workspace_write" ? Theme.tint-cyan : Theme.bg-surface;
+
+                                            TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => { root.default-permission-tier = "workspace_write"; }
+                                            }
+
+                                            VerticalLayout {
+                                                padding: 12px;
+                                                spacing: 6px;
+                                                HorizontalLayout {
+                                                    alignment: space-between;
+                                                    Image { source: Icons.shield-write; width: 16px; height: 16px; colorize: Theme.accent-cyan; vertical-alignment: center; }
+                                                    if root.default-permission-tier == "workspace_write" : Image { source: Icons.status-check; width: 15px; height: 15px; colorize: Theme.accent-cyan; vertical-alignment: center; }
+                                                }
+                                                Text { text: @tr("Workspace Write"); color: Theme.text-primary; font-size: 13px; font-weight: 600; }
+                                                Text { text: @tr("Edit repo files & run safe verification checks."); color: Theme.text-muted; font-size: 11px; wrap: word-wrap; }
+                                                Rectangle { vertical-stretch: 1; }
+                                                Text { text: @tr("RECOMMENDED"); color: Theme.accent-cyan; font-family: Theme.font-mono; font-size: 10px; font-weight: 700; }
+                                            }
+                                        }
+
+                                        // Tier 2: Scoped Runtime
+                                        Rectangle {
+                                            horizontal-stretch: 1;
+                                            height: root.perm-card-h;
+                                            border-radius: Theme.radius-md;
+                                            border-width: root.default-permission-tier == "scoped_runtime" ? 1.5px : 1px;
+                                            border-color: root.default-permission-tier == "scoped_runtime" ? Theme.border-active : Theme.border-subtle;
+                                            background: root.default-permission-tier == "scoped_runtime" ? Theme.tint-cyan : Theme.bg-surface;
+
+                                            TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => { root.default-permission-tier = "scoped_runtime"; }
+                                            }
+
+                                            VerticalLayout {
+                                                padding: 12px;
+                                                spacing: 6px;
+                                                HorizontalLayout {
+                                                    alignment: space-between;
+                                                    Image { source: Icons.shield-scoped; width: 16px; height: 16px; colorize: Theme.accent-cobalt; vertical-alignment: center; }
+                                                    if root.default-permission-tier == "scoped_runtime" : Image { source: Icons.status-check; width: 15px; height: 15px; colorize: Theme.accent-cyan; vertical-alignment: center; }
+                                                }
+                                                Text { text: @tr("Scoped Runtime"); color: Theme.text-primary; font-size: 13px; font-weight: 600; }
+                                                Text { text: @tr("Browser CDP, AVD & scoped window QA."); color: Theme.text-muted; font-size: 11px; wrap: word-wrap; }
+                                                Rectangle { vertical-stretch: 1; }
+                                                Text { text: @tr("AUTOMATIONS"); color: Theme.text-secondary; font-family: Theme.font-mono; font-size: 10px; font-weight: 600; }
+                                            }
+                                        }
+
+                                        // Tier 3: Full Access
+                                        Rectangle {
+                                            horizontal-stretch: 1;
+                                            height: root.perm-card-h;
+                                            border-radius: Theme.radius-md;
+                                            border-width: root.default-permission-tier == "full_access_autonomous" ? 1.5px : 1px;
+                                            border-color: root.default-permission-tier == "full_access_autonomous" ? Theme.status-warning : Theme.border-subtle;
+                                            background: root.default-permission-tier == "full_access_autonomous" ? Theme.tint-warning : Theme.bg-surface;
+
+                                            TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => { root.default-permission-tier = "full_access_autonomous"; }
+                                            }
+
+                                            VerticalLayout {
+                                                padding: 12px;
+                                                spacing: 6px;
+                                                HorizontalLayout {
+                                                    alignment: space-between;
+                                                    Image { source: Icons.shield-full; width: 16px; height: 16px; colorize: Theme.status-warning; vertical-alignment: center; }
+                                                    if root.default-permission-tier == "full_access_autonomous" : Image { source: Icons.status-check; width: 15px; height: 15px; colorize: Theme.status-warning; vertical-alignment: center; }
+                                                }
+                                                Text { text: @tr("Full Access"); color: Theme.text-primary; font-size: 13px; font-weight: 600; }
+                                                Text { text: @tr("Autonomous execution guarded by redb savepoints."); color: Theme.text-muted; font-size: 11px; wrap: word-wrap; }
+                                                Rectangle { vertical-stretch: 1; }
+                                                Text { text: @tr("POWER USER"); color: Theme.status-warning; font-family: Theme.font-mono; font-size: 10px; font-weight: 700; }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // -------------------------------------------------
+                            // STEP 5: Structured Review Checklist & Launch
+                            // -------------------------------------------------
+                            if root.current-step == 5 : VerticalLayout {
+                                alignment: start;
+                                spacing: 18px;
+
+                                OnboardingStepHeader {
+                                    step-caption: @tr("STEP 5 OF 5 // READY TO LAUNCH");
+                                    heading: @tr("Ready to Launch AXION");
+                                    description: @tr("Review your persisted configuration below. Every setting remains editable in Settings anytime.");
+                                    compact: root.content-w < 660px;
+                                }
+
+                                // 4-Row Review Summary Card with Quick Edit Jumps
+                                Rectangle {
+                                    border-radius: Theme.radius-lg;
+                                    border-width: 1px;
+                                    border-color: Theme.border-subtle;
+                                    background: Theme.bg-surface;
+
+                                    VerticalLayout {
+                                        padding: 8px;
+                                        spacing: 2px;
+
+                                        HorizontalLayout {
+                                            height: root.review-row-h;
+                                            padding-left: 12px;
+                                            padding-right: 10px;
+                                            alignment: space-between;
+                                            spacing: 10px;
+                                            VerticalLayout {
+                                                horizontal-stretch: 1;
+                                                alignment: center;
+                                                spacing: 2px;
+                                                Text { text: @tr("Profile & Theme"); color: Theme.text-muted; font-family: Theme.font-mono; font-size: 10px; }
+                                                Text { text: root.display-name + " · " + root.ui-language + " · " + root.theme-choice; color: Theme.text-primary; font-size: 13px; font-weight: 500; overflow: elide; }
+                                            }
+                                            VerticalLayout { alignment: center; AxionPill { text: @tr("Edit"); clicked => { root.current-step = 1; } } }
+                                        }
+
+                                        Rectangle { height: 1px; background: Theme.border-subtle; opacity: 0.6; }
+
+                                        HorizontalLayout {
+                                            height: root.review-row-h;
+                                            padding-left: 12px;
+                                            padding-right: 10px;
+                                            alignment: space-between;
+                                            spacing: 10px;
+                                            VerticalLayout {
+                                                horizontal-stretch: 1;
+                                                alignment: center;
+                                                spacing: 2px;
+                                                Text { text: @tr("AI Provider & Keychain"); color: Theme.text-muted; font-family: Theme.font-mono; font-size: 10px; }
+                                                Text { text: root.provider-id + " (" + root.provider-api-format + ")"; color: Theme.text-primary; font-family: Theme.font-mono; font-size: 12px; overflow: elide; }
+                                            }
+                                            VerticalLayout { alignment: center; AxionPill { text: @tr("Edit"); clicked => { root.current-step = 2; } } }
+                                        }
+
+                                        Rectangle { height: 1px; background: Theme.border-subtle; opacity: 0.6; }
+
+                                        HorizontalLayout {
+                                            height: root.review-row-h;
+                                            padding-left: 12px;
+                                            padding-right: 10px;
+                                            alignment: space-between;
+                                            spacing: 10px;
+                                            VerticalLayout {
+                                                horizontal-stretch: 1;
+                                                alignment: center;
+                                                spacing: 2px;
+                                                Text { text: @tr("Default Workspace"); color: Theme.text-muted; font-family: Theme.font-mono; font-size: 10px; }
+                                                Text {
+                                                    text: root.workspace-path == "" ? @tr("Start without a project") : root.workspace-path;
+                                                    color: Theme.text-primary;
+                                                    font-family: Theme.font-mono;
+                                                    font-size: 12px;
+                                                    overflow: elide;
+                                                }
+                                            }
+                                            VerticalLayout { alignment: center; AxionPill { text: @tr("Edit"); clicked => { root.current-step = 3; } } }
+                                        }
+
+                                        Rectangle { height: 1px; background: Theme.border-subtle; opacity: 0.6; }
+
+                                        HorizontalLayout {
+                                            height: root.review-row-h;
+                                            padding-left: 12px;
+                                            padding-right: 10px;
+                                            alignment: space-between;
+                                            spacing: 10px;
+                                            VerticalLayout {
+                                                horizontal-stretch: 1;
+                                                alignment: center;
+                                                spacing: 2px;
+                                                Text { text: @tr("Permission Boundary"); color: Theme.text-muted; font-family: Theme.font-mono; font-size: 10px; }
+                                                Text { text: root.default-permission-tier; color: Theme.accent-cyan; font-family: Theme.font-mono; font-size: 12px; font-weight: 600; overflow: elide; }
+                                            }
+                                            VerticalLayout { alignment: center; AxionPill { text: @tr("Edit"); clicked => { root.current-step = 4; } } }
+                                        }
+                                    }
+                                }
+
+                                // Readiness Verification Banner
+                                Rectangle {
+                                    height: 44px;
+                                    border-radius: Theme.radius-md;
+                                    border-width: 1px;
+                                    border-color: Theme.status-success;
+                                    background: Theme.tint-success;
+
+                                    HorizontalLayout {
+                                        padding-left: 14px;
+                                        padding-right: 14px;
+                                        spacing: 10px;
+                                        VerticalLayout {
+                                            alignment: center;
+                                            Image { source: Icons.status-check; width: 16px; height: 16px; colorize: Theme.status-success; }
+                                        }
+                                        Text {
+                                            horizontal-stretch: 1;
+                                            text: @tr("Zero-Reset Hyper-Harness & redb Persistent Savepoints Armed");
+                                            color: Theme.text-primary;
+                                            font-family: Theme.font-ui;
+                                            font-size: 12px;
+                                            font-weight: 600;
+                                            overflow: elide;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                // =============================================================
+                // Anchored Footer Navigation Bar
+                // =============================================================
+                Rectangle {
+                    height: 68px;
+                    background: Theme.bg-sidebar;
+                    animate background { duration: 320ms; easing: ease-in-out; }
+
+                    Rectangle {
+                        x: 0px;
+                        y: 0px;
+                        width: 100%;
+                        height: 1px;
+                        background: Theme.border-subtle;
+                    }
+
+                    HorizontalLayout {
+                        padding-left: root.stage-pad-x;
+                        padding-right: root.stage-pad-x;
+                        alignment: end;
+
+                        HorizontalLayout {
+                            spacing: 10px;
+                            alignment: end;
+
+                            if root.current-step == 2 : VerticalLayout {
+                                alignment: center;
+                                AxionButton {
+                                    height: 44px;
+                                    label: @tr("Configure later");
+                                    variant: "ghost";
+                                    clicked => {
+                                        root.current-step = 3;
+                                        root.step-continue();
+                                    }
+                                }
+                            }
+
+                            VerticalLayout {
+                                alignment: center;
+                                AxionButton {
+                                    height: 44px;
+                                    label: @tr("← Back");
+                                    variant: "secondary";
+                                    enabled: root.current-step > 1;
+                                    clicked => {
+                                        root.current-step = max(1, root.current-step - 1);
+                                        root.step-back();
+                                    }
+                                }
+                            }
+
+                            if root.current-step < 5 : VerticalLayout {
+                                alignment: center;
+                                AxionButton {
+                                    height: 44px;
+                                    label: root.current-step == 4 ? @tr("Review & Launch →") : @tr("Continue →");
+                                    variant: "primary";
+                                    clicked => {
+                                        root.step-continue();
+                                        root.current-step = min(5, root.current-step + 1);
+                                    }
+                                }
+                            }
+
+                            if root.current-step == 5 : VerticalLayout {
+                                alignment: center;
+                                AxionButton {
+                                    height: 44px;
+                                    label: @tr("Launch AXION →");
+                                    variant: "primary";
+                                    clicked => { root.launch-axion(); }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

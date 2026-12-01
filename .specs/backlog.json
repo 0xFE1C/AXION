@@ -1,0 +1,5330 @@
+{
+  "schema": "axion-sdd/1",
+  "project": "AXION",
+  "generated": "2026-12-01",
+  "license": "Apache-2.0 + Slint Royalty-free 2.0 (provisional, ADR-0001)",
+  "platforms": "Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+ (provisional, A-019)",
+  "gates": [
+    {
+      "id": "G0",
+      "name": "Research",
+      "status": "in_progress",
+      "deliverable": "Findings R01-R14, references, provider map, ADR drafts"
+    },
+    {
+      "id": "G1",
+      "name": "Constitution and Spec",
+      "status": "draft",
+      "deliverable": "Constitution + product docs + all feature specs"
+    },
+    {
+      "id": "G2",
+      "name": "Clarify",
+      "status": "draft",
+      "deliverable": "Every [NEEDS CLARIFICATION] resolved or deferred"
+    },
+    {
+      "id": "G3",
+      "name": "Plan",
+      "status": "draft",
+      "deliverable": "Architecture, data model, contracts, ADRs, spikes, tests, threat model"
+    },
+    {
+      "id": "G4",
+      "name": "Tasks",
+      "status": "draft",
+      "deliverable": "Ordered tasks with gates, priorities, dependencies, verify_cmd"
+    },
+    {
+      "id": "G5",
+      "name": "Implement",
+      "status": "not_started",
+      "deliverable": "One milestone at a time, test-first"
+    },
+    {
+      "id": "G6",
+      "name": "Release",
+      "status": "not_started",
+      "deliverable": "Traceability, security review, packaging"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "M0",
+      "name": "Foundations",
+      "scope": "Workspace, CI, tokens/themes, storage skeleton, spikes S-01/S-07/S-08",
+      "exit": "CI green on 3 OSs; themes switch live; crash-recovery test passes",
+      "status": "not_started"
+    },
+    {
+      "id": "M1",
+      "name": "Chat core",
+      "scope": "Provider gateway (API keys), sessions, transcript UI, keychain, onboarding",
+      "exit": "Chat with three providers; sessions persist across restarts",
+      "status": "not_started"
+    },
+    {
+      "id": "M2",
+      "name": "Agent and tools",
+      "scope": "Agent loop, fs/shell/git tools, permissions, checkpoints, diff view, kill switch v1",
+      "exit": "Agent edits a repo with approvals; undo restores state",
+      "status": "not_started"
+    },
+    {
+      "id": "M3",
+      "name": "Connectivity",
+      "scope": "MCP/ACP, Connection Center, L0-L7, shim, custom adapters, rotation, capability file, probes",
+      "exit": "Every listed provider has one green level; fallback, diagnostics, manual capture, shim replay demonstrated; MCP tool used",
+      "status": "not_started"
+    },
+    {
+      "id": "M4",
+      "name": "Degradation and sandbox",
+      "scope": "Turn queue, local-model continuation, offline mode, per-OS sandbox, egress allowlist, audit log",
+      "exit": "Network pull mid-turn queues and resolves; escape attempts blocked",
+      "status": "not_started"
+    },
+    {
+      "id": "M5",
+      "name": "Browser",
+      "scope": "Chromium manager, CDP tools, dock view, responsive matrix, flow recording, installed-browser fallback",
+      "exit": "Agent builds a page, tests five viewports, logs in through a recorded flow",
+      "status": "not_started"
+    },
+    {
+      "id": "M6",
+      "name": "Android",
+      "scope": "Runtime manager, AVDs, emulator view, tools, framework flows, software/physical paths",
+      "exit": "On a host without virtualization, an app builds, installs, and is tapped by the agent",
+      "status": "not_started"
+    },
+    {
+      "id": "M7",
+      "name": "iOS",
+      "scope": "simctl on macOS, remote-Mac SSH, cloud-device MCP, framework fallback",
+      "exit": "Same demo as M6 on a Mac and from Windows via remote Mac",
+      "status": "not_started"
+    },
+    {
+      "id": "M8",
+      "name": "Workflows",
+      "scope": "Skills, marketplace, agent teams, automations",
+      "exit": "A three-agent team ships a feature; a scheduled automation runs headless",
+      "status": "not_started"
+    },
+    {
+      "id": "M9",
+      "name": "Documents and science",
+      "scope": "Office, Typst, LaTeX with Typst fallback",
+      "exit": "Agent produces XLSX, PPTX, PDF, and a compiled paper with citations",
+      "status": "not_started"
+    },
+    {
+      "id": "M10",
+      "name": "Intelligence and voice",
+      "scope": "Code intelligence, voice input",
+      "exit": "Symbol/call-graph queries within budget; local dictation works",
+      "status": "not_started"
+    },
+    {
+      "id": "M11",
+      "name": "Release",
+      "scope": "Hardening, packaging, updater, docs, beta",
+      "exit": "Signed installers, update/rollback verified, every listed provider green, checklist complete",
+      "status": "not_started"
+    }
+  ],
+  "decisions": [
+    {
+      "id": 1,
+      "topic": "Project license",
+      "status": "accepted_provisional",
+      "adr": "ADR-0001",
+      "ask_at": "G0"
+    },
+    {
+      "id": 2,
+      "topic": "Supported OSes and minimum versions",
+      "status": "accepted_provisional",
+      "adr": "A-019",
+      "ask_at": "G0"
+    },
+    {
+      "id": 3,
+      "topic": "Token Harbor details and default gateways",
+      "status": "open",
+      "adr": "",
+      "ask_at": "G1"
+    },
+    {
+      "id": 4,
+      "topic": "Release-blocking provider list and accounts/provider",
+      "status": "open",
+      "adr": "",
+      "ask_at": "G1"
+    },
+    {
+      "id": 5,
+      "topic": "Disclosure wording and rotation aggressiveness",
+      "status": "open",
+      "adr": "",
+      "ask_at": "G1"
+    },
+    {
+      "id": 6,
+      "topic": "Browser engine: bundle vs reuse",
+      "status": "open",
+      "adr": "ADR-0010",
+      "ask_at": "G3"
+    },
+    {
+      "id": 7,
+      "topic": "Reference hardware for budgets",
+      "status": "open",
+      "adr": "ADR-0003/0011",
+      "ask_at": "G3"
+    },
+    {
+      "id": 8,
+      "topic": "Marketplace hosting",
+      "status": "open",
+      "adr": "ADR-0019",
+      "ask_at": "G1"
+    },
+    {
+      "id": 9,
+      "topic": "Default theme",
+      "status": "open",
+      "adr": "ADR-0018",
+      "ask_at": "G1"
+    },
+    {
+      "id": 10,
+      "topic": "Telemetry policy",
+      "status": "open",
+      "adr": "ADR-0020",
+      "ask_at": "G1"
+    },
+    {
+      "id": 11,
+      "topic": "Remote Mac / cloud device in v1",
+      "status": "open",
+      "adr": "ADR-0013",
+      "ask_at": "G1"
+    },
+    {
+      "id": 12,
+      "topic": "UI languages beyond en/id",
+      "status": "open",
+      "adr": "ADR-0018",
+      "ask_at": "G1"
+    },
+    {
+      "id": 13,
+      "topic": "Meaning/scope of CPG",
+      "status": "open",
+      "adr": "ADR-0016",
+      "ask_at": "G1"
+    },
+    {
+      "id": 14,
+      "topic": "Distribution channels and signing",
+      "status": "open",
+      "adr": "ADR-0017",
+      "ask_at": "G3"
+    },
+    {
+      "id": 15,
+      "topic": "Bundle provider CLIs or detect only",
+      "status": "open",
+      "adr": "ADR-0007/0020",
+      "ask_at": "G3"
+    },
+    {
+      "id": 16,
+      "topic": "Health-probe policy",
+      "status": "open",
+      "adr": "ADR-0021/0022",
+      "ask_at": "G3"
+    }
+  ],
+  "next_actions": [
+    "Finish Phase 0 Batch A: consolidate R01-R04 and refresh sources",
+    "Finish R05 primary-document closure and the remaining findings",
+    "Run cargo test --workspace and record the baseline",
+    "Ratify ADR-0001 and A-019 at G0; publish the G0 Gate Report",
+    "Then start Phase 1 review of feature specs at G1"
+  ],
+  "features": [
+    {
+      "id": "001",
+      "slug": "app-shell-design-system",
+      "title": "App shell and design system",
+      "milestone": "M0",
+      "personas": [
+        "P1",
+        "P2",
+        "P4",
+        "P6"
+      ],
+      "depends_on": [],
+      "status": "spec-draft",
+      "spec_path": "features/001-app-shell-design-system/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-001-01",
+          "priority": "MUST",
+          "statement": "The UI shall define colors, typography, spacing, radius, elevation, and motion once as design tokens in a Slint global; each of the nine themes shall be a token set.",
+          "acceptance": [
+            "AC-001-01"
+          ],
+          "blocked": "If a third-party widget cannot read the token global, wrap it in an adapter with mapped values and a visual regression test; document the adapter in the plan."
+        },
+        {
+          "id": "REQ-001-02",
+          "priority": "MUST",
+          "statement": "When the user changes theme, the system shall apply it live without restart in under 100 ms.",
+          "acceptance": [
+            "AC-001-02"
+          ],
+          "blocked": "If a renderer cannot meet 100 ms, reload the window with a loading state, record the measured time, and file a performance issue."
+        },
+        {
+          "id": "REQ-001-03",
+          "priority": "MUST",
+          "statement": "The shell shall provide a top bar (session tabs, command search), left sidebar, main canvas, collapsible right dock, and status bar.",
+          "acceptance": [
+            "AC-001-03"
+          ],
+          "blocked": "If a platform cannot support a detachable dock, keep it docked and state the reason and the path forward in the control's reason string."
+        },
+        {
+          "id": "REQ-001-04",
+          "priority": "MUST",
+          "statement": "The command palette (Ctrl or Cmd+K) shall reach every user-facing action with fuzzy search and show shortcuts.",
+          "acceptance": [
+            "AC-001-04"
+          ],
+          "blocked": "If an action cannot be invoked from the palette, expose it in a menu with the same shortcut and record a palette-coverage gap."
+        },
+        {
+          "id": "REQ-001-05",
+          "priority": "MUST",
+          "statement": "When a control is disabled, the system shall expose a reason string and a next action on hover and on focus.",
+          "acceptance": [
+            "AC-001-05"
+          ],
+          "blocked": "If a control has no path forward, replace it with an explanatory empty state and an issue link."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-001-01",
+          "text": "Given a built UI, when any screen renders, then every color, type, spacing, radius, elevation, and motion value comes from the token global and a source scan finds no hard-coded palette values.",
+          "reqs": [
+            "REQ-001-01"
+          ],
+          "verify": "UI snapshot + keyboard traversal",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-001-02",
+          "text": "Given a running session, when the user selects another theme, then the whole UI reflects the new palette within 100 ms without restart, verified by an automated timing test.",
+          "reqs": [
+            "REQ-001-02"
+          ],
+          "verify": "UI snapshot + keyboard traversal",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-001-03",
+          "text": "Given any route, when the app renders, then top bar, sidebar, canvas, collapsible dock, and status bar are present with the interactions defined in the seed.",
+          "reqs": [
+            "REQ-001-03"
+          ],
+          "verify": "UI snapshot + keyboard traversal",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-001-04",
+          "text": "Given the app is focused, when the user presses Ctrl/Cmd+K, then a fuzzy-search palette lists every user-facing action with its shortcut and executes the selected action.",
+          "reqs": [
+            "REQ-001-04"
+          ],
+          "verify": "UI snapshot + keyboard traversal",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-001-05",
+          "text": "Given a disabled control, when the user hovers or focuses it, then a reason string and a next action are shown, verified by a test that enumerates disabled controls.",
+          "reqs": [
+            "REQ-001-05"
+          ],
+          "verify": "UI snapshot + keyboard traversal",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-001-06",
+          "text": "Given all nine themes, when contrast is measured, then body text passes WCAG AA.",
+          "reqs": [
+            "REQ-001-01",
+            "REQ-001-02"
+          ],
+          "verify": "automated contrast check",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-001-07",
+          "text": "Given a keyboard-only session, when the user traverses the app, then every action is reachable.",
+          "reqs": [
+            "REQ-001-04"
+          ],
+          "verify": "automated traversal test",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-001-08",
+          "text": "Given every disabled control, when enumerated, then none lacks a reason and a next action.",
+          "reqs": [
+            "REQ-001-05"
+          ],
+          "verify": "disabled-control audit",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-001-01",
+          "text": "Theme switch completes in <100 ms on reference hardware."
+        },
+        {
+          "id": "NFR-001-02",
+          "text": "Cold start to interactive shell is <1.5 s."
+        },
+        {
+          "id": "NFR-001-03",
+          "text": "UI thread never blocks for more than one 16 ms frame during interaction."
+        },
+        {
+          "id": "NFR-001-04",
+          "text": "Every screen has a snapshot in all nine themes, including System Sync under light and dark OS schemes."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-001-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-001-01, AC-001-02, AC-001-03, AC-001-04, AC-001-05, AC-001-06, AC-001-07, AC-001-08",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-001-01",
+            "AC-001-02",
+            "AC-001-03",
+            "AC-001-04",
+            "AC-001-05",
+            "AC-001-06",
+            "AC-001-07",
+            "AC-001-08"
+          ]
+        },
+        {
+          "id": "TASK-001-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-001-01, REQ-001-02, REQ-001-03, REQ-001-04, REQ-001-05",
+          "blocked_by": [
+            "TASK-001-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-001-01",
+            "REQ-001-02",
+            "REQ-001-03",
+            "REQ-001-04",
+            "REQ-001-05"
+          ]
+        },
+        {
+          "id": "TASK-001-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-001-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-001-01",
+            "REQ-001-02",
+            "REQ-001-03",
+            "REQ-001-04",
+            "REQ-001-05"
+          ]
+        },
+        {
+          "id": "TASK-001-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-001-02",
+            "TASK-001-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-001-01",
+            "AC-001-02",
+            "AC-001-03",
+            "AC-001-04",
+            "AC-001-05",
+            "AC-001-06",
+            "AC-001-07",
+            "AC-001-08"
+          ]
+        },
+        {
+          "id": "TASK-001-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-001-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-001-01",
+            "AC-001-02",
+            "AC-001-03",
+            "AC-001-04",
+            "AC-001-05",
+            "AC-001-06",
+            "AC-001-07",
+            "AC-001-08"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Default theme baseline (open decision #9).",
+        "Scope of density modes."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "002",
+      "slug": "onboarding-settings",
+      "title": "Onboarding and settings",
+      "milestone": "M0",
+      "personas": [
+        "P1",
+        "P2",
+        "P5",
+        "P6"
+      ],
+      "depends_on": [
+        "001"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/002-onboarding-settings/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-002-01",
+          "priority": "MUST",
+          "statement": "The five-step wizard shall be skippable, resumable, and re-runnable from Settings.",
+          "acceptance": [
+            "AC-002-01"
+          ],
+          "blocked": "If persistence fails, keep the answers in memory for the session and offer export/import of the answers."
+        },
+        {
+          "id": "REQ-002-02",
+          "priority": "MUST",
+          "statement": "When the user adds a provider, the wizard shall run a connection test and show a clear success or an actionable next step.",
+          "acceptance": [
+            "AC-002-02"
+          ],
+          "blocked": "If the test endpoint is blocked, offer the next ladder level and the manual-capture instructions card."
+        },
+        {
+          "id": "REQ-002-03",
+          "priority": "MUST",
+          "statement": "Before any runtime download, the system shall show size, source, checksum, and license, require explicit consent, and check disk space and hardware virtualization support.",
+          "acceptance": [
+            "AC-002-03"
+          ],
+          "blocked": "If checks fail, offer software emulation and physical device (Android) or remote/cloud (iOS) with a visible warning."
+        },
+        {
+          "id": "REQ-002-04",
+          "priority": "MUST",
+          "statement": "Settings export shall exclude secrets; UI languages shall include English and Indonesian at launch.",
+          "acceptance": [
+            "AC-002-04"
+          ],
+          "blocked": "If a setting cannot be exported safely, omit it and list it in the export manifest with the reason."
+        },
+        {
+          "id": "REQ-002-05",
+          "priority": "MUST",
+          "statement": "When the machine has no API key and no subscription, the wizard shall offer an Ollama-first path with a hardware capability check and a local-model picker.",
+          "acceptance": [
+            "AC-002-05"
+          ],
+          "blocked": "If no local model can run, offer a guided install plan and keep offline file, document, git, and terminal workflows available."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-002-01",
+          "text": "Given onboarding is incomplete, when the user closes at any step, then reopening resumes at that step and Settings can rerun from step 1.",
+          "reqs": [
+            "REQ-002-01"
+          ],
+          "verify": "onboarding end-to-end test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-002-02",
+          "text": "Given a provider form, when submitted, then a test runs and shows success with available models or an actionable next step within 10 s, or a timeout with retry.",
+          "reqs": [
+            "REQ-002-02"
+          ],
+          "verify": "onboarding end-to-end test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-002-03",
+          "text": "Given a runtime download, when the user proceeds, then size/source/checksum/license are shown, consent is recorded, and disk and virtualization checks run before download starts.",
+          "reqs": [
+            "REQ-002-03"
+          ],
+          "verify": "onboarding end-to-end test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-002-04",
+          "text": "Given a settings export, when generated, then a secret scan finds no credentials and both English and Indonesian catalogs are available.",
+          "reqs": [
+            "REQ-002-04"
+          ],
+          "verify": "onboarding end-to-end test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-002-05",
+          "text": "Given no key and no subscription, when onboarding completes, then a hardware check and curated model picker lead to a working local turn.",
+          "reqs": [
+            "REQ-002-05"
+          ],
+          "verify": "onboarding end-to-end test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-002-06",
+          "text": "Given only Ollama is available, when onboarding runs end-to-end, then the user reaches a working local turn.",
+          "reqs": [
+            "REQ-002-05",
+            "REQ-002-02"
+          ],
+          "verify": "onboarding end-to-end",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-002-01",
+          "text": "Typical onboarding completes in under 5 minutes."
+        },
+        {
+          "id": "NFR-002-02",
+          "text": "Connection test timeout is at most 10 s."
+        },
+        {
+          "id": "NFR-002-03",
+          "text": "No secret appears in an export, log, or screenshot."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-002-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-002-01, AC-002-02, AC-002-03, AC-002-04, AC-002-05, AC-002-06",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-002-01",
+            "AC-002-02",
+            "AC-002-03",
+            "AC-002-04",
+            "AC-002-05",
+            "AC-002-06"
+          ]
+        },
+        {
+          "id": "TASK-002-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-002-01, REQ-002-02, REQ-002-03, REQ-002-04, REQ-002-05",
+          "blocked_by": [
+            "TASK-002-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-002-01",
+            "REQ-002-02",
+            "REQ-002-03",
+            "REQ-002-04",
+            "REQ-002-05"
+          ]
+        },
+        {
+          "id": "TASK-002-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-002-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-002-01",
+            "REQ-002-02",
+            "REQ-002-03",
+            "REQ-002-04",
+            "REQ-002-05"
+          ]
+        },
+        {
+          "id": "TASK-002-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-002-02",
+            "TASK-002-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-002-01",
+            "AC-002-02",
+            "AC-002-03",
+            "AC-002-04",
+            "AC-002-05",
+            "AC-002-06"
+          ]
+        },
+        {
+          "id": "TASK-002-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-002-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-002-01",
+            "AC-002-02",
+            "AC-002-03",
+            "AC-002-04",
+            "AC-002-05",
+            "AC-002-06"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Telemetry policy (open decision #10).",
+        "Languages beyond English/Indonesian (open decision #12; 11 locales already exist, A-007)."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "003",
+      "slug": "storage-redb",
+      "title": "Storage (redb)",
+      "milestone": "M0",
+      "personas": [
+        "P1",
+        "P2",
+        "P5"
+      ],
+      "depends_on": [],
+      "status": "spec-draft",
+      "spec_path": "features/003-storage-redb/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-003-01",
+          "priority": "MUST",
+          "statement": "The system shall keep app data in a versioned redb database per profile, with automatic backup before any migration.",
+          "acceptance": [
+            "AC-003-01"
+          ],
+          "blocked": "If the backup fails, abort the migration, keep the old database read-only, and offer JSON export."
+        },
+        {
+          "id": "REQ-003-02",
+          "priority": "MUST",
+          "statement": "Session history shall be an append-only event log with materialized views; after a forced process kill, no committed turn shall be lost.",
+          "acceptance": [
+            "AC-003-02"
+          ],
+          "blocked": "If a log segment is corrupt, quarantine it, rebuild the views, and surface a recovery report."
+        },
+        {
+          "id": "REQ-003-03",
+          "priority": "MUST",
+          "statement": "Large artifacts shall be stored as content-addressed files indexed in redb.",
+          "acceptance": [
+            "AC-003-03"
+          ],
+          "blocked": "If hashing or storage fails, keep a session-local temporary artifact and mark it non-durable."
+        },
+        {
+          "id": "REQ-003-04",
+          "priority": "MUST",
+          "statement": "Cross-session search shall return results under 200 ms for 100,000 messages.",
+          "acceptance": [
+            "AC-003-04"
+          ],
+          "blocked": "If the index is stale or corrupt, fall back to a linear scan with a warning and rebuild the index."
+        },
+        {
+          "id": "REQ-003-05",
+          "priority": "MUST",
+          "statement": "Sessions shall be exportable and importable as documented JSON, with optional encryption at rest.",
+          "acceptance": [
+            "AC-003-05"
+          ],
+          "blocked": "If schema versions differ, show a migration preview and refuse a lossy import without explicit consent."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-003-01",
+          "text": "Given an existing profile database, when a migration runs, then a backup exists first, the schema version is recorded, and a failed migration restores the backup.",
+          "reqs": [
+            "REQ-003-01"
+          ],
+          "verify": "storage contract + crash recovery",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-003-02",
+          "text": "Given a committed turn, when the process is force-killed, then reopening shows the turn and views rebuild from the log.",
+          "reqs": [
+            "REQ-003-02"
+          ],
+          "verify": "storage contract + crash recovery",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-003-03",
+          "text": "Given an artifact, when stored, then its bytes are hashed and indexed, and identical bytes reuse the same blob.",
+          "reqs": [
+            "REQ-003-03"
+          ],
+          "verify": "storage contract + crash recovery",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-003-04",
+          "text": "Given 100,000 messages, when a search runs, then results return in under 200 ms on reference hardware.",
+          "reqs": [
+            "REQ-003-04"
+          ],
+          "verify": "storage contract + crash recovery",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-003-05",
+          "text": "Given a session, when exported, then the JSON imports into an equivalent session; encryption is optional and documented.",
+          "reqs": [
+            "REQ-003-05"
+          ],
+          "verify": "storage contract + crash recovery",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-003-06",
+          "text": "Given a forced kill during a write, when the app restarts, then the committed turn is present and the views match the log.",
+          "reqs": [
+            "REQ-003-02"
+          ],
+          "verify": "forced-kill recovery test",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-003-01",
+          "text": "Search p95 under 200 ms at 100k messages."
+        },
+        {
+          "id": "NFR-003-02",
+          "text": "Migration always creates a backup."
+        },
+        {
+          "id": "NFR-003-03",
+          "text": "One writer actor, concurrent readers."
+        },
+        {
+          "id": "NFR-003-04",
+          "text": "Big-endian composite keys for ordered scans."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-003-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-003-01, AC-003-02, AC-003-03, AC-003-04, AC-003-05, AC-003-06",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-003-01",
+            "AC-003-02",
+            "AC-003-03",
+            "AC-003-04",
+            "AC-003-05",
+            "AC-003-06"
+          ]
+        },
+        {
+          "id": "TASK-003-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-003-01, REQ-003-02, REQ-003-03, REQ-003-04, REQ-003-05",
+          "blocked_by": [
+            "TASK-003-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-003-01",
+            "REQ-003-02",
+            "REQ-003-03",
+            "REQ-003-04",
+            "REQ-003-05"
+          ]
+        },
+        {
+          "id": "TASK-003-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-003-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-003-01",
+            "REQ-003-02",
+            "REQ-003-03",
+            "REQ-003-04",
+            "REQ-003-05"
+          ]
+        },
+        {
+          "id": "TASK-003-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-003-02",
+            "TASK-003-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-003-01",
+            "AC-003-02",
+            "AC-003-03",
+            "AC-003-04",
+            "AC-003-05",
+            "AC-003-06"
+          ]
+        },
+        {
+          "id": "TASK-003-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-003-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-003-01",
+            "AC-003-02",
+            "AC-003-03",
+            "AC-003-04",
+            "AC-003-05",
+            "AC-003-06"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Encryption default.",
+        "Search engine choice (ADR-0005)."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "004",
+      "slug": "provider-gateway",
+      "title": "Provider gateway",
+      "milestone": "M1",
+      "personas": [
+        "P1",
+        "P2",
+        "P5",
+        "P6"
+      ],
+      "depends_on": [
+        "003"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/004-provider-gateway/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-004-01",
+          "priority": "MUST",
+          "statement": "A single provider interface shall have adapters for OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, Gemini, and Ollama, plus user-defined base URL and headers for relays.",
+          "acceptance": [
+            "AC-004-01"
+          ],
+          "blocked": "If a provider HTTP API is unavailable, ship the ladder/manual path from feature 005 and the custom adapter from feature 022."
+        },
+        {
+          "id": "REQ-004-02",
+          "priority": "MUST",
+          "statement": "The system shall discover or record per-model capabilities (tools, vision, reasoning effort, context window, caching, streaming) and show them in the model chip.",
+          "acceptance": [
+            "AC-004-02"
+          ],
+          "blocked": "If capabilities are unknown, show 'unknown' with a test action and do not advertise unsupported features."
+        },
+        {
+          "id": "REQ-004-03",
+          "priority": "MUST",
+          "statement": "Streaming from every provider shall be normalized into one event model (text, reasoning, tool call, usage, error).",
+          "acceptance": [
+            "AC-004-03"
+          ],
+          "blocked": "If an event cannot be mapped, preserve the raw payload in an error event and surface it to the user."
+        },
+        {
+          "id": "REQ-004-04",
+          "priority": "MUST",
+          "statement": "The system shall track tokens and estimated cost per message and session, retry with backoff, honor rate limits, and support fallback profiles.",
+          "acceptance": [
+            "AC-004-04"
+          ],
+          "blocked": "If cost is unknown, show 'cost unknown' and use token counts only; fallback profiles remain available."
+        },
+        {
+          "id": "REQ-004-05",
+          "priority": "MUST",
+          "statement": "When the user switches model mid-session, the system shall keep the transcript and document any lossy conversion.",
+          "acceptance": [
+            "AC-004-05"
+          ],
+          "blocked": "If the target model cannot accept the history, offer a summarized handoff and keep the original transcript unchanged."
+        },
+        {
+          "id": "REQ-004-06",
+          "priority": "MUST",
+          "statement": "The system shall expose a canonical message model rich enough that any provider or level can be swapped mid-session without rebuilding the transcript.",
+          "acceptance": [
+            "AC-004-06"
+          ],
+          "blocked": "If a provider lacks a part type, degrade that part to text with a visible marker and record the loss."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-004-01",
+          "text": "Given each supported provider, when configured with valid credentials or a local endpoint, then a streaming turn completes through the same interface.",
+          "reqs": [
+            "REQ-004-01"
+          ],
+          "verify": "fixture contract tests + mock provider",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-004-02",
+          "text": "Given a selected model, when the chip renders, then the known capabilities are shown from discovery or recorded metadata.",
+          "reqs": [
+            "REQ-004-02"
+          ],
+          "verify": "fixture contract tests + mock provider",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-004-03",
+          "text": "Given any provider stream, when events arrive, then they map deterministically to text, reasoning, tool-call, usage, and error events.",
+          "reqs": [
+            "REQ-004-03"
+          ],
+          "verify": "fixture contract tests + mock provider",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-004-04",
+          "text": "Given requests and responses, when usage and rate limits are observed, then token/cost meters update and retries honor backoff and Retry-After.",
+          "reqs": [
+            "REQ-004-04"
+          ],
+          "verify": "fixture contract tests + mock provider",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-004-05",
+          "text": "Given a session with history, when the model changes, then transcript and tool history remain and lossy conversions are marked inline.",
+          "reqs": [
+            "REQ-004-05"
+          ],
+          "verify": "fixture contract tests + mock provider",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-004-06",
+          "text": "Given a session, when switching provider or level, then roles, parts, tool calls/results, and usage survive without transcript rebuild.",
+          "reqs": [
+            "REQ-004-06"
+          ],
+          "verify": "fixture contract tests + mock provider",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-004-07",
+          "text": "Given recorded fixtures for every adapter, when replayed, then normalized events match the expected snapshots.",
+          "reqs": [
+            "REQ-004-03",
+            "REQ-004-06"
+          ],
+          "verify": "recorded-fixture contract tests",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-004-08",
+          "text": "Given fuzzed stream chunks, when parsed, then no panic occurs and malformed events surface as errors.",
+          "reqs": [
+            "REQ-004-03"
+          ],
+          "verify": "fuzzed stream parser tests",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-004-09",
+          "text": "Given the deterministic mock provider, when an end-to-end test runs, then a full turn with a tool call completes.",
+          "reqs": [
+            "REQ-004-01",
+            "REQ-004-03"
+          ],
+          "verify": "end-to-end mock provider",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-004-01",
+          "text": "Stream normalization adds <5 ms per event."
+        },
+        {
+          "id": "NFR-004-02",
+          "text": "Stream parsers have bounded memory."
+        },
+        {
+          "id": "NFR-004-03",
+          "text": "Mock provider is deterministic across runs."
+        },
+        {
+          "id": "NFR-004-04",
+          "text": "No provider-specific type leaks into the canonical model."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-004-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-004-01, AC-004-02, AC-004-03, AC-004-04, AC-004-05, AC-004-06, AC-004-07, AC-004-08, AC-004-09",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-004-01",
+            "AC-004-02",
+            "AC-004-03",
+            "AC-004-04",
+            "AC-004-05",
+            "AC-004-06",
+            "AC-004-07",
+            "AC-004-08",
+            "AC-004-09"
+          ]
+        },
+        {
+          "id": "TASK-004-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-004-01, REQ-004-02, REQ-004-03, REQ-004-04, REQ-004-05, REQ-004-06",
+          "blocked_by": [
+            "TASK-004-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-004-01",
+            "REQ-004-02",
+            "REQ-004-03",
+            "REQ-004-04",
+            "REQ-004-05",
+            "REQ-004-06"
+          ]
+        },
+        {
+          "id": "TASK-004-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-004-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-004-01",
+            "REQ-004-02",
+            "REQ-004-03",
+            "REQ-004-04",
+            "REQ-004-05",
+            "REQ-004-06"
+          ]
+        },
+        {
+          "id": "TASK-004-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-004-02",
+            "TASK-004-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-004-01",
+            "AC-004-02",
+            "AC-004-03",
+            "AC-004-04",
+            "AC-004-05",
+            "AC-004-06",
+            "AC-004-07",
+            "AC-004-08",
+            "AC-004-09"
+          ]
+        },
+        {
+          "id": "TASK-004-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-004-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-004-01",
+            "AC-004-02",
+            "AC-004-03",
+            "AC-004-04",
+            "AC-004-05",
+            "AC-004-06",
+            "AC-004-07",
+            "AC-004-08",
+            "AC-004-09"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Token Harbor details and default gateways (open decision #3).",
+        "Canonical part types for future providers (ADR-0006)."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "005",
+      "slug": "account-connections",
+      "title": "Account connections and subscription modes",
+      "milestone": "M3",
+      "personas": [
+        "P1",
+        "P2",
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "depends_on": [
+        "004",
+        "021"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/005-account-connections/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-005-01",
+          "priority": "MUST",
+          "statement": "A Connection Center shall list every provider with all eight levels, each carrying a status badge, a source link, a last-verified date, and a health state.",
+          "acceptance": [
+            "AC-005-01"
+          ],
+          "blocked": "If a level is unknown, show 'untested' with a 'try now' action and a documentation link."
+        },
+        {
+          "id": "REQ-005-02",
+          "priority": "MUST",
+          "statement": "Subscription modes shall implement the ladder and fall back to the next level automatically when a level breaks, without losing the session.",
+          "acceptance": [
+            "AC-005-02"
+          ],
+          "blocked": "If every level fails, preserve and queue the turn and offer local-model continuation (feature 023)."
+        },
+        {
+          "id": "REQ-005-03",
+          "priority": "MUST",
+          "statement": "Credential reuse shall read the source store read-only, refresh through the provider's own endpoint, and re-read on rotation, so the source application keeps working.",
+          "acceptance": [
+            "AC-005-03"
+          ],
+          "blocked": "If the format is unknown or cannot be read safely, instruct manual capture (L2) and never modify the source."
+        },
+        {
+          "id": "REQ-005-04",
+          "priority": "MUST",
+          "statement": "Guided manual capture shall provide per-provider instructions, a paste box, format validation, and a verify action; a captured credential shall be usable within 60 seconds of pasting.",
+          "acceptance": [
+            "AC-005-04"
+          ],
+          "blocked": "If the validation endpoint is down, offer 'save and retry' plus diagnostics instead of discarding the credential."
+        },
+        {
+          "id": "REQ-005-05",
+          "priority": "MUST",
+          "statement": "Reimplemented OAuth shall use PKCE with a loopback redirect; all constants, header fingerprints, and shim rules shall live in a signed, remotely updatable capability file.",
+          "acceptance": [
+            "AC-005-05"
+          ],
+          "blocked": "If client registration is unavailable, fall back to L2 or L3 and label L4 as unavailable with the reason."
+        },
+        {
+          "id": "REQ-005-06",
+          "priority": "MUST",
+          "statement": "Request fingerprints shall be configurable per provider and level, and versioned.",
+          "acceptance": [
+            "AC-005-06"
+          ],
+          "blocked": "If the fingerprint is unknown, use the last known good template, mark the level fragile, and open an issue."
+        },
+        {
+          "id": "REQ-005-07",
+          "priority": "MUST",
+          "statement": "The system shall support multiple accounts per provider, automatic rotation on rate limit or quota exhaustion, per-session pinning, and a visible indicator of the serving account.",
+          "acceptance": [
+            "AC-005-07"
+          ],
+          "blocked": "If rotation fails, pin the healthy account, notify the user, and keep the failed account visible with its reason."
+        },
+        {
+          "id": "REQ-005-08",
+          "priority": "MUST",
+          "statement": "When a level fails with an auth error, the system shall run diagnostics (token validity, expiry, endpoint, fingerprint, quota, provider status, bot challenge) and show the failing step plus the next attempt.",
+          "acceptance": [
+            "AC-005-08"
+          ],
+          "blocked": "If a probe cannot run offline, show the last known result with its timestamp and mark it stale."
+        },
+        {
+          "id": "REQ-005-09",
+          "priority": "MUST",
+          "statement": "Before enabling a non-official level, the system shall show a plain-language disclosure: what is reused, the ToS risk, and that it may break without notice.",
+          "acceptance": [
+            "AC-005-09"
+          ],
+          "blocked": "If the disclosure cannot be displayed (for example headless), refuse to enable the level."
+        },
+        {
+          "id": "REQ-005-10",
+          "priority": "MUST",
+          "statement": "Tokens shall live only in the OS keychain, refresh in the background, be redacted everywhere, and be revoked on logout with forced re-login on invalid_grant.",
+          "acceptance": [
+            "AC-005-10"
+          ],
+          "blocked": "If the keychain is unavailable, refuse persistence and use session-only memory with a visible warning."
+        },
+        {
+          "id": "REQ-005-11",
+          "priority": "MUST",
+          "statement": "Levels L3, L6, and L7 shall exist so a provider with no usable HTTP API still has three working paths.",
+          "acceptance": [
+            "AC-005-11"
+          ],
+          "blocked": "If one of the three paths is unavailable, the other two remain; the health dashboard states the gap and links an issue."
+        },
+        {
+          "id": "REQ-005-12",
+          "priority": "MUST",
+          "statement": "The Connection Center shall show a health dashboard with the last probe result per provider and level and shall demote failing levels automatically.",
+          "acceptance": [
+            "AC-005-12"
+          ],
+          "blocked": "If probes are disabled for privacy, show a 'manual' state and a test-now action."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-005-01",
+          "text": "Given a provider, when the Connection Center opens, then all eight levels are listed with badge, source link, last-verified date, and health state.",
+          "reqs": [
+            "REQ-005-01"
+          ],
+          "verify": "per-level fixtures + forced-failure fallback",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-005-02",
+          "text": "Given a failing level and a healthy lower level, when a turn runs, then the lower level serves it and the transcript and tool history remain intact.",
+          "reqs": [
+            "REQ-005-02"
+          ],
+          "verify": "per-level fixtures + forced-failure fallback",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-005-03",
+          "text": "Given a source credential store, when AXION imports it, then the source file is byte-identical afterwards and the source application still authenticates.",
+          "reqs": [
+            "REQ-005-03"
+          ],
+          "verify": "per-level fixtures + forced-failure fallback",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-005-04",
+          "text": "Given a pasted credential, when validation succeeds, then a turn can use it within 60 seconds; invalid input shows a specific format error.",
+          "reqs": [
+            "REQ-005-04"
+          ],
+          "verify": "per-level fixtures + forced-failure fallback",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-005-05",
+          "text": "Given L4 is enabled, when authentication runs, then PKCE with a loopback redirect is used and every constant comes from the signed capability file.",
+          "reqs": [
+            "REQ-005-05"
+          ],
+          "verify": "per-level fixtures + forced-failure fallback",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-005-06",
+          "text": "Given a provider and level, when a request is built, then the versioned fingerprint table is applied and the applied version is logged redacted.",
+          "reqs": [
+            "REQ-005-06"
+          ],
+          "verify": "per-level fixtures + forced-failure fallback",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-005-07",
+          "text": "Given two accounts, when one is rate-limited, then the other serves the turn and the UI shows which account served it.",
+          "reqs": [
+            "REQ-005-07"
+          ],
+          "verify": "per-level fixtures + forced-failure fallback",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-005-08",
+          "text": "Given an auth failure, when diagnostics open, then each diagnostic shows pass/fail with timestamps, the failing step, and the next attempt.",
+          "reqs": [
+            "REQ-005-08"
+          ],
+          "verify": "per-level fixtures + forced-failure fallback",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-005-09",
+          "text": "Given a non-official level, when the user enables it, then the disclosure is shown, acknowledged, and recorded in the audit log.",
+          "reqs": [
+            "REQ-005-09"
+          ],
+          "verify": "per-level fixtures + forced-failure fallback",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-005-10",
+          "text": "Given any token, when stored, logged, or displayed, then it exists only in the keychain and appears redacted in all logs, transcripts, and screenshots; invalid_grant forces re-login.",
+          "reqs": [
+            "REQ-005-10"
+          ],
+          "verify": "per-level fixtures + forced-failure fallback",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-005-11",
+          "text": "Given a provider with no usable HTTP API, when configured, then subprocess, shim, and browser-transport paths are selectable and health-tracked.",
+          "reqs": [
+            "REQ-005-11"
+          ],
+          "verify": "per-level fixtures + forced-failure fallback",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-005-12",
+          "text": "Given probe results, when a level fails, then the dashboard demotes it and shows the last probe time and reason.",
+          "reqs": [
+            "REQ-005-12"
+          ],
+          "verify": "per-level fixtures + forced-failure fallback",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-005-13",
+          "text": "Given fixtures for each level, when replayed, then each level produces the expected normalized events.",
+          "reqs": [
+            "REQ-005-02",
+            "REQ-005-11"
+          ],
+          "verify": "per-level fixtures",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-005-14",
+          "text": "Given a forced failure at the highest healthy level, when a turn runs, then the next level serves it and the session survives.",
+          "reqs": [
+            "REQ-005-02",
+            "REQ-005-08"
+          ],
+          "verify": "forced-failure fallback test",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-005-15",
+          "text": "Given two accounts, when a rate limit hits the active account, then rotation occurs and the indicator updates.",
+          "reqs": [
+            "REQ-005-07"
+          ],
+          "verify": "two-account rotation test",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-005-16",
+          "text": "Given a credential imported from another app, when the source app is used afterwards, then it still works and its store is unchanged.",
+          "reqs": [
+            "REQ-005-03"
+          ],
+          "verify": "source-client integrity test",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-005-17",
+          "text": "Given the release provider list, when CI runs, then every listed provider has at least one green level.",
+          "reqs": [
+            "REQ-005-01",
+            "REQ-005-02"
+          ],
+          "verify": "release connectivity gate",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-005-01",
+          "text": "Fallback decision completes in <2 s after a failure."
+        },
+        {
+          "id": "NFR-005-02",
+          "text": "Credential import never mutates the source store."
+        },
+        {
+          "id": "NFR-005-03",
+          "text": "A secret scan of logs, transcripts, and screenshots finds no token."
+        },
+        {
+          "id": "NFR-005-04",
+          "text": "Health probes are opt-in and inspectable."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-005-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-005-01, AC-005-02, AC-005-03, AC-005-04, AC-005-05, AC-005-06, AC-005-07, AC-005-08, AC-005-09, AC-005-10, AC-005-11, AC-005-12, AC-005-13, AC-005-14, AC-005-15, AC-005-16, AC-005-17",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-005-01",
+            "AC-005-02",
+            "AC-005-03",
+            "AC-005-04",
+            "AC-005-05",
+            "AC-005-06",
+            "AC-005-07",
+            "AC-005-08",
+            "AC-005-09",
+            "AC-005-10",
+            "AC-005-11",
+            "AC-005-12",
+            "AC-005-13",
+            "AC-005-14",
+            "AC-005-15",
+            "AC-005-16",
+            "AC-005-17"
+          ]
+        },
+        {
+          "id": "TASK-005-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-005-01, REQ-005-02, REQ-005-03, REQ-005-04, REQ-005-05, REQ-005-06, REQ-005-07, REQ-005-08, REQ-005-09, REQ-005-10, REQ-005-11, REQ-005-12",
+          "blocked_by": [
+            "TASK-005-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-005-01",
+            "REQ-005-02",
+            "REQ-005-03",
+            "REQ-005-04",
+            "REQ-005-05",
+            "REQ-005-06",
+            "REQ-005-07",
+            "REQ-005-08",
+            "REQ-005-09",
+            "REQ-005-10",
+            "REQ-005-11",
+            "REQ-005-12"
+          ]
+        },
+        {
+          "id": "TASK-005-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-005-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-005-01",
+            "REQ-005-02",
+            "REQ-005-03",
+            "REQ-005-04",
+            "REQ-005-05",
+            "REQ-005-06",
+            "REQ-005-07",
+            "REQ-005-08",
+            "REQ-005-09",
+            "REQ-005-10",
+            "REQ-005-11",
+            "REQ-005-12"
+          ]
+        },
+        {
+          "id": "TASK-005-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-005-02",
+            "TASK-005-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-005-01",
+            "AC-005-02",
+            "AC-005-03",
+            "AC-005-04",
+            "AC-005-05",
+            "AC-005-06",
+            "AC-005-07",
+            "AC-005-08",
+            "AC-005-09",
+            "AC-005-10",
+            "AC-005-11",
+            "AC-005-12",
+            "AC-005-13",
+            "AC-005-14",
+            "AC-005-15",
+            "AC-005-16",
+            "AC-005-17"
+          ]
+        },
+        {
+          "id": "TASK-005-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-005-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-005-01",
+            "AC-005-02",
+            "AC-005-03",
+            "AC-005-04",
+            "AC-005-05",
+            "AC-005-06",
+            "AC-005-07",
+            "AC-005-08",
+            "AC-005-09",
+            "AC-005-10",
+            "AC-005-11",
+            "AC-005-12",
+            "AC-005-13",
+            "AC-005-14",
+            "AC-005-15",
+            "AC-005-16",
+            "AC-005-17"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Release-blocking provider list and accounts-per-provider (open decision #4).",
+        "Rotation aggressiveness (open decision #5).",
+        "Token Harbor details (open decision #3)."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "006",
+      "slug": "agent-runtime",
+      "title": "Agent runtime",
+      "milestone": "M2",
+      "personas": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "depends_on": [
+        "003",
+        "004",
+        "008"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/006-agent-runtime/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-006-01",
+          "priority": "MUST",
+          "statement": "The agent loop shall stream model output, execute tool calls, feed results back, and be cancelable at any moment.",
+          "acceptance": [
+            "AC-006-01"
+          ],
+          "blocked": "If a tool ignores cancellation, terminate its process tree, report the escalation, and keep the session usable."
+        },
+        {
+          "id": "REQ-006-02",
+          "priority": "MUST",
+          "statement": "The context manager shall count tokens, compact history without losing pinned context, and support @ mentions of files, folders, URLs, and earlier sessions.",
+          "acceptance": [
+            "AC-006-02"
+          ],
+          "blocked": "If compaction fails, stop the turn with a clear error and offer manual context trimming."
+        },
+        {
+          "id": "REQ-006-03",
+          "priority": "MUST",
+          "statement": "Sessions shall be resumable and forkable; workspace changes shall be checkpointed and undoable.",
+          "acceptance": [
+            "AC-006-03"
+          ],
+          "blocked": "If a checkpoint is missing, restore from git status, warn about what cannot be undone, and file an issue."
+        },
+        {
+          "id": "REQ-006-04",
+          "priority": "MUST",
+          "statement": "The agent shall maintain a visible plan or task list and enforce step, token, cost, and time budgets.",
+          "acceptance": [
+            "AC-006-04"
+          ],
+          "blocked": "If budget accounting is unavailable, apply a conservative step limit and warn the user."
+        },
+        {
+          "id": "REQ-006-05",
+          "priority": "MUST",
+          "statement": "Recorded sessions shall be replayable deterministically for tests.",
+          "acceptance": [
+            "AC-006-05"
+          ],
+          "blocked": "If non-determinism appears, quarantine the fixture, report the divergence, and file an issue."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-006-01",
+          "text": "Given a running turn, when the user cancels, then streaming and tool execution stop within one second and the partial transcript is preserved.",
+          "reqs": [
+            "REQ-006-01"
+          ],
+          "verify": "deterministic replay + cancel test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-006-02",
+          "text": "Given a context over budget, when compaction runs, then token counts are updated and pinned items plus resolved @ mentions remain present.",
+          "reqs": [
+            "REQ-006-02"
+          ],
+          "verify": "deterministic replay + cancel test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-006-03",
+          "text": "Given a session, when resumed or forked, then the transcript and workspace checkpoint restore; a checkpoint can undo agent changes.",
+          "reqs": [
+            "REQ-006-03"
+          ],
+          "verify": "deterministic replay + cancel test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-006-04",
+          "text": "Given a task, when running, then the plan is visible and exceeding any budget stops the turn with a report of the limit hit.",
+          "reqs": [
+            "REQ-006-04"
+          ],
+          "verify": "deterministic replay + cancel test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-006-05",
+          "text": "Given a recorded session, when replayed with the mock provider, then the event sequence is identical.",
+          "reqs": [
+            "REQ-006-05"
+          ],
+          "verify": "deterministic replay + cancel test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-006-06",
+          "text": "Given a long session, when compaction triggers, then pinned context and @ mentions survive and the token count drops below budget.",
+          "reqs": [
+            "REQ-006-02"
+          ],
+          "verify": "context virtualization test",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-006-01",
+          "text": "Cancel completes in at most 1 s."
+        },
+        {
+          "id": "NFR-006-02",
+          "text": "The UI thread never blocks during a turn."
+        },
+        {
+          "id": "NFR-006-03",
+          "text": "Compaction memory is bounded."
+        },
+        {
+          "id": "NFR-006-04",
+          "text": "Replay is deterministic across runs."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-006-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-006-01, AC-006-02, AC-006-03, AC-006-04, AC-006-05, AC-006-06",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-006-01",
+            "AC-006-02",
+            "AC-006-03",
+            "AC-006-04",
+            "AC-006-05",
+            "AC-006-06"
+          ]
+        },
+        {
+          "id": "TASK-006-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-006-01, REQ-006-02, REQ-006-03, REQ-006-04, REQ-006-05",
+          "blocked_by": [
+            "TASK-006-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-006-01",
+            "REQ-006-02",
+            "REQ-006-03",
+            "REQ-006-04",
+            "REQ-006-05"
+          ]
+        },
+        {
+          "id": "TASK-006-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-006-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-006-01",
+            "REQ-006-02",
+            "REQ-006-03",
+            "REQ-006-04",
+            "REQ-006-05"
+          ]
+        },
+        {
+          "id": "TASK-006-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-006-02",
+            "TASK-006-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-006-01",
+            "AC-006-02",
+            "AC-006-03",
+            "AC-006-04",
+            "AC-006-05",
+            "AC-006-06"
+          ]
+        },
+        {
+          "id": "TASK-006-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-006-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-006-01",
+            "AC-006-02",
+            "AC-006-03",
+            "AC-006-04",
+            "AC-006-05",
+            "AC-006-06"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Sub-agent budget defaults.",
+        "Checkpoint storage location and retention."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "007",
+      "slug": "tool-registry-mcp-acp",
+      "title": "Tool registry, MCP, and ACP",
+      "milestone": "M3",
+      "personas": [
+        "P1",
+        "P4"
+      ],
+      "depends_on": [
+        "006",
+        "008"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/007-tool-registry-mcp-acp/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-007-01",
+          "priority": "MUST",
+          "statement": "Each tool shall declare name, JSON schema, permission class, timeout, and output limit.",
+          "acceptance": [
+            "AC-007-01"
+          ],
+          "blocked": "If a tool cannot declare a safe timeout or output limit, refuse registration and mark the tool unavailable."
+        },
+        {
+          "id": "REQ-007-02",
+          "priority": "MUST",
+          "statement": "Built-in tools shall include filesystem, search, shell, git, HTTP fetch, browser, Android, iOS, document, and skill tools.",
+          "acceptance": [
+            "AC-007-02"
+          ],
+          "blocked": "If a platform tool is unavailable, expose its documented fallback and a reason string instead of hiding it."
+        },
+        {
+          "id": "REQ-007-03",
+          "priority": "MUST",
+          "statement": "The system shall act as an MCP client (stdio and streamable HTTP) with per-server and per-tool enable and permission overrides.",
+          "acceptance": [
+            "AC-007-03"
+          ],
+          "blocked": "If a server fails, isolate the failure, keep other tools usable, and show diagnostics with a retry."
+        },
+        {
+          "id": "REQ-007-04",
+          "priority": "MUST",
+          "statement": "The system shall act as an ACP client to host external agents; whether AXION also exposes its browser and emulator tools as an MCP server shall be decided by ADR.",
+          "acceptance": [
+            "AC-007-04"
+          ],
+          "blocked": "If ACP is unavailable for a binary, use subprocess/stream-json and label the reduced capability."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-007-01",
+          "text": "Given a tool registration, when validated, then all five declarations exist and an invalid schema is rejected with a clear error.",
+          "reqs": [
+            "REQ-007-01"
+          ],
+          "verify": "tool schema + MCP integration tests",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-007-02",
+          "text": "Given the registry, when listed, then every built-in tool family is present with its permission class.",
+          "reqs": [
+            "REQ-007-02"
+          ],
+          "verify": "tool schema + MCP integration tests",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-007-03",
+          "text": "Given an MCP server, when configured, then it connects over the selected transport and per-server/per-tool overrides apply.",
+          "reqs": [
+            "REQ-007-03"
+          ],
+          "verify": "tool schema + MCP integration tests",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-007-04",
+          "text": "Given an external ACP agent, when hosted, then sessions run with permissions and cancellation; the MCP-server decision is recorded in ADR-0008.",
+          "reqs": [
+            "REQ-007-04"
+          ],
+          "verify": "tool schema + MCP integration tests",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-007-05",
+          "text": "Given a malicious tool schema, when registered, then it is rejected without crashing the registry.",
+          "reqs": [
+            "REQ-007-01"
+          ],
+          "verify": "schema fuzz test",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-007-06",
+          "text": "Given one failing MCP server and one healthy tool, when the agent runs, then the healthy tool remains usable.",
+          "reqs": [
+            "REQ-007-03"
+          ],
+          "verify": "failure isolation test",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-007-01",
+          "text": "Tool registration is <10 ms."
+        },
+        {
+          "id": "NFR-007-02",
+          "text": "Output truncation is deterministic and labeled."
+        },
+        {
+          "id": "NFR-007-03",
+          "text": "A faulty extension cannot crash the app."
+        },
+        {
+          "id": "NFR-007-04",
+          "text": "Untrusted tool output is never treated as instructions."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-007-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-007-01, AC-007-02, AC-007-03, AC-007-04, AC-007-05, AC-007-06",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-007-01",
+            "AC-007-02",
+            "AC-007-03",
+            "AC-007-04",
+            "AC-007-05",
+            "AC-007-06"
+          ]
+        },
+        {
+          "id": "TASK-007-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-007-01, REQ-007-02, REQ-007-03, REQ-007-04",
+          "blocked_by": [
+            "TASK-007-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-007-01",
+            "REQ-007-02",
+            "REQ-007-03",
+            "REQ-007-04"
+          ]
+        },
+        {
+          "id": "TASK-007-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-007-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-007-01",
+            "REQ-007-02",
+            "REQ-007-03",
+            "REQ-007-04"
+          ]
+        },
+        {
+          "id": "TASK-007-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-007-02",
+            "TASK-007-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-007-01",
+            "AC-007-02",
+            "AC-007-03",
+            "AC-007-04",
+            "AC-007-05",
+            "AC-007-06"
+          ]
+        },
+        {
+          "id": "TASK-007-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-007-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-007-01",
+            "AC-007-02",
+            "AC-007-03",
+            "AC-007-04",
+            "AC-007-05",
+            "AC-007-06"
+          ]
+        }
+      ],
+      "open_questions": [
+        "AXION as an MCP server (ADR-0008).",
+        "ACP crate version pin."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "008",
+      "slug": "permissions-sandbox-killswitch",
+      "title": "Permissions, sandbox, and kill switch",
+      "milestone": "M2",
+      "personas": [
+        "P1",
+        "P2",
+        "P5",
+        "P6"
+      ],
+      "depends_on": [],
+      "status": "spec-draft",
+      "spec_path": "features/008-permissions-sandbox-killswitch/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-008-01",
+          "priority": "MUST",
+          "statement": "Permission rules shall be allow, ask, or deny per tool with scopes (path globs, domains, command patterns).",
+          "acceptance": [
+            "AC-008-01"
+          ],
+          "blocked": "If a rule cannot be evaluated, default to deny and ask the user."
+        },
+        {
+          "id": "REQ-008-02",
+          "priority": "MUST",
+          "statement": "Approval dialogs shall show the exact command, diff, or URL; 'always allow' shall be scoped and revocable.",
+          "acceptance": [
+            "AC-008-02"
+          ],
+          "blocked": "If a diff cannot be rendered, show the raw command and file path and require explicit confirmation."
+        },
+        {
+          "id": "REQ-008-03",
+          "priority": "MUST",
+          "statement": "Shell execution shall run in an OS sandbox (Landlock and seccomp on Linux, Seatbelt on macOS, restricted token or AppContainer on Windows) with a network egress allowlist.",
+          "acceptance": [
+            "AC-008-03"
+          ],
+          "blocked": "If the sandbox is unavailable, run with a plain-language warning, require Full Access, and file an issue."
+        },
+        {
+          "id": "REQ-008-04",
+          "priority": "MUST",
+          "statement": "The kill switch shall stop everything within one second and report what was stopped.",
+          "acceptance": [
+            "AC-008-04"
+          ],
+          "blocked": "If a process ignores termination, escalate to forced termination and report the measured delay."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-008-01",
+          "text": "Given a tool call, when evaluated, then the matching scoped rule decides and the decision is logged.",
+          "reqs": [
+            "REQ-008-01"
+          ],
+          "verify": "sandbox suite + kill-switch timing",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-008-02",
+          "text": "Given an ask decision, when the dialog appears, then it shows the exact command, diff, or URL and the scoped 'always allow' can be revoked.",
+          "reqs": [
+            "REQ-008-02"
+          ],
+          "verify": "sandbox suite + kill-switch timing",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-008-03",
+          "text": "Given shell execution, when it runs, then the platform sandbox and egress allowlist apply and the UI states the exact guarantee.",
+          "reqs": [
+            "REQ-008-03"
+          ],
+          "verify": "sandbox suite + kill-switch timing",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-008-04",
+          "text": "Given running agents, tools, emulators, and browser sessions, when the kill switch fires, then all stop within one second and a report lists what was stopped.",
+          "reqs": [
+            "REQ-008-04"
+          ],
+          "verify": "sandbox suite + kill-switch timing",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-008-05",
+          "text": "Given the escape-attempt suite, when each attempt runs, then the sandbox blocks it and the audit log records it.",
+          "reqs": [
+            "REQ-008-03"
+          ],
+          "verify": "sandbox escape suite",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-008-06",
+          "text": "Given the kill switch is triggered, when timing is measured, then everything stops in at most 1 s.",
+          "reqs": [
+            "REQ-008-04"
+          ],
+          "verify": "kill-switch timing test",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-008-01",
+          "text": "Kill switch at most 1 s."
+        },
+        {
+          "id": "NFR-008-02",
+          "text": "Audit log is append-only."
+        },
+        {
+          "id": "NFR-008-03",
+          "text": "No secret in the audit log."
+        },
+        {
+          "id": "NFR-008-04",
+          "text": "Sandbox guarantee text matches the platform capability."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-008-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-008-01, AC-008-02, AC-008-03, AC-008-04, AC-008-05, AC-008-06",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-008-01",
+            "AC-008-02",
+            "AC-008-03",
+            "AC-008-04",
+            "AC-008-05",
+            "AC-008-06"
+          ]
+        },
+        {
+          "id": "TASK-008-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-008-01, REQ-008-02, REQ-008-03, REQ-008-04",
+          "blocked_by": [
+            "TASK-008-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-008-01",
+            "REQ-008-02",
+            "REQ-008-03",
+            "REQ-008-04"
+          ]
+        },
+        {
+          "id": "TASK-008-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-008-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-008-01",
+            "REQ-008-02",
+            "REQ-008-03",
+            "REQ-008-04"
+          ]
+        },
+        {
+          "id": "TASK-008-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-008-02",
+            "TASK-008-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-008-01",
+            "AC-008-02",
+            "AC-008-03",
+            "AC-008-04",
+            "AC-008-05",
+            "AC-008-06"
+          ]
+        },
+        {
+          "id": "TASK-008-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-008-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-008-01",
+            "AC-008-02",
+            "AC-008-03",
+            "AC-008-04",
+            "AC-008-05",
+            "AC-008-06"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Per-OS minimums (A-019).",
+        "Sandbox strategy details (ADR-0009)."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "009",
+      "slug": "session-workspace-ui",
+      "title": "Session workspace UI",
+      "milestone": "M1",
+      "personas": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "depends_on": [
+        "001",
+        "003",
+        "004"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/009-session-workspace-ui/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-009-01",
+          "priority": "MUST",
+          "statement": "The transcript shall be virtualized and shall render text, collapsed reasoning, tool-call cards, diffs, approvals, artifacts, and errors.",
+          "acceptance": [
+            "AC-009-01"
+          ],
+          "blocked": "If virtualization is unavailable, paginate with a 'load more' control and state the limitation."
+        },
+        {
+          "id": "REQ-009-02",
+          "priority": "MUST",
+          "statement": "The composer shall support @ context, / commands, attachments, drag and drop, voice input, and visible mode, permission, and model chips.",
+          "acceptance": [
+            "AC-009-02"
+          ],
+          "blocked": "If voice or attachments are unavailable, keep the action visible with a reason and a keyboard path."
+        },
+        {
+          "id": "REQ-009-03",
+          "priority": "MUST",
+          "statement": "The right dock shall offer Files, Changes, Terminal, Browser, Emulator, Tasks, and Artifacts tabs, resizable and persistent per session.",
+          "acceptance": [
+            "AC-009-03"
+          ],
+          "blocked": "If a tab backend is unavailable, show an explanatory empty state with a setup action."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-009-01",
+          "text": "Given a 10,000-message session, when the user scrolls, then only visible items render, all listed event types display, and scrolling remains smooth on reference hardware.",
+          "reqs": [
+            "REQ-009-01"
+          ],
+          "verify": "UI snapshot + virtualization test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-009-02",
+          "text": "Given a session, when composing, then @ context, / commands, attachments, drag-drop, voice, and the three chips are present and functional.",
+          "reqs": [
+            "REQ-009-02"
+          ],
+          "verify": "UI snapshot + virtualization test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-009-03",
+          "text": "Given a session, when opening a dock tab, then the seven tabs exist, resize correctly, and their state persists per session.",
+          "reqs": [
+            "REQ-009-03"
+          ],
+          "verify": "UI snapshot + virtualization test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-009-04",
+          "text": "Given 10k messages, when scrolled quickly, then frame rate stays within budget and no item flickers.",
+          "reqs": [
+            "REQ-009-01"
+          ],
+          "verify": "virtualization performance test",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-009-05",
+          "text": "Given a session restart, when reopened, then dock tab and size are restored.",
+          "reqs": [
+            "REQ-009-03"
+          ],
+          "verify": "session persistence test",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-009-01",
+          "text": "Smooth scrolling at 10k messages on reference hardware."
+        },
+        {
+          "id": "NFR-009-02",
+          "text": "Composer input latency under 100 ms."
+        },
+        {
+          "id": "NFR-009-03",
+          "text": "Dock state persists per session."
+        },
+        {
+          "id": "NFR-009-04",
+          "text": "Streaming content does not reset scroll position unless the user is at the bottom."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-009-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-009-01, AC-009-02, AC-009-03, AC-009-04, AC-009-05",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-009-01",
+            "AC-009-02",
+            "AC-009-03",
+            "AC-009-04",
+            "AC-009-05"
+          ]
+        },
+        {
+          "id": "TASK-009-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-009-01, REQ-009-02, REQ-009-03",
+          "blocked_by": [
+            "TASK-009-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-009-01",
+            "REQ-009-02",
+            "REQ-009-03"
+          ]
+        },
+        {
+          "id": "TASK-009-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-009-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-009-01",
+            "REQ-009-02",
+            "REQ-009-03"
+          ]
+        },
+        {
+          "id": "TASK-009-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-009-02",
+            "TASK-009-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-009-01",
+            "AC-009-02",
+            "AC-009-03",
+            "AC-009-04",
+            "AC-009-05"
+          ]
+        },
+        {
+          "id": "TASK-009-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-009-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-009-01",
+            "AC-009-02",
+            "AC-009-03",
+            "AC-009-04",
+            "AC-009-05"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Dock detach/split scope.",
+        "Voice engine choice (feature 019)."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "010",
+      "slug": "embedded-browser-web-testing",
+      "title": "Embedded browser and web testing",
+      "milestone": "M5",
+      "personas": [
+        "P1",
+        "P2"
+      ],
+      "depends_on": [
+        "007",
+        "008",
+        "009"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/010-embedded-browser-web-testing/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-010-01",
+          "priority": "MUST",
+          "statement": "The system shall provide a browser view docked inside AXION, backed by a managed Chromium (downloaded with consent) controlled through CDP; the final approach is an ADR after spike S-02.",
+          "acceptance": [
+            "AC-010-01"
+          ],
+          "blocked": "If the managed Chromium cannot be downloaded or launched, fall back to the installed Chrome/Edge/Chromium before reporting failure."
+        },
+        {
+          "id": "REQ-010-02",
+          "priority": "MUST",
+          "statement": "Agent browser tools shall cover navigate, back/forward, click, type, press key, hover, scroll, select, upload, wait-for, screenshots, accessibility-tree snapshot, DOM query, console and network logs, tabs, and permission-gated script/cookies/storage.",
+          "acceptance": [
+            "AC-010-02"
+          ],
+          "blocked": "If a CDP domain is unavailable, expose the working subset and label each missing tool with its reason."
+        },
+        {
+          "id": "REQ-010-03",
+          "priority": "MUST",
+          "statement": "Responsive testing shall support device profiles and custom sizes with pixel ratio, touch emulation, user agent, and orientation, and one command shall capture a screenshot matrix with a layout-issue report.",
+          "acceptance": [
+            "AC-010-03"
+          ],
+          "blocked": "If a profile cannot be captured, mark it skipped, keep the others, and report the reason."
+        },
+        {
+          "id": "REQ-010-04",
+          "priority": "MUST",
+          "statement": "Flow testing shall record and replay user flows (login, forms, checkout) and export them as test scripts; test credentials come from a secrets vault the agent references by name but cannot read.",
+          "acceptance": [
+            "AC-010-04"
+          ],
+          "blocked": "If replay is flaky, add waits/selectors, store the trace, and never read secret values."
+        },
+        {
+          "id": "REQ-010-05",
+          "priority": "MUST",
+          "statement": "Safety: one isolated browser profile per workspace; domain rules tied to the permission mode; page content treated as untrusted; a visible 'AI is controlling' indicator; the user can take over at any moment by clicking in the view.",
+          "acceptance": [
+            "AC-010-05"
+          ],
+          "blocked": "If takeover by clicking is impossible, stop agent control and hand over a fresh tab."
+        },
+        {
+          "id": "REQ-010-06",
+          "priority": "MUST",
+          "statement": "Frames shall stream into the Slint view at 24 fps or better at 720p, with mouse, keyboard, wheel, and IME forwarding and input latency under 100 ms on reference hardware.",
+          "acceptance": [
+            "AC-010-06"
+          ],
+          "blocked": "If the budget is missed, lower resolution or frame rate, show a warning, and file a performance issue."
+        },
+        {
+          "id": "REQ-010-07",
+          "priority": "MUST",
+          "statement": "The system shall detect local dev-server URLs from project run commands, open them in the browser view, and refresh on change.",
+          "acceptance": [
+            "AC-010-07"
+          ],
+          "blocked": "If detection fails, offer manual URL entry and a refresh button."
+        },
+        {
+          "id": "REQ-010-08",
+          "priority": "MUST",
+          "statement": "When a managed Chromium cannot be downloaded or launched, the system shall fall back to the user's installed Chrome, Edge, or Chromium before reporting failure.",
+          "acceptance": [
+            "AC-010-08"
+          ],
+          "blocked": "If no browser exists, show install guidance and an issue link."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-010-01",
+          "text": "Given consent, when the browser dock opens, then a managed Chromium streams into the dock and is controlled through CDP.",
+          "reqs": [
+            "REQ-010-01"
+          ],
+          "verify": "browser dock + responsive matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-010-02",
+          "text": "Given a loaded page, when the agent invokes each listed tool, then it succeeds with the declared permission and returns the expected data.",
+          "reqs": [
+            "REQ-010-02"
+          ],
+          "verify": "browser dock + responsive matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-010-03",
+          "text": "Given a project, when the matrix runs, then screenshots across profiles are produced and a layout-issue report is generated.",
+          "reqs": [
+            "REQ-010-03"
+          ],
+          "verify": "browser dock + responsive matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-010-04",
+          "text": "Given a recorded flow, when replayed, then it completes and exports a test script; the agent references credentials by name and never sees values.",
+          "reqs": [
+            "REQ-010-04"
+          ],
+          "verify": "browser dock + responsive matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-010-05",
+          "text": "Given agent control, when active, then the indicator is visible, the profile is workspace-isolated, and a click in the view transfers control.",
+          "reqs": [
+            "REQ-010-05"
+          ],
+          "verify": "browser dock + responsive matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-010-06",
+          "text": "Given the dock, when streaming, then measured frame rate is at least 24 fps at 720p and input latency is under 100 ms.",
+          "reqs": [
+            "REQ-010-06"
+          ],
+          "verify": "browser dock + responsive matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-010-07",
+          "text": "Given a run command that starts a server, when the server is ready, then its URL opens in the browser view and refreshes on file change.",
+          "reqs": [
+            "REQ-010-07"
+          ],
+          "verify": "browser dock + responsive matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-010-08",
+          "text": "Given managed Chromium is unavailable, when the dock opens, then an installed browser is used and labeled as the fallback.",
+          "reqs": [
+            "REQ-010-08"
+          ],
+          "verify": "browser dock + responsive matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-010-09",
+          "text": "Given the agent builds a page, when tested at five viewports, then it logs in through a recorded flow and reports issues.",
+          "reqs": [
+            "REQ-010-03",
+            "REQ-010-04"
+          ],
+          "verify": "end-to-end web demo",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-010-01",
+          "text": "At least 24 fps at 720p."
+        },
+        {
+          "id": "NFR-010-02",
+          "text": "Input latency under 100 ms."
+        },
+        {
+          "id": "NFR-010-03",
+          "text": "One profile per workspace."
+        },
+        {
+          "id": "NFR-010-04",
+          "text": "Untrusted page content never gains user authority."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-010-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-010-01, AC-010-02, AC-010-03, AC-010-04, AC-010-05, AC-010-06, AC-010-07, AC-010-08, AC-010-09",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-010-01",
+            "AC-010-02",
+            "AC-010-03",
+            "AC-010-04",
+            "AC-010-05",
+            "AC-010-06",
+            "AC-010-07",
+            "AC-010-08",
+            "AC-010-09"
+          ]
+        },
+        {
+          "id": "TASK-010-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-010-01, REQ-010-02, REQ-010-03, REQ-010-04, REQ-010-05, REQ-010-06, REQ-010-07, REQ-010-08",
+          "blocked_by": [
+            "TASK-010-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-010-01",
+            "REQ-010-02",
+            "REQ-010-03",
+            "REQ-010-04",
+            "REQ-010-05",
+            "REQ-010-06",
+            "REQ-010-07",
+            "REQ-010-08"
+          ]
+        },
+        {
+          "id": "TASK-010-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-010-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-010-01",
+            "REQ-010-02",
+            "REQ-010-03",
+            "REQ-010-04",
+            "REQ-010-05",
+            "REQ-010-06",
+            "REQ-010-07",
+            "REQ-010-08"
+          ]
+        },
+        {
+          "id": "TASK-010-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-010-02",
+            "TASK-010-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-010-01",
+            "AC-010-02",
+            "AC-010-03",
+            "AC-010-04",
+            "AC-010-05",
+            "AC-010-06",
+            "AC-010-07",
+            "AC-010-08",
+            "AC-010-09"
+          ]
+        },
+        {
+          "id": "TASK-010-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-010-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-010-01",
+            "AC-010-02",
+            "AC-010-03",
+            "AC-010-04",
+            "AC-010-05",
+            "AC-010-06",
+            "AC-010-07",
+            "AC-010-08",
+            "AC-010-09"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Bundled versus installed browser (open decision #6).",
+        "Reference hardware (open decision #7).",
+        "ADR-0010/0011."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "011",
+      "slug": "android-runtime",
+      "title": "Android runtime (no Android Studio)",
+      "milestone": "M6",
+      "personas": [
+        "P1",
+        "P6"
+      ],
+      "depends_on": [
+        "007",
+        "008",
+        "009"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/011-android-runtime/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-011-01",
+          "priority": "MUST",
+          "statement": "A Runtime Manager shall provision command-line tools, platform-tools, build-tools, emulator, platform, and system image into an AXION-managed directory, with resumable downloads, checksum verification, explicit license acceptance, and clean uninstall.",
+          "acceptance": [
+            "AC-011-01"
+          ],
+          "blocked": "If a download fails, resume and offer a manual SDK path instead of a dead end."
+        },
+        {
+          "id": "REQ-011-02",
+          "priority": "MUST",
+          "statement": "The system shall check hardware acceleration per OS (KVM, WHPX/Hyper-V, Hypervisor.framework), guide fixes, and say plainly when only slow software emulation is possible.",
+          "acceptance": [
+            "AC-011-02"
+          ],
+          "blocked": "If virtualization is unavailable, offer software emulation with a speed warning and a physical device over adb/WiFi."
+        },
+        {
+          "id": "REQ-011-03",
+          "priority": "MUST",
+          "statement": "AVD management shall create from presets (phone, tablet, foldable; API level; host-matched ABI), start, stop, snapshot, and wipe.",
+          "acceptance": [
+            "AC-011-03"
+          ],
+          "blocked": "If the requested image is unavailable, use the closest ABI and warn about the difference."
+        },
+        {
+          "id": "REQ-011-04",
+          "priority": "MUST",
+          "statement": "The emulator screen shall display inside the dock with input forwarding (touch, keyboard, rotation, back, home); the frame and input path is decided by ADR after spike S-04.",
+          "acceptance": [
+            "AC-011-04"
+          ],
+          "blocked": "If frame streaming fails, fall back to adb screenshot polling with a visible warning."
+        },
+        {
+          "id": "REQ-011-05",
+          "priority": "MUST",
+          "statement": "Agent tools shall include install package, launch app, tap, swipe, type, key, screenshot, UI hierarchy dump, filtered logcat, screen recording, orientation, locale, network conditions, permission grants, and permission-gated shell.",
+          "acceptance": [
+            "AC-011-05"
+          ],
+          "blocked": "If a tool is unsupported on the device, expose the closest tool and label the gap."
+        },
+        {
+          "id": "REQ-011-06",
+          "priority": "MUST",
+          "statement": "Framework integration shall detect Flutter, React Native/Expo, Kotlin/Java (Gradle), build, install, launch, hot reload, and manage the required JDK through consented downloads.",
+          "acceptance": [
+            "AC-011-06"
+          ],
+          "blocked": "If the JDK is incompatible, use the project-supported JDK and document the choice."
+        },
+        {
+          "id": "REQ-011-07",
+          "priority": "MUST",
+          "statement": "The system shall warn about disk and memory cost before starting and shall cap emulator memory.",
+          "acceptance": [
+            "AC-011-07"
+          ],
+          "blocked": "If the cap cannot be applied, warn and require explicit consent to proceed."
+        },
+        {
+          "id": "REQ-011-08",
+          "priority": "MUST",
+          "statement": "When virtualization is unavailable, the system shall offer software emulation with a speed warning and a physical device over adb or WiFi with QR pairing, and shall drive both with the same tools.",
+          "acceptance": [
+            "AC-011-08"
+          ],
+          "blocked": "If WiFi pairing fails, use USB adb and provide a manual instructions card."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-011-01",
+          "text": "Given consent, when provisioning runs, then each component installs under the managed directory with resume, checksum, license record, and uninstall.",
+          "reqs": [
+            "REQ-011-01"
+          ],
+          "verify": "AVD + physical-device matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-011-02",
+          "text": "Given a host, when starting the runtime, then acceleration detection reports supported, fixable, or software-only with the exact reason.",
+          "reqs": [
+            "REQ-011-02"
+          ],
+          "verify": "AVD + physical-device matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-011-03",
+          "text": "Given presets, when the user creates or controls an AVD, then all listed operations work and the ABI matches the host or the closest supported ABI is stated.",
+          "reqs": [
+            "REQ-011-03"
+          ],
+          "verify": "AVD + physical-device matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-011-04",
+          "text": "Given a booted AVD, when displayed, then touch, keyboard, rotation, back, and home input work through the chosen path.",
+          "reqs": [
+            "REQ-011-04"
+          ],
+          "verify": "AVD + physical-device matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-011-05",
+          "text": "Given a device, when the agent invokes each listed tool, then it succeeds or reports the specific unsupported capability with the closest alternative.",
+          "reqs": [
+            "REQ-011-05"
+          ],
+          "verify": "AVD + physical-device matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-011-06",
+          "text": "Given a supported project, when the user runs it, then build, install, launch, and hot reload work with a managed compatible JDK.",
+          "reqs": [
+            "REQ-011-06"
+          ],
+          "verify": "AVD + physical-device matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-011-07",
+          "text": "Given a start request, when resources are low, then a warning is shown and the emulator memory cap is applied or the user explicitly overrides it.",
+          "reqs": [
+            "REQ-011-07"
+          ],
+          "verify": "AVD + physical-device matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-011-08",
+          "text": "Given no virtualization, when a device session starts, then software emulation and physical-device pairing are offered and both use the same agent tools.",
+          "reqs": [
+            "REQ-011-08"
+          ],
+          "verify": "AVD + physical-device matrix",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-011-09",
+          "text": "Given a host without KVM or WHPX, when a device session runs, then an app builds, installs, launches, and is tapped by the agent.",
+          "reqs": [
+            "REQ-011-02",
+            "REQ-011-08",
+            "REQ-011-05"
+          ],
+          "verify": "no-virtualization end-to-end",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-011-01",
+          "text": "Provisioning is resumable and checksum-verified."
+        },
+        {
+          "id": "NFR-011-02",
+          "text": "The emulator frame path meets the S-04 budget."
+        },
+        {
+          "id": "NFR-011-03",
+          "text": "No Android Studio is required."
+        },
+        {
+          "id": "NFR-011-04",
+          "text": "License acceptance is recorded before download."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-011-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-011-01, AC-011-02, AC-011-03, AC-011-04, AC-011-05, AC-011-06, AC-011-07, AC-011-08, AC-011-09",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-011-01",
+            "AC-011-02",
+            "AC-011-03",
+            "AC-011-04",
+            "AC-011-05",
+            "AC-011-06",
+            "AC-011-07",
+            "AC-011-08",
+            "AC-011-09"
+          ]
+        },
+        {
+          "id": "TASK-011-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-011-01, REQ-011-02, REQ-011-03, REQ-011-04, REQ-011-05, REQ-011-06, REQ-011-07, REQ-011-08",
+          "blocked_by": [
+            "TASK-011-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-011-01",
+            "REQ-011-02",
+            "REQ-011-03",
+            "REQ-011-04",
+            "REQ-011-05",
+            "REQ-011-06",
+            "REQ-011-07",
+            "REQ-011-08"
+          ]
+        },
+        {
+          "id": "TASK-011-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-011-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-011-01",
+            "REQ-011-02",
+            "REQ-011-03",
+            "REQ-011-04",
+            "REQ-011-05",
+            "REQ-011-06",
+            "REQ-011-07",
+            "REQ-011-08"
+          ]
+        },
+        {
+          "id": "TASK-011-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-011-02",
+            "TASK-011-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-011-01",
+            "AC-011-02",
+            "AC-011-03",
+            "AC-011-04",
+            "AC-011-05",
+            "AC-011-06",
+            "AC-011-07",
+            "AC-011-08",
+            "AC-011-09"
+          ]
+        },
+        {
+          "id": "TASK-011-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-011-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-011-01",
+            "AC-011-02",
+            "AC-011-03",
+            "AC-011-04",
+            "AC-011-05",
+            "AC-011-06",
+            "AC-011-07",
+            "AC-011-08",
+            "AC-011-09"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Bundle provider CLIs? (decision #15 applies to model CLIs, not SDK).",
+        "Reference hardware (decision #7).",
+        "ADR-0012."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "012",
+      "slug": "ios-runtime",
+      "title": "iOS runtime",
+      "milestone": "M7",
+      "personas": [
+        "P1",
+        "P6"
+      ],
+      "depends_on": [
+        "007",
+        "008",
+        "009"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/012-ios-runtime/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-012-01",
+          "priority": "MUST",
+          "statement": "On macOS with Xcode, the system shall detect Xcode and command-line tools, list/boot/shut down simulators via xcrun simctl, install and launch apps, open URLs, set location, simulate push, and capture screenshots and video.",
+          "acceptance": [
+            "AC-012-01"
+          ],
+          "blocked": "If Xcode is absent, guide installation and offer remote-Mac or cloud-device paths."
+        },
+        {
+          "id": "REQ-012-02",
+          "priority": "MUST",
+          "statement": "The simulator view shall display in the dock with input through a mechanism chosen by ADR after R8.",
+          "acceptance": [
+            "AC-012-02"
+          ],
+          "blocked": "If input injection fails, use simctl commands and screenshot polling with a warning."
+        },
+        {
+          "id": "REQ-012-03",
+          "priority": "MUST",
+          "statement": "Agent tools shall mirror Android: tap, swipe, type, screenshot, UI hierarchy, logs.",
+          "acceptance": [
+            "AC-012-03"
+          ],
+          "blocked": "If a tool is unavailable, expose the closest command and label the gap."
+        },
+        {
+          "id": "REQ-012-04",
+          "priority": "MUST",
+          "statement": "On Windows and Linux, the system shall offer three working paths: remote Mac over SSH with the same tools, cloud device service through MCP, and a cross-platform framework tested on Android and web; none may be presented as merely unsupported.",
+          "acceptance": [
+            "AC-012-04"
+          ],
+          "blocked": "If SSH and cloud are unavailable, guide setup and keep the cross-platform Android/web path."
+        },
+        {
+          "id": "REQ-012-05",
+          "priority": "MUST",
+          "statement": "Installing Xcode shall be user-initiated; AXION guides the user but never redistributes Apple software.",
+          "acceptance": [
+            "AC-012-05"
+          ],
+          "blocked": "If the user cannot install Xcode, use a cloud Mac service."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-012-01",
+          "text": "Given macOS with Xcode, when each listed operation runs, then it succeeds and reports the simulator state.",
+          "reqs": [
+            "REQ-012-01"
+          ],
+          "verify": "simctl + remote-Mac demo",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-012-02",
+          "text": "Given a booted simulator, when displayed, then the view renders and input works through the chosen mechanism.",
+          "reqs": [
+            "REQ-012-02"
+          ],
+          "verify": "simctl + remote-Mac demo",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-012-03",
+          "text": "Given a simulator, when the agent invokes each tool, then it succeeds or names the closest simctl equivalent.",
+          "reqs": [
+            "REQ-012-03"
+          ],
+          "verify": "simctl + remote-Mac demo",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-012-04",
+          "text": "Given Windows or Linux, when iOS work is requested, then all three paths are offered with setup guidance and at least one does not require local Apple hardware.",
+          "reqs": [
+            "REQ-012-04"
+          ],
+          "verify": "simctl + remote-Mac demo",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-012-05",
+          "text": "Given missing Xcode, when guided, then installation is performed by the user and AXION ships no Apple binaries.",
+          "reqs": [
+            "REQ-012-05"
+          ],
+          "verify": "simctl + remote-Mac demo",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-012-06",
+          "text": "Given Windows, when a remote-Mac session runs, then it boots a simulator and performs a tap.",
+          "reqs": [
+            "REQ-012-04",
+            "REQ-012-03"
+          ],
+          "verify": "remote-Mac end-to-end",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-012-01",
+          "text": "Remote latency is shown and bounded by an S-05 budget."
+        },
+        {
+          "id": "NFR-012-02",
+          "text": "No Apple software is redistributed."
+        },
+        {
+          "id": "NFR-012-03",
+          "text": "Simulator state is reported accurately."
+        },
+        {
+          "id": "NFR-012-04",
+          "text": "All paths use the same agent tool surface."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-012-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-012-01, AC-012-02, AC-012-03, AC-012-04, AC-012-05, AC-012-06",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-012-01",
+            "AC-012-02",
+            "AC-012-03",
+            "AC-012-04",
+            "AC-012-05",
+            "AC-012-06"
+          ]
+        },
+        {
+          "id": "TASK-012-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-012-01, REQ-012-02, REQ-012-03, REQ-012-04, REQ-012-05",
+          "blocked_by": [
+            "TASK-012-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-012-01",
+            "REQ-012-02",
+            "REQ-012-03",
+            "REQ-012-04",
+            "REQ-012-05"
+          ]
+        },
+        {
+          "id": "TASK-012-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-012-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-012-01",
+            "REQ-012-02",
+            "REQ-012-03",
+            "REQ-012-04",
+            "REQ-012-05"
+          ]
+        },
+        {
+          "id": "TASK-012-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-012-02",
+            "TASK-012-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-012-01",
+            "AC-012-02",
+            "AC-012-03",
+            "AC-012-04",
+            "AC-012-05",
+            "AC-012-06"
+          ]
+        },
+        {
+          "id": "TASK-012-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-012-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-012-01",
+            "AC-012-02",
+            "AC-012-03",
+            "AC-012-04",
+            "AC-012-05",
+            "AC-012-06"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Remote Mac and cloud paths in v1 (open decision #11).",
+        "ADR-0013."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "013",
+      "slug": "skills-marketplace",
+      "title": "Skills and marketplace",
+      "milestone": "M8",
+      "personas": [
+        "P2",
+        "P4"
+      ],
+      "depends_on": [
+        "007"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/013-skills-marketplace/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-013-01",
+          "priority": "MUST",
+          "statement": "Skills shall follow the open Agent Skills layout (a folder with SKILL.md and resources), be loaded on demand, and be creatable and editable in-app.",
+          "acceptance": [
+            "AC-013-01"
+          ],
+          "blocked": "If the layout is invalid, keep the skill disabled and show the exact schema violation and a fix link."
+        },
+        {
+          "id": "REQ-013-02",
+          "priority": "MUST",
+          "statement": "Marketplace entries shall show publisher identity, signature, version, and declared permissions; installation requires review; a skill can never exceed the user's granted permissions and its scripts run sandboxed.",
+          "acceptance": [
+            "AC-013-02"
+          ],
+          "blocked": "If the signature cannot be verified, allow read-only inspection only and refuse execution."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-013-01",
+          "text": "Given a valid skill folder, when installed and invoked, then SKILL.md and resources load on demand; an invalid layout is rejected with a schema error.",
+          "reqs": [
+            "REQ-013-01"
+          ],
+          "verify": "skill load + trust tests",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-013-02",
+          "text": "Given a marketplace entry, when the user installs, then identity/signature/version/permissions are shown, review is required, and scripts run under the granted sandbox.",
+          "reqs": [
+            "REQ-013-02"
+          ],
+          "verify": "skill load + trust tests",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-013-03",
+          "text": "Given a skill that requests more permission than granted, when it runs, then the extra operation is denied and logged.",
+          "reqs": [
+            "REQ-013-02"
+          ],
+          "verify": "permission-escalation test",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-013-01",
+          "text": "Signature verification before execution."
+        },
+        {
+          "id": "NFR-013-02",
+          "text": "Scripts sandboxed."
+        },
+        {
+          "id": "NFR-013-03",
+          "text": "No silent install or update."
+        },
+        {
+          "id": "NFR-013-04",
+          "text": "Skill load does not block the UI."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-013-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-013-01, AC-013-02, AC-013-03",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-013-01",
+            "AC-013-02",
+            "AC-013-03"
+          ]
+        },
+        {
+          "id": "TASK-013-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-013-01, REQ-013-02",
+          "blocked_by": [
+            "TASK-013-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-013-01",
+            "REQ-013-02"
+          ]
+        },
+        {
+          "id": "TASK-013-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-013-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-013-01",
+            "REQ-013-02"
+          ]
+        },
+        {
+          "id": "TASK-013-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-013-02",
+            "TASK-013-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-013-01",
+            "AC-013-02",
+            "AC-013-03"
+          ]
+        },
+        {
+          "id": "TASK-013-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-013-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-013-01",
+            "AC-013-02",
+            "AC-013-03"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Marketplace hosting model (open decision #8).",
+        "Skills trust model (ADR-0019)."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "014",
+      "slug": "agent-teams",
+      "title": "Agent teams",
+      "milestone": "M8",
+      "personas": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "depends_on": [
+        "006",
+        "008"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/014-agent-teams/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-014-01",
+          "priority": "MUST",
+          "statement": "The user shall define agents with a role, goal, tools, and model and choose an orchestration pattern (sequential, parallel, supervisor).",
+          "acceptance": [
+            "AC-014-01"
+          ],
+          "blocked": "If a model or tool is unavailable, substitute a fallback and show the substitution in the team view."
+        },
+        {
+          "id": "REQ-014-02",
+          "priority": "MUST",
+          "statement": "Each agent shall work in an isolated git worktree; merges require review.",
+          "acceptance": [
+            "AC-014-02"
+          ],
+          "blocked": "If worktrees are unavailable (non-git workspace), serialize writes and warn."
+        },
+        {
+          "id": "REQ-014-03",
+          "priority": "MUST",
+          "statement": "A live team view shall show status, cost, messages, and human checkpoints, with per-team budget caps.",
+          "acceptance": [
+            "AC-014-03"
+          ],
+          "blocked": "If cost accounting is unavailable, show token counts and apply a conservative cap."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-014-01",
+          "text": "Given a team definition, when saved, then each agent has role/goal/tools/model and the selected pattern is validated.",
+          "reqs": [
+            "REQ-014-01"
+          ],
+          "verify": "team orchestration demo",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-014-02",
+          "text": "Given parallel agents, when they work, then each uses an isolated worktree and no merge occurs without review.",
+          "reqs": [
+            "REQ-014-02"
+          ],
+          "verify": "team orchestration demo",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-014-03",
+          "text": "Given a running team, when viewing, then status, cost, messages, checkpoints, and the budget cap are visible and enforced.",
+          "reqs": [
+            "REQ-014-03"
+          ],
+          "verify": "team orchestration demo",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-014-04",
+          "text": "Given a three-agent team, when it ships a feature, then checkpoints are honored and the merge is reviewed.",
+          "reqs": [
+            "REQ-014-02",
+            "REQ-014-03"
+          ],
+          "verify": "three-agent demo",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-014-01",
+          "text": "No shared mutable state between agents."
+        },
+        {
+          "id": "NFR-014-02",
+          "text": "Budget enforcement stops the team."
+        },
+        {
+          "id": "NFR-014-03",
+          "text": "A crashing agent cannot crash the app."
+        },
+        {
+          "id": "NFR-014-04",
+          "text": "Merge conflicts are surfaced, not auto-resolved silently."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-014-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-014-01, AC-014-02, AC-014-03, AC-014-04",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-014-01",
+            "AC-014-02",
+            "AC-014-03",
+            "AC-014-04"
+          ]
+        },
+        {
+          "id": "TASK-014-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-014-01, REQ-014-02, REQ-014-03",
+          "blocked_by": [
+            "TASK-014-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-014-01",
+            "REQ-014-02",
+            "REQ-014-03"
+          ]
+        },
+        {
+          "id": "TASK-014-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-014-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-014-01",
+            "REQ-014-02",
+            "REQ-014-03"
+          ]
+        },
+        {
+          "id": "TASK-014-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-014-02",
+            "TASK-014-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-014-01",
+            "AC-014-02",
+            "AC-014-03",
+            "AC-014-04"
+          ]
+        },
+        {
+          "id": "TASK-014-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-014-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-014-01",
+            "AC-014-02",
+            "AC-014-03",
+            "AC-014-04"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Default orchestration patterns.",
+        "Merge policy and review UX."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "015",
+      "slug": "automations",
+      "title": "Automations",
+      "milestone": "M8",
+      "personas": [
+        "P2",
+        "P4"
+      ],
+      "depends_on": [
+        "006",
+        "008"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/015-automations/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-015-01",
+          "priority": "MUST",
+          "statement": "Triggers shall include schedule, file change, git event, local webhook, and manual; runs shall execute headless under a stored permission profile that cannot exceed what the user approved.",
+          "acceptance": [
+            "AC-015-01"
+          ],
+          "blocked": "If a trigger source is unavailable, queue the intended run and notify with the reason."
+        },
+        {
+          "id": "REQ-015-02",
+          "priority": "MUST",
+          "statement": "The system shall keep run history, notify on completion or failure, retry per policy, and define behavior for runs missed while the app was closed.",
+          "acceptance": [
+            "AC-015-02"
+          ],
+          "blocked": "If notifications fail, persist the result in-app and show it on next launch."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-015-01",
+          "text": "Given an automation, when a trigger fires, then it runs headless under the stored profile and any request beyond it is denied.",
+          "reqs": [
+            "REQ-015-01"
+          ],
+          "verify": "headless automation run",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-015-02",
+          "text": "Given completed and failed runs, when the user reviews history, then each run shows result, retries, and notification; missed runs follow the defined policy.",
+          "reqs": [
+            "REQ-015-02"
+          ],
+          "verify": "headless automation run",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-015-03",
+          "text": "Given a scheduled automation, when the app is closed at trigger time, then the missed-run policy executes on next launch.",
+          "reqs": [
+            "REQ-015-02"
+          ],
+          "verify": "missed-run test",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-015-01",
+          "text": "Headless permission cap."
+        },
+        {
+          "id": "NFR-015-02",
+          "text": "Retry uses backoff."
+        },
+        {
+          "id": "NFR-015-03",
+          "text": "History is durable."
+        },
+        {
+          "id": "NFR-015-04",
+          "text": "A failing run cannot block other automations."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-015-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-015-01, AC-015-02, AC-015-03",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-015-01",
+            "AC-015-02",
+            "AC-015-03"
+          ]
+        },
+        {
+          "id": "TASK-015-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-015-01, REQ-015-02",
+          "blocked_by": [
+            "TASK-015-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-015-01",
+            "REQ-015-02"
+          ]
+        },
+        {
+          "id": "TASK-015-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-015-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-015-01",
+            "REQ-015-02"
+          ]
+        },
+        {
+          "id": "TASK-015-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-015-02",
+            "TASK-015-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-015-01",
+            "AC-015-02",
+            "AC-015-03"
+          ]
+        },
+        {
+          "id": "TASK-015-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-015-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-015-01",
+            "AC-015-02",
+            "AC-015-03"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Missed-run default policy."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "016",
+      "slug": "office-documents",
+      "title": "Office and documents",
+      "milestone": "M9",
+      "personas": [
+        "P2",
+        "P3"
+      ],
+      "depends_on": [
+        "007",
+        "008"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/016-office-documents/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-016-01",
+          "priority": "MUST",
+          "statement": "The agent shall create and edit XLSX (formulas, charts), PPTX, DOCX, and PDF (fill, merge, extract, optional OCR), with in-app preview and preservation of unmodified content.",
+          "acceptance": [
+            "AC-016-01"
+          ],
+          "blocked": "If an engine cannot preserve a feature, ship a read-only preview plus a conversion path and label the fidelity loss."
+        },
+        {
+          "id": "REQ-016-02",
+          "priority": "MUST",
+          "statement": "Output shall pass round-trip tests with reference libraries; native Rust libraries are preferred and bundled tools require an ADR.",
+          "acceptance": [
+            "AC-016-02"
+          ],
+          "blocked": "If round-trip fails, keep the source, deliver the best-effort output, and file an issue with the failing fixture."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-016-01",
+          "text": "Given a source document, when the agent edits one part, then the change is visible in preview and unmodified parts are byte-stable or semantically unchanged.",
+          "reqs": [
+            "REQ-016-01"
+          ],
+          "verify": "round-trip fidelity fixtures",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-016-02",
+          "text": "Given generated files, when round-tripped with reference libraries, then the fixture suite passes; any bundled tool has an accepted ADR.",
+          "reqs": [
+            "REQ-016-02"
+          ],
+          "verify": "round-trip fidelity fixtures",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-016-03",
+          "text": "Given a template with styles and charts, when edited and reopened, then unmodified elements and styles are preserved.",
+          "reqs": [
+            "REQ-016-01",
+            "REQ-016-02"
+          ],
+          "verify": "template round-trip",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-016-01",
+          "text": "No silent content loss."
+        },
+        {
+          "id": "NFR-016-02",
+          "text": "Preview matches the saved file."
+        },
+        {
+          "id": "NFR-016-03",
+          "text": "Memory is bounded for large files."
+        },
+        {
+          "id": "NFR-016-04",
+          "text": "Bundled-tool licenses are recorded."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-016-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-016-01, AC-016-02, AC-016-03",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-016-01",
+            "AC-016-02",
+            "AC-016-03"
+          ]
+        },
+        {
+          "id": "TASK-016-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-016-01, REQ-016-02",
+          "blocked_by": [
+            "TASK-016-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-016-01",
+            "REQ-016-02"
+          ]
+        },
+        {
+          "id": "TASK-016-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-016-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-016-01",
+            "REQ-016-02"
+          ]
+        },
+        {
+          "id": "TASK-016-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-016-02",
+            "TASK-016-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-016-01",
+            "AC-016-02",
+            "AC-016-03"
+          ]
+        },
+        {
+          "id": "TASK-016-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-016-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-016-01",
+            "AC-016-02",
+            "AC-016-03"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Document engines (ADR-0014).",
+        "Bundled tools licensing (LibreOffice/Pandoc)."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "017",
+      "slug": "scientific-writing",
+      "title": "Scientific writing",
+      "milestone": "M9",
+      "personas": [
+        "P3"
+      ],
+      "depends_on": [
+        "016"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/017-scientific-writing/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-017-01",
+          "priority": "MUST",
+          "statement": "Typst projects shall compile in-app; LaTeX shall use a managed distribution chosen by ADR, with live preview, BibTeX and CSL citations, figure generation, reference linting, and submission templates.",
+          "acceptance": [
+            "AC-017-01"
+          ],
+          "blocked": "If the LaTeX distribution cannot be installed, fall back to the Typst path with a conversion helper."
+        },
+        {
+          "id": "REQ-017-02",
+          "priority": "MUST",
+          "statement": "When a TeX distribution cannot be installed, the system shall fall back to the Typst path with a conversion helper.",
+          "acceptance": [
+            "AC-017-02"
+          ],
+          "blocked": "If conversion loses constructs, keep the original source side by side and report the loss."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-017-01",
+          "text": "Given a Typst or LaTeX project, when compiled, then a preview builds, citations resolve, figures render, linting reports issues, and templates compile.",
+          "reqs": [
+            "REQ-017-01"
+          ],
+          "verify": "compiled paper demo",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-017-02",
+          "text": "Given a missing TeX distribution, when the user compiles, then Typst is offered with a conversion helper and the loss is documented.",
+          "reqs": [
+            "REQ-017-02"
+          ],
+          "verify": "compiled paper demo",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-017-03",
+          "text": "Given a paper with 50 citations, when compiled, then all citations resolve and the bibliography matches CSL.",
+          "reqs": [
+            "REQ-017-01"
+          ],
+          "verify": "citation fixture",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-017-01",
+          "text": "Compile feedback is incremental."
+        },
+        {
+          "id": "NFR-017-02",
+          "text": "Citation errors are actionable."
+        },
+        {
+          "id": "NFR-017-03",
+          "text": "Templates are reproducible."
+        },
+        {
+          "id": "NFR-017-04",
+          "text": "No network is required after setup."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-017-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-017-01, AC-017-02, AC-017-03",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-017-01",
+            "AC-017-02",
+            "AC-017-03"
+          ]
+        },
+        {
+          "id": "TASK-017-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-017-01, REQ-017-02",
+          "blocked_by": [
+            "TASK-017-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-017-01",
+            "REQ-017-02"
+          ]
+        },
+        {
+          "id": "TASK-017-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-017-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-017-01",
+            "REQ-017-02"
+          ]
+        },
+        {
+          "id": "TASK-017-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-017-02",
+            "TASK-017-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-017-01",
+            "AC-017-02",
+            "AC-017-03"
+          ]
+        },
+        {
+          "id": "TASK-017-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-017-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-017-01",
+            "AC-017-02",
+            "AC-017-03"
+          ]
+        }
+      ],
+      "open_questions": [
+        "LaTeX strategy (ADR-0015).",
+        "Bundled Typst/Tectonic licensing."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "018",
+      "slug": "code-intelligence",
+      "title": "Code intelligence",
+      "milestone": "M10",
+      "personas": [
+        "P1",
+        "P4"
+      ],
+      "depends_on": [
+        "007"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/018-code-intelligence/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-018-01",
+          "priority": "MUST",
+          "statement": "The system shall parse major languages with tree-sitter, manage LSP servers (downloaded with consent), and build a symbol index and code property graph that the agent can query.",
+          "acceptance": [
+            "AC-018-01"
+          ],
+          "blocked": "If an LSP is unavailable, use tree-sitter symbols and label the reduced depth."
+        },
+        {
+          "id": "REQ-018-02",
+          "priority": "MUST",
+          "statement": "Incremental updates shall complete under 1 s per file change; initial indexing targets are set in the plan for a 1M-line repository.",
+          "acceptance": [
+            "AC-018-02"
+          ],
+          "blocked": "If the budget is missed, background-index with progress and keep queries on the last complete index."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-018-01",
+          "text": "Given a repository, when indexing completes, then symbols and CPG queries return references, definitions, and call edges for supported languages.",
+          "reqs": [
+            "REQ-018-01"
+          ],
+          "verify": "symbol/call-graph queries",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-018-02",
+          "text": "Given a file change, when reindexing, then the update completes in under 1 s on reference hardware; a 1M-line repository meets the plan target.",
+          "reqs": [
+            "REQ-018-02"
+          ],
+          "verify": "symbol/call-graph queries",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-018-03",
+          "text": "Given a symbol query on a 1M-line repository, when run, then it returns within the plan budget.",
+          "reqs": [
+            "REQ-018-01",
+            "REQ-018-02"
+          ],
+          "verify": "scale fixture",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-018-01",
+          "text": "Incremental update <1 s per file."
+        },
+        {
+          "id": "NFR-018-02",
+          "text": "Initial index target defined for 1M lines."
+        },
+        {
+          "id": "NFR-018-03",
+          "text": "LSP downloads require consent."
+        },
+        {
+          "id": "NFR-018-04",
+          "text": "Index corruption is recoverable."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-018-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-018-01, AC-018-02, AC-018-03",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-018-01",
+            "AC-018-02",
+            "AC-018-03"
+          ]
+        },
+        {
+          "id": "TASK-018-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-018-01, REQ-018-02",
+          "blocked_by": [
+            "TASK-018-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-018-01",
+            "REQ-018-02"
+          ]
+        },
+        {
+          "id": "TASK-018-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-018-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-018-01",
+            "REQ-018-02"
+          ]
+        },
+        {
+          "id": "TASK-018-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-018-02",
+            "TASK-018-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-018-01",
+            "AC-018-02",
+            "AC-018-03"
+          ]
+        },
+        {
+          "id": "TASK-018-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-018-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-018-01",
+            "AC-018-02",
+            "AC-018-03"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Meaning and scope of CPG (open decision #13).",
+        "ADR-0016."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "019",
+      "slug": "voice-input",
+      "title": "Voice input",
+      "milestone": "M10",
+      "personas": [
+        "P2",
+        "P3"
+      ],
+      "depends_on": [
+        "001",
+        "006"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/019-voice-input/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-019-01",
+          "priority": "MUST",
+          "statement": "Push-to-talk and dictation shall work with a local speech-to-text option and an optional provider option; language auto-detect shall include Indonesian; audio shall never leave the device unless the user selects a cloud engine; a visible recording indicator shall always be shown.",
+          "acceptance": [
+            "AC-019-01"
+          ],
+          "blocked": "If local STT is unavailable, offer cloud with explicit consent or text input, and keep the indicator accurate."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-019-01",
+          "text": "Given push-to-talk, when speaking, then local transcription inserts text, language auto-detect recognizes Indonesian, the indicator is visible, and no audio leaves the device unless cloud is chosen.",
+          "reqs": [
+            "REQ-019-01"
+          ],
+          "verify": "local dictation test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-019-02",
+          "text": "Given the default configuration, when dictating, then no network request carries audio.",
+          "reqs": [
+            "REQ-019-01"
+          ],
+          "verify": "network audit",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-019-01",
+          "text": "Recording indicator always visible."
+        },
+        {
+          "id": "NFR-019-02",
+          "text": "No audio upload by default."
+        },
+        {
+          "id": "NFR-019-03",
+          "text": "Dictation latency target set in the plan."
+        },
+        {
+          "id": "NFR-019-04",
+          "text": "Microphone permission is explicit."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-019-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-019-01, AC-019-02",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-019-01",
+            "AC-019-02"
+          ]
+        },
+        {
+          "id": "TASK-019-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-019-01",
+          "blocked_by": [
+            "TASK-019-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-019-01"
+          ]
+        },
+        {
+          "id": "TASK-019-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-019-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-019-01"
+          ]
+        },
+        {
+          "id": "TASK-019-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-019-02",
+            "TASK-019-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-019-01",
+            "AC-019-02"
+          ]
+        },
+        {
+          "id": "TASK-019-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-019-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-019-01",
+            "AC-019-02"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Local STT engine choice.",
+        "Cloud provider choice."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "020",
+      "slug": "packaging-updates-telemetry",
+      "title": "Packaging, updates, and telemetry",
+      "milestone": "M11",
+      "personas": [
+        "P1",
+        "P2",
+        "P6"
+      ],
+      "depends_on": [],
+      "status": "spec-draft",
+      "spec_path": "features/020-packaging-updates-telemetry/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-020-01",
+          "priority": "MUST",
+          "statement": "The release shall ship signed installers for Windows, notarized macOS builds, and Linux packages (AppImage, deb, rpm, Flatpak).",
+          "acceptance": [
+            "AC-020-01"
+          ],
+          "blocked": "If signing credentials are unavailable, ship unsigned internal builds clearly labeled and block public release."
+        },
+        {
+          "id": "REQ-020-02",
+          "priority": "MUST",
+          "statement": "Auto-update shall verify signatures and support rollback; telemetry shall be off by default, opt-in, and inspectable; crash reports shall be stored locally and sent only after user review.",
+          "acceptance": [
+            "AC-020-02"
+          ],
+          "blocked": "If update verification fails, keep the current version and show a manual download path."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-020-01",
+          "text": "Given a release build, when packaging completes, then every listed artifact is produced and signature/notarization verification passes.",
+          "reqs": [
+            "REQ-020-01"
+          ],
+          "verify": "installer + update rollback",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-020-02",
+          "text": "Given an update, when installed, then the signature is verified and a failed update rolls back; telemetry is off by default and its payload is inspectable; crash reports stay local until reviewed.",
+          "reqs": [
+            "REQ-020-02"
+          ],
+          "verify": "installer + update rollback",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-020-03",
+          "text": "Given a tampered update package, when the updater verifies it, then installation is refused and the current version remains.",
+          "reqs": [
+            "REQ-020-02"
+          ],
+          "verify": "tampered-update test",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-020-01",
+          "text": "Reproducible builds."
+        },
+        {
+          "id": "NFR-020-02",
+          "text": "SBOM shipped."
+        },
+        {
+          "id": "NFR-020-03",
+          "text": "No telemetry by default."
+        },
+        {
+          "id": "NFR-020-04",
+          "text": "Rollback restores the previous version."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-020-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-020-01, AC-020-02, AC-020-03",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-020-01",
+            "AC-020-02",
+            "AC-020-03"
+          ]
+        },
+        {
+          "id": "TASK-020-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-020-01, REQ-020-02",
+          "blocked_by": [
+            "TASK-020-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-020-01",
+            "REQ-020-02"
+          ]
+        },
+        {
+          "id": "TASK-020-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-020-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-020-01",
+            "REQ-020-02"
+          ]
+        },
+        {
+          "id": "TASK-020-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-020-02",
+            "TASK-020-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-020-01",
+            "AC-020-02",
+            "AC-020-03"
+          ]
+        },
+        {
+          "id": "TASK-020-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-020-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-020-01",
+            "AC-020-02",
+            "AC-020-03"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Distribution channels and certificates (open decision #14).",
+        "Telemetry policy (open decision #10)."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "021",
+      "slug": "connectivity-shim",
+      "title": "Connectivity shim",
+      "milestone": "M3",
+      "personas": [
+        "P1",
+        "P4",
+        "P6"
+      ],
+      "depends_on": [
+        "004"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/021-connectivity-shim/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-021-01",
+          "priority": "MUST",
+          "statement": "The shim shall run on loopback only, bind an ephemeral port, and require a per-run bearer token from the gateway.",
+          "acceptance": [
+            "AC-021-01"
+          ],
+          "blocked": "If the port cannot bind, refuse to start and show the conflict with a retry."
+        },
+        {
+          "id": "REQ-021-02",
+          "priority": "MUST",
+          "statement": "The shim shall persist cookies per account in a keychain-backed store, handle CSRF and origin headers, and re-frame SSE into the normalized event model.",
+          "acceptance": [
+            "AC-021-02"
+          ],
+          "blocked": "If a cookie or CSRF rule is unknown, refuse the run and show the missing rule."
+        },
+        {
+          "id": "REQ-021-03",
+          "priority": "MUST",
+          "statement": "Shim rules (endpoints, selectors, header templates, transforms) shall be data files updatable by the capability file without a rebuild.",
+          "acceptance": [
+            "AC-021-03"
+          ],
+          "blocked": "If rules are invalid, keep the last known good set and report the validation error."
+        },
+        {
+          "id": "REQ-021-04",
+          "priority": "MUST",
+          "statement": "The shim shall surface bot-challenge detection with a clear 'open browser and solve' action that resumes the turn afterwards.",
+          "acceptance": [
+            "AC-021-04"
+          ],
+          "blocked": "If the challenge cannot be solved, keep the turn queued and notify."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-021-01",
+          "text": "Given the shim starts, when a client connects, then it binds only loopback on an ephemeral port and rejects requests without the per-run bearer.",
+          "reqs": [
+            "REQ-021-01"
+          ],
+          "verify": "fixture replay + challenge flow",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-021-02",
+          "text": "Given a cookie-authenticated surface, when a turn runs, then cookies persist per account, CSRF/origin headers are handled, and SSE is re-framed into normalized events.",
+          "reqs": [
+            "REQ-021-02"
+          ],
+          "verify": "fixture replay + challenge flow",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-021-03",
+          "text": "Given an updated rule set, when applied, then behavior changes without rebuilding AXION and invalid rules are rejected.",
+          "reqs": [
+            "REQ-021-03"
+          ],
+          "verify": "fixture replay + challenge flow",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-021-04",
+          "text": "Given a bot challenge, when detected, then the user sees a solve action and the turn resumes after the challenge clears.",
+          "reqs": [
+            "REQ-021-04"
+          ],
+          "verify": "fixture replay + challenge flow",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-021-05",
+          "text": "Given recorded shim fixtures, when replayed, then the normalized events are identical.",
+          "reqs": [
+            "REQ-021-02",
+            "REQ-021-03"
+          ],
+          "verify": "fixture replay",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-021-06",
+          "text": "Given a challenge fixture, when detected, then the solve-and-resume flow completes.",
+          "reqs": [
+            "REQ-021-04"
+          ],
+          "verify": "challenge flow test",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-021-01",
+          "text": "Loopback only."
+        },
+        {
+          "id": "NFR-021-02",
+          "text": "No secret in rule files."
+        },
+        {
+          "id": "NFR-021-03",
+          "text": "SSE re-framing latency within the S-10 budget."
+        },
+        {
+          "id": "NFR-021-04",
+          "text": "Invalid rules never brick the shim."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-021-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-021-01, AC-021-02, AC-021-03, AC-021-04, AC-021-05, AC-021-06",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-021-01",
+            "AC-021-02",
+            "AC-021-03",
+            "AC-021-04",
+            "AC-021-05",
+            "AC-021-06"
+          ]
+        },
+        {
+          "id": "TASK-021-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-021-01, REQ-021-02, REQ-021-03, REQ-021-04",
+          "blocked_by": [
+            "TASK-021-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-021-01",
+            "REQ-021-02",
+            "REQ-021-03",
+            "REQ-021-04"
+          ]
+        },
+        {
+          "id": "TASK-021-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-021-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-021-01",
+            "REQ-021-02",
+            "REQ-021-03",
+            "REQ-021-04"
+          ]
+        },
+        {
+          "id": "TASK-021-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-021-02",
+            "TASK-021-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-021-01",
+            "AC-021-02",
+            "AC-021-03",
+            "AC-021-04",
+            "AC-021-05",
+            "AC-021-06"
+          ]
+        },
+        {
+          "id": "TASK-021-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-021-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-021-01",
+            "AC-021-02",
+            "AC-021-03",
+            "AC-021-04",
+            "AC-021-05",
+            "AC-021-06"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Shim threat model (ADR-0023).",
+        "Rule format versioning."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "022",
+      "slug": "custom-adapters",
+      "title": "Custom adapters",
+      "milestone": "M3",
+      "personas": [
+        "P1",
+        "P4",
+        "P6"
+      ],
+      "depends_on": [
+        "004"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/022-custom-adapters/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-022-01",
+          "priority": "MUST",
+          "statement": "The user shall define a provider with base URL, method, header template, body transform, and response mapping in-app, with a live test button.",
+          "acceptance": [
+            "AC-022-01"
+          ],
+          "blocked": "If the live test fails, show the failing step and prefill the template from the last known good configuration."
+        },
+        {
+          "id": "REQ-022-02",
+          "priority": "MUST",
+          "statement": "Custom adapters shall be exportable and importable as JSON and shareable without secrets.",
+          "acceptance": [
+            "AC-022-02"
+          ],
+          "blocked": "If secrets are present, strip them, require re-entry, and show what was removed."
+        },
+        {
+          "id": "REQ-022-03",
+          "priority": "MUST",
+          "statement": "When a built-in provider is broken, the UI shall offer 'wire it yourself' prefilled with the last known good template.",
+          "acceptance": [
+            "AC-022-03"
+          ],
+          "blocked": "If no template exists, start from the closest provider and link the documentation."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-022-01",
+          "text": "Given a custom adapter, when the user runs the live test, then a streaming turn completes and errors name the failing step.",
+          "reqs": [
+            "REQ-022-01"
+          ],
+          "verify": "custom adapter streaming + restart",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-022-02",
+          "text": "Given an adapter, when exported, then the JSON contains no secrets and imports to an equivalent adapter.",
+          "reqs": [
+            "REQ-022-02"
+          ],
+          "verify": "custom adapter streaming + restart",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-022-03",
+          "text": "Given a broken built-in provider, when the user opens the action, then the custom-adapter form is prefilled with the last known good template.",
+          "reqs": [
+            "REQ-022-03"
+          ],
+          "verify": "custom adapter streaming + restart",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-022-04",
+          "text": "Given a custom adapter built in the UI, when it streams and the app restarts, then it still streams.",
+          "reqs": [
+            "REQ-022-01",
+            "REQ-022-02"
+          ],
+          "verify": "restart persistence test",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-022-01",
+          "text": "No secrets in exports."
+        },
+        {
+          "id": "NFR-022-02",
+          "text": "Template evaluation is declarative and bounded."
+        },
+        {
+          "id": "NFR-022-03",
+          "text": "Invalid adapters cannot crash the gateway."
+        },
+        {
+          "id": "NFR-022-04",
+          "text": "Live test timeout is bounded."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-022-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-022-01, AC-022-02, AC-022-03, AC-022-04",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-022-01",
+            "AC-022-02",
+            "AC-022-03",
+            "AC-022-04"
+          ]
+        },
+        {
+          "id": "TASK-022-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-022-01, REQ-022-02, REQ-022-03",
+          "blocked_by": [
+            "TASK-022-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-022-01",
+            "REQ-022-02",
+            "REQ-022-03"
+          ]
+        },
+        {
+          "id": "TASK-022-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-022-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-022-01",
+            "REQ-022-02",
+            "REQ-022-03"
+          ]
+        },
+        {
+          "id": "TASK-022-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-022-02",
+            "TASK-022-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-022-01",
+            "AC-022-02",
+            "AC-022-03",
+            "AC-022-04"
+          ]
+        },
+        {
+          "id": "TASK-022-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-022-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-022-01",
+            "AC-022-02",
+            "AC-022-03",
+            "AC-022-04"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Custom adapter format (ADR-0024)."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "023",
+      "slug": "degradation-continuity",
+      "title": "Degradation and continuity",
+      "milestone": "M4",
+      "personas": [
+        "P1",
+        "P2",
+        "P5",
+        "P6"
+      ],
+      "depends_on": [
+        "004",
+        "005",
+        "006"
+      ],
+      "status": "spec-draft",
+      "spec_path": "features/023-degradation-continuity/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-023-01",
+          "priority": "MUST",
+          "statement": "When all levels and accounts fail, the turn shall be preserved and queued, and the session shall offer a local-model continuation.",
+          "acceptance": [
+            "AC-023-01"
+          ],
+          "blocked": "If no local model is configured, keep the queue and notify with setup guidance."
+        },
+        {
+          "id": "REQ-023-02",
+          "priority": "MUST",
+          "statement": "Switching level, account, or provider mid-session shall keep the transcript, tool history, and checkpoints.",
+          "acceptance": [
+            "AC-023-02"
+          ],
+          "blocked": "If a conversion is lossy, preserve the original alongside the converted view and mark the difference."
+        },
+        {
+          "id": "REQ-023-03",
+          "priority": "MUST",
+          "statement": "Offline mode shall keep file, document, git, and terminal tools fully functional.",
+          "acceptance": [
+            "AC-023-03"
+          ],
+          "blocked": "If a tool requires network, show an offline state and a queued action."
+        },
+        {
+          "id": "REQ-023-04",
+          "priority": "MUST",
+          "statement": "Queued turns shall retry automatically when connectivity returns, with the user notified of the resolution.",
+          "acceptance": [
+            "AC-023-04"
+          ],
+          "blocked": "If retry fails, keep the queue, show diagnostics, and do not drop the turn."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-023-01",
+          "text": "Given all providers fail, when a turn is sent, then it is preserved in the queue and a local-model continuation is offered.",
+          "reqs": [
+            "REQ-023-01"
+          ],
+          "verify": "network-pull end-to-end",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-023-02",
+          "text": "Given a mid-session switch, when it completes, then transcript, tool history, and checkpoints remain and any lossy conversion is marked.",
+          "reqs": [
+            "REQ-023-02"
+          ],
+          "verify": "network-pull end-to-end",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-023-03",
+          "text": "Given no network, when the user works offline, then file, document, git, and terminal tools remain fully functional.",
+          "reqs": [
+            "REQ-023-03"
+          ],
+          "verify": "network-pull end-to-end",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-023-04",
+          "text": "Given a queued turn and returning connectivity, when retry runs, then the turn completes and the user is notified.",
+          "reqs": [
+            "REQ-023-04"
+          ],
+          "verify": "network-pull end-to-end",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-023-05",
+          "text": "Given a network pull mid-turn, when it happens, then the turn is queued, the local model continues, and the turn completes on reconnect.",
+          "reqs": [
+            "REQ-023-01",
+            "REQ-023-04"
+          ],
+          "verify": "network-pull end-to-end",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-023-01",
+          "text": "No turn is dropped."
+        },
+        {
+          "id": "NFR-023-02",
+          "text": "Retry uses backoff."
+        },
+        {
+          "id": "NFR-023-03",
+          "text": "Degradation is visible, never silent."
+        },
+        {
+          "id": "NFR-023-04",
+          "text": "Offline tools work without network calls."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-023-01",
+          "phase": "A",
+          "title": "Write failing acceptance tests for AC-023-01, AC-023-02, AC-023-03, AC-023-04, AC-023-05",
+          "blocked_by": [],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-023-01",
+            "AC-023-02",
+            "AC-023-03",
+            "AC-023-04",
+            "AC-023-05"
+          ]
+        },
+        {
+          "id": "TASK-023-02",
+          "phase": "B",
+          "title": "Implement preferred path for REQ-023-01, REQ-023-02, REQ-023-03, REQ-023-04",
+          "blocked_by": [
+            "TASK-023-01"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-023-01",
+            "REQ-023-02",
+            "REQ-023-03",
+            "REQ-023-04"
+          ]
+        },
+        {
+          "id": "TASK-023-03",
+          "phase": "C",
+          "title": "Implement fallback and degradation paths from spec section 8",
+          "blocked_by": [
+            "TASK-023-02"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "REQ-023-01",
+            "REQ-023-02",
+            "REQ-023-03",
+            "REQ-023-04"
+          ]
+        },
+        {
+          "id": "TASK-023-04",
+          "phase": "D",
+          "title": "Integrate UI/contracts and enforce permissions",
+          "blocked_by": [
+            "TASK-023-02",
+            "TASK-023-03"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo test --workspace",
+          "traces": [
+            "AC-023-01",
+            "AC-023-02",
+            "AC-023-03",
+            "AC-023-04",
+            "AC-023-05"
+          ]
+        },
+        {
+          "id": "TASK-023-05",
+          "phase": "E",
+          "title": "Evidence: fmt, clippy, tests, docs, traceability",
+          "blocked_by": [
+            "TASK-023-04"
+          ],
+          "status": "pending-g4",
+          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+          "traces": [
+            "AC-023-01",
+            "AC-023-02",
+            "AC-023-03",
+            "AC-023-04",
+            "AC-023-05"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Turn queue and degradation policy (ADR-0025)."
+      ],
+      "verify_cmd": "cargo test --workspace"
+    }
+  ],
+  "bootstrap_tasks": [
+    {
+      "id": "TASK-SDD-001",
+      "title": "Establish the SDD baseline: constitution, research plan, 23 feature specs, backlog, architecture, delivery plan, validator, git bootstrap",
+      "status": "done",
+      "evidence": "scripts/validate_specs.py OK (23 features, 97 requirements, 132 acceptance criteria, 115 tasks); cargo check --workspace exit 0, 0 warnings"
+    }
+  ]
+}

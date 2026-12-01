@@ -1,0 +1,823 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "+ Add model"
+msgstr "+ モデルを追加"
+
+msgid "+ Add provider"
+msgstr "+ プロバイダーを追加"
+
+msgid "/home/felix/projects/my-workspace (optional)"
+msgstr "/home/felix/projects/my-workspace（任意）"
+
+msgid "9 palettes · animated live preview"
+msgstr "9パレット · アニメーション即時プレビュー"
+
+msgid "<- Back to workspace"
+msgstr "<- ワークスペースへ戻る"
+
+msgid "@ context · / commands"
+msgstr "@ コンテキスト · / コマンド"
+
+msgid "A X I O N"
+msgstr "A X I O N"
+
+msgid "ABORT"
+msgstr "緊急停止"
+
+msgid "AI Provider"
+msgstr "AIプロバイダー"
+
+msgid "AI Provider & Keychain"
+msgstr "AIプロバイダー & キーチェーン"
+
+msgid "API format"
+msgstr "API形式"
+
+msgid "API key (stored in OS Keychain only)"
+msgstr "APIキー（OSキーチェーンのみに保存）"
+
+msgid "AUTOMATIONS"
+msgstr "自動化"
+
+msgid "AVD & Picker"
+msgstr "AVD & ピッカー"
+
+msgid "AXION / main"
+msgstr "AXION / main"
+
+msgid "AXION Component Kit"
+msgstr "AXION コンポーネントキット"
+
+msgid "AXION Settings"
+msgstr "AXION 設定"
+
+msgid "AXION Setup"
+msgstr "AXION 初期セットアップ"
+
+msgid "Active"
+msgstr "有効"
+
+msgid "Adjustable per task"
+msgstr "タスクごとに変更可能"
+
+msgid "Agent Team"
+msgstr "エージェントチーム"
+
+msgid "Agent Teams"
+msgstr "エージェントチーム"
+
+msgid "All tasks"
+msgstr "すべてのタスク"
+
+msgid "Android AVD & Cross-Platform iOS Stream"
+msgstr "Android AVD & クロスプラットフォーム iOS ストリーム"
+
+msgid "Android CLI & Kill-Switch"
+msgstr "Android CLI & キルスイッチ"
+
+msgid "Anthropic Messages"
+msgstr "Anthropic Messages"
+
+msgid "Appearance"
+msgstr "外観テーマ"
+
+msgid "Approve"
+msgstr "承認"
+
+msgid "Approve Once"
+msgstr "今回のみ承認"
+
+msgid "Armed"
+msgstr "待機中"
+
+msgid "Ask AXION anything, @ files/symbols/sessions, / commands or skills..."
+msgstr "AXIONに何でも指示してください。@ ファイル/シンボル/セッション、/ コマンドやスキル..."
+
+msgid "Ask follow-up, @ files/symbols, or / commands..."
+msgstr "続けて指示、@ ファイル/シンボル、/ コマンド..."
+
+msgid "Automations"
+msgstr "自動化"
+
+msgid "Autonomous"
+msgstr "自律モード"
+
+msgid "Autonomous Task"
+msgstr "自律タスク"
+
+msgid "Autonomous execution guarded by redb savepoints."
+msgstr "redbセーブポイントで保護された自律実行。"
+
+msgid "Bahasa Indonesia"
+msgstr "Bahasa Indonesia"
+
+msgid "Base Endpoint URL"
+msgstr "ベースエンドポイントURL"
+
+msgid "Base URL"
+msgstr "ベースURL"
+
+msgid "Browser"
+msgstr "ブラウザ"
+
+msgid "Browser CDP, AVD & scoped window QA."
+msgstr "ブラウザCDP、AVD、限定ウィンドウQA。"
+
+msgid "Build Software"
+msgstr "ソフトウェア開発"
+
+msgid "Built-in Browser & Click-to-Edit"
+msgstr "内蔵ブラウザ & クリック編集"
+
+msgid "CDP Ready"
+msgstr "CDP 接続準備完了"
+
+msgid "Chat Completions"
+msgstr "Chat Completions"
+
+msgid "Choose a default repository folder (or start without one) and enable your primary workflow packs."
+msgstr "既定のリポジトリフォルダを選択（またはプロジェクトなしで開始）し、ワークフローパックを有効にします。"
+
+msgid "Choose from 9 native palettes with smooth animated cross-fade and switch interface language live."
+msgstr "9種類のネイティブパレットを滑らかなアニメーションで切り替え、表示言語もリアルタイムに変更できます。"
+
+msgid "Click-to-Edit Picker Armed (CDP Overlay)"
+msgstr "クリック編集ピッカー待機中（CDPオーバーレイ）"
+
+msgid "Click-to-Edit browser picker, AVD & iOS bridge"
+msgstr "クリック編集ピッカー、AVD、iOSブリッジ"
+
+msgid "Configure later"
+msgstr "後で設定"
+
+msgid "Confirm Action"
+msgstr "操作の確認"
+
+msgid "Connect Your First AI Provider"
+msgstr "最初のAIプロバイダーを接続"
+
+msgid "Connect a frontier cloud API or local Ollama instance. Secrets stay strictly in your OS Keychain."
+msgstr "クラウドAPIまたはローカルOllamaを接続します。認証情報はOSキーチェーンのみで管理されます。"
+
+msgid "Console ({} err)"
+msgstr "コンソール ({} エラー)"
+
+msgid "Context"
+msgstr "コンテキスト"
+
+msgid "Continue →"
+msgstr "次へ →"
+
+msgid "Continuous Zero-Reset Session Ready"
+msgstr "ゼロリセット継続セッション準備完了"
+
+msgid "Cool slate-blue dark"
+msgstr "クールなスレートブルー暗色"
+
+msgid "Crisp Light"
+msgstr "クリスプライト"
+
+msgid "DEFAULT PERMISSION BOUNDARY"
+msgstr "既定の権限境界"
+
+msgid "Deep violet dark"
+msgstr "深みのあるバイオレット暗色"
+
+msgid "Default Workspace"
+msgstr "既定ワークスペース"
+
+msgid "Default Workspace Folder"
+msgstr "既定ワークスペースフォルダ"
+
+msgid "Default · Native Slint"
+msgstr "既定 · ネイティブ Slint"
+
+msgid "Desktop"
+msgstr "デスクトップ"
+
+msgid "Desktop OS Kill-Switch"
+msgstr "デスクトップOS キルスイッチ"
+
+msgid "Disabled"
+msgstr "無効"
+
+msgid "Disarmed (Unscoped)"
+msgstr "解除中（未設定）"
+
+msgid "Dispatch Team"
+msgstr "チームに依頼"
+
+msgid "Display Name"
+msgstr "表示名"
+
+msgid "Docs"
+msgstr "ドキュメント"
+
+msgid "Document & Academic Preview"
+msgstr "ドキュメント & 論文プレビュー"
+
+msgid "Domain Focus Packs (toggle any combination)"
+msgstr "ドメインフォーカスパック（複数選択可）"
+
+msgid "Done"
+msgstr "完了"
+
+msgid "Edit"
+msgstr "編集"
+
+msgid "Edit repo files & run safe verification checks."
+msgstr "リポジトリ編集と安全な検証チェックを実行。"
+
+msgid "Enable optional native preview engines and configure your default agent permission boundary."
+msgstr "任意のネイティブプレビューを有効にし、既定のエージェント権限境界を設定します。"
+
+msgid "Enabled"
+msgstr "有効"
+
+msgid "English"
+msgstr "English"
+
+msgid "Enter your display name..."
+msgstr "表示名を入力..."
+
+msgid "Enterprise Coding"
+msgstr "エンタープライズ開発"
+
+msgid "Evening, {}."
+msgstr "こんばんは、{}さん。"
+
+msgid "Every mutating DAG node records an ACID redb::Savepoint and Git worktree snapshot before execution (INV-004)."
+msgstr "変更を行うすべてのDAGノードは、実行前にACID redb::SavepointとGitワークツリーのスナップショットを記録します (INV-004)。"
+
+msgid "Failed"
+msgstr "失敗"
+
+msgid "Follow OS profile"
+msgstr "OS設定に連動"
+
+msgid "Full Access"
+msgstr "フルアクセス"
+
+msgid "Git Worktrees & Persistent Savepoints"
+msgstr "Gitワークツリー & 永続セーブポイント"
+
+msgid "Hide"
+msgstr "隠す"
+
+msgid "High-contrast daylight"
+msgstr "高コントラスト明色"
+
+msgid "Identity & appearance"
+msgstr "プロフィール & 外観"
+
+msgid "Init Git"
+msgstr "Git初期化"
+
+msgid "Interface Language"
+msgstr "表示言語"
+
+msgid "Isolated Subprocesses"
+msgstr "分離サブプロセス"
+
+msgid "Join AXION Agent Teams to create together."
+msgstr "AXIONエージェントチームと共同制作しましょう。"
+
+msgid "KEYCHAIN ONLY"
+msgstr "キーチェーン専用"
+
+msgid "KILL-SWITCH TRIPPED"
+msgstr "キルスイッチ発動"
+
+msgid "L1 {}% · Compacting #{}"
+msgstr "L1 {}% · 圧縮中 #{}"
+
+msgid "L1 {}% · Gen #{}"
+msgstr "L1 {}% · 世代 #{}"
+
+msgid "LOCAL USER"
+msgstr "ローカルユーザー"
+
+msgid "LaTeX & Typst"
+msgstr "LaTeX & Typst"
+
+msgid "LaTeX / Typst, BibTeX/CSL & visual layout check"
+msgstr "LaTeX / Typst、BibTeX/CSL、視覚レイアウト検査"
+
+msgid "Launch AXION"
+msgstr "AXIONを起動"
+
+msgid "Launch AXION →"
+msgstr "AXIONを起動 →"
+
+msgid "Live Embedded Browser Preview"
+msgstr "ライブ内蔵ブラウザプレビュー"
+
+msgid "Local Operator"
+msgstr "ローカルオペレーター"
+
+msgid "Local Ready"
+msgstr "ローカル準備完了"
+
+msgid "Local redb ACID Storage"
+msgstr "ローカル redb ACID ストレージ"
+
+msgid "Local · {}"
+msgstr "ローカル · {}"
+
+msgid "Manage AI providers, wire protocols, OS Keychain credentials, and capability badges."
+msgstr "AIプロバイダー、通信プロトコル、OSキーチェーン認証情報、機能バッジを管理します。"
+
+msgid "Marketplace & Skills"
+msgstr "マーケットプレイス & スキル"
+
+msgid "Mobile"
+msgstr "モバイル"
+
+msgid "Mobile & Web"
+msgstr "モバイル & Web"
+
+msgid "Mobile & Web Live QA"
+msgstr "モバイル & Web ライブQA"
+
+msgid "ModalGuard enforces INV-016 WebView z-order safety."
+msgstr "ModalGuardがWebViewのz-order安全性(INV-016)を保証します。"
+
+msgid "Model Settings"
+msgstr "モデル設定"
+
+msgid "Model list"
+msgstr "モデル一覧"
+
+msgid "Multi-Page Visual Critique Canvas"
+msgstr "複数ページ視覚レビューキャンバス"
+
+msgid "NATIVE AI WORKSPACE"
+msgstr "ネイティブ AI ワークスペース"
+
+msgid "Native Autonomous Multi-Domain AI"
+msgstr "ネイティブ自律マルチドメインAI"
+
+msgid "Native i18n"
+msgstr "リアルタイム切替"
+
+msgid "Needs Approval: {}"
+msgstr "承認が必要: {}"
+
+msgid "Needs your action"
+msgstr "確認待ち"
+
+msgid "Network ({} fail)"
+msgstr "ネットワーク ({} 失敗)"
+
+msgid "New Session"
+msgstr "新しいセッション"
+
+msgid "No running tasks."
+msgstr "実行中のタスクはありません。"
+
+msgid "No sessions yet"
+msgstr "セッションはまだありません"
+
+msgid "No tasks need your input."
+msgstr "確認が必要なタスクはありません。"
+
+msgid "OFFLINE · LOCAL READY"
+msgstr "オフライン · ローカル待機中"
+
+msgid "OPTIONAL FOR LOCAL"
+msgstr "ローカルでは任意"
+
+msgid "OPTIONAL RUNTIME ENGINES"
+msgstr "オプション実行エンジン"
+
+msgid "OS Keychain & Ollama"
+msgstr "OSキーチェーン & Ollama"
+
+msgid "OS Keychain Secret Isolation"
+msgstr "OSキーチェーン秘密分離"
+
+msgid "Off"
+msgstr "オフ"
+
+msgid "Office & Data"
+msgstr "オフィス & データ"
+
+msgid "Office & Reports"
+msgstr "資料 & レポート"
+
+msgid "Offline mode · Local Ollama & redb ready"
+msgstr "オフラインモード · ローカルOllama & redb待機中"
+
+msgid "Offline · Local Ollama & redb Active"
+msgstr "オフライン · ローカルOllama & redb稼働中"
+
+msgid "Offline · Local Ready"
+msgstr "オフライン · ローカル利用可能"
+
+msgid "Open Editor"
+msgstr "エディタで開く"
+
+msgid "Open Logs"
+msgstr "ログを開く"
+
+msgid "OpenAI Responses"
+msgstr "OpenAI Responses"
+
+msgid "Operator"
+msgstr "オペレーター"
+
+msgid "Optional for localhost Ollama"
+msgstr "localhost Ollamaでは任意"
+
+msgid "P2P Agent Teams & durable cron DAGs"
+msgstr "P2Pエージェントチーム & 永続cron DAG"
+
+msgid "POWER USER"
+msgstr "上級者向け"
+
+msgid "Permission Boundary"
+msgstr "権限境界"
+
+msgid "Personalize your operator profile, interface language, and native theme."
+msgstr "プロフィール、表示言語、ネイティブテーマを好みに合わせて設定します。"
+
+msgid "Pick & Edit"
+msgstr "選択して編集"
+
+msgid "Pick & Edit ON"
+msgstr "選択編集 ON"
+
+msgid "Platform API Key"
+msgstr "プラットフォーム API キー"
+
+msgid "Preferences persisted locally in redb"
+msgstr "設定はローカルのredbに自動保存されます"
+
+msgid "Profile & Theme"
+msgstr "プロフィール & テーマ"
+
+msgid "Protocol / Format (click to cycle)"
+msgstr "プロトコル / 形式（クリックで切替）"
+
+msgid "Providers"
+msgstr "プロバイダー"
+
+msgid "RECOMMENDED"
+msgstr "推奨"
+
+msgid "RUNTIME ACTIVE · redb ACID"
+msgstr "ランタイム稼働中 · redb ACID"
+
+msgid "Read Only"
+msgstr "読み取り専用"
+
+msgid "Ready"
+msgstr "準備完了"
+
+msgid "Ready to Launch AXION"
+msgstr "AXION 起動準備完了"
+
+msgid "Reasoning"
+msgstr "推論"
+
+msgid "Recently delivered"
+msgstr "最近の完了"
+
+msgid "Refresh"
+msgstr "更新"
+
+msgid "Reject"
+msgstr "却下"
+
+msgid "Rendered .xlsx formula audit, .pptx, .docx, HTML-PDF, and LaTeX / Typst manuscripts"
+msgstr ".xlsx数式検査、.pptx、.docx、HTML-PDF、LaTeX / Typst原稿のレンダリング"
+
+msgid "Repo & domain focus"
+msgstr "リポジトリ & 専門領域"
+
+msgid "Restore Savepoint"
+msgstr "セーブポイントを復元"
+
+msgid "Retry"
+msgstr "再試行"
+
+msgid "Review & Launch"
+msgstr "確認 & 起動"
+
+msgid "Review & Launch →"
+msgstr "確認 & 起動 →"
+
+msgid "Review your persisted configuration below. Every setting remains editable in Settings anytime."
+msgstr "保存済みの設定内容を確認してください。すべての項目は後から設定画面で変更できます。"
+
+msgid "Rollback"
+msgstr "ロールバック"
+
+msgid "Running"
+msgstr "実行中"
+
+msgid "Runtimes & Safety"
+msgstr "ランタイム & 安全設定"
+
+msgid "Runtimes & Safety Guardrails"
+msgstr "ランタイム & 安全ガードレール"
+
+msgid "Rust, TS & CPG"
+msgstr "Rust, TS & CPG"
+
+msgid "STEP 1 OF 5 // INITIAL SETUP"
+msgstr "ステップ 1 / 5 // 初期設定"
+
+msgid "STEP 2 OF 5 // AI GATEWAY"
+msgstr "ステップ 2 / 5 // AIゲートウェイ"
+
+msgid "STEP 3 OF 5 // WORKSPACE & FOCUS"
+msgstr "ステップ 3 / 5 // ワークスペース"
+
+msgid "STEP 4 OF 5 // RUNTIMES & SAFETY"
+msgstr "ステップ 4 / 5 // ランタイム & 安全"
+
+msgid "STEP 5 OF 5 // READY TO LAUNCH"
+msgstr "ステップ 5 / 5 // 起動準備"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Savepoint #{}"
+msgstr "セーブポイント #{}"
+
+msgid "Savepoint Guard Active"
+msgstr "セーブポイント保護 有効"
+
+msgid "Scientific Paper"
+msgstr "学術論文"
+
+msgid "Scientific Papers"
+msgstr "学術論文"
+
+msgid "Scoped Desktop Accessibility Inspector"
+msgstr "限定デスクトップ・アクセシビリティ検査"
+
+msgid "Scoped Runtime"
+msgstr "限定ランタイム"
+
+msgid "Search workspaces, symbols, actions..."
+msgstr "ワークスペース・シンボル・操作を検索..."
+
+msgid "Session"
+msgstr "セッション中"
+
+msgid "Show"
+msgstr "表示"
+
+msgid "Skip setup"
+msgstr "セットアップをスキップ"
+
+msgid "Slint GPU Native"
+msgstr "Slint GPU ネイティブ"
+
+msgid "Soft blush light"
+msgstr "やわらかな桜色ライト"
+
+msgid "Standalone Android CLI & AVD"
+msgstr "単体 Android CLI & AVD"
+
+msgid "Standard"
+msgstr "標準"
+
+msgid "Start without a project"
+msgstr "プロジェクトなしで開始"
+
+msgid "Stored directly in OS Keychain — never written to redb storage or telemetry."
+msgstr "OSキーチェーンへ直接保存され、redbやテレメトリには一切書き込まれません。"
+
+msgid "Streaming Response"
+msgstr "応答をストリーミング中"
+
+msgid "Submit a task below. AXION streams specialist execution steps, Tree-sitter slices, redb savepoints, and live preview assertions in one uninterrupted thread."
+msgstr "下からタスクを送信してください。AXIONが専門エージェントの実行手順、Tree-sitter解析、redbセーブポイント、ライブ検証を途切れず表示します。"
+
+msgid "System Sync"
+msgstr "システム連動"
+
+msgid "Terminal green dark"
+msgstr "ターミナル緑ダーク"
+
+msgid "Test Connection"
+msgstr "接続テスト"
+
+msgid "Test Shortcut"
+msgstr "ショートカット検証"
+
+msgid "Tools"
+msgstr "ツール"
+
+msgid "Tree-sitter CPG, blast-radius & Git worktrees"
+msgstr "Tree-sitter CPG、影響範囲解析、Gitワークツリー"
+
+msgid "Type a command, workspace file, symbol, skill, or session title..."
+msgstr "コマンド、ファイル、シンボル、スキル、セッション名を入力..."
+
+msgid "Unread tasks"
+msgstr "未読タスク"
+
+msgid "Use Local"
+msgstr "ローカルを使用"
+
+msgid "Verified <100ms"
+msgstr "検証済み <100ms"
+
+msgid "Verify & enter workspace"
+msgstr "確認して開始"
+
+msgid "View result"
+msgstr "結果を見る"
+
+msgid "WORKSPACE"
+msgstr "ワークスペース"
+
+msgid "WORKSPACES"
+msgstr "ワークスペース一覧"
+
+msgid "Warm charcoal dark"
+msgstr "温かみのあるチャコール暗色"
+
+msgid "Warm cream light"
+msgstr "温かみのあるクリーム明色"
+
+msgid "Welcome to AXION"
+msgstr "AXION へようこそ"
+
+msgid "What shall we build across code, mobile, web, desktop, or research?"
+msgstr "コード、モバイル、Web、デスクトップ、研究で何を作りましょうか？"
+
+msgid "Windows UIA · macOS AXUIElement · Linux AT-SPI2 + VLM Grounding Fallback"
+msgstr "Windows UIA · macOS AXUIElement · Linux AT-SPI2 + VLMフォールバック"
+
+msgid "Working..."
+msgstr "処理中..."
+
+msgid "Workspace & Domain Focus Packs"
+msgstr "ワークスペース & ドメインパック"
+
+msgid "Workspace & Packs"
+msgstr "ワークスペース & パック"
+
+msgid "Workspace Write"
+msgstr "ワークスペース書込"
+
+msgid "XLSX formulas, PPTX, DOCX & PDF critique"
+msgstr "XLSX数式、PPTX、DOCX、PDFレビュー"
+
+msgid "XLSX, PPTX, PDF"
+msgstr "XLSX, PPTX, PDF"
+
+msgid "Zero-Android-Studio"
+msgstr "Android Studio 不要"
+
+msgid "Zero-Reset Hyper-Harness & redb Persistent Savepoints Armed"
+msgstr "ゼロリセット Hyper-Harness & redb 永続セーブポイント待機中"
+
+msgid "sk-... (stored securely in OS Keychain)"
+msgstr "sk-...（OSキーチェーンに安全保存）"
+
+msgid "· Pre-node ACID snapshot"
+msgstr "· 実行前ACIDスナップショット"
+
+msgid "← Back"
+msgstr "← 戻る"
+
+msgid "日本語 (Japanese)"
+msgstr "日本語"
+
+msgid "Architect"
+msgstr "アーキテクト"
+
+msgid "Attach file"
+msgstr "ファイルを添付"
+
+msgid "Close session"
+msgstr "セッションを閉じる"
+
+msgid "Command Palette (Ctrl+K)"
+msgstr "コマンドパレット (Ctrl+K)"
+
+msgid "Conversation"
+msgstr "会話"
+
+msgid "Delivery history"
+msgstr "成果の履歴"
+
+msgid "Describe a goal for the team..."
+msgstr "チームに依頼する目標を入力..."
+
+msgid "Dispatch agent teams, review approvals, and track completed work."
+msgstr "エージェントチームに作業を依頼し、承認の確認や完了した作業の追跡ができます。"
+
+msgid "Help me break this goal into tasks for an agent team."
+msgstr "この目標をエージェントチーム向けのタスクに分解してください。"
+
+msgid "Help me outline a report from my source material."
+msgstr "資料をもとにレポートの構成を考えてください。"
+
+msgid "Help me plan a change to this codebase."
+msgstr "このコードベースの変更計画を立てるのを手伝ってください。"
+
+msgid "Help me review a web or mobile interface."
+msgstr "ウェブまたはモバイルのインターフェースをレビューしてください。"
+
+msgid "Help me structure a scientific paper."
+msgstr "科学論文の構成を考えてください。"
+
+msgid "Home"
+msgstr "ホーム"
+
+msgid "Implementer"
+msgstr "実装担当"
+
+msgid "Message"
+msgstr "メッセージ"
+
+msgid "Mission Control"
+msgstr "ミッションコントロール"
+
+msgid "No models configured."
+msgstr "モデルが設定されていません。"
+
+msgid "No providers configured."
+msgstr "プロバイダーが設定されていません。"
+
+msgid "No tasks have been delivered yet."
+msgstr "完了したタスクはまだありません。"
+
+msgid "No unread tasks."
+msgstr "未読のタスクはありません。"
+
+msgid "Office"
+msgstr "オフィス"
+
+msgid "Office Specialist"
+msgstr "オフィス業務担当"
+
+msgid "Preview"
+msgstr "プレビュー"
+
+msgid "QA Verifier"
+msgstr "QA 検証担当"
+
+msgid "Quick workflows"
+msgstr "クイックワークフロー"
+
+msgid "Researcher"
+msgstr "リサーチ担当"
+
+msgid "Search commands"
+msgstr "コマンドを検索"
+
+msgid "Search settings"
+msgstr "設定を検索"
+
+msgid "Send"
+msgstr "送信"
+
+msgid "Send a message below to start working in this session."
+msgstr "下にメッセージを送信して、このセッションでの作業を始めてください。"
+
+msgid "Settings"
+msgstr "設定"
+
+msgid "Spec Auditor"
+msgstr "仕様監査担当"
+
+msgid "Start a conversation"
+msgstr "会話を始める"
+
+msgid "Start with a prompt or choose a workflow below."
+msgstr "プロンプトを入力するか、下のワークフローを選択してください。"
+
+msgid "Stop generating"
+msgstr "生成を停止"
+
+msgid "Toggle navigation"
+msgstr "ナビゲーションを切り替え"
+
+msgid "Toggle preview pane"
+msgstr "プレビューペインを切り替え"
+
+msgid "Voice input"
+msgstr "音声入力"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Welcome, {}."
+msgstr "ようこそ、{}さん。"
+
+msgid "What would you like to work on?"
+msgstr "何に取り組みますか？"

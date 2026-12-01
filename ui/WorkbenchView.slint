@@ -1,0 +1,1083 @@
+import { Theme } from "theme.slint";
+import { BrandMedia, Icons } from "assets.slint";
+import {
+    AxionButton,
+    AxionPill,
+    ContextHealthPill,
+    StatusBadge,
+} from "components/components.slint";
+import { UnifiedComposer } from "components/composer.slint";
+import { ActionArea } from "components/action_area.slint";
+
+export struct TimelineEntryModel {
+    entry-id: string,
+    author-role: string, // "user" | "architect" | "implementer" | "spec_auditor" | "qa_verifier" | "office_specialist" | "researcher"
+    title: string,
+    body: string,
+    status: string, // "done" | "running" | "warning" | "error"
+    savepoint-id: string,
+}
+
+component WorkbenchTab inherits Rectangle {
+    in property <string> label;
+    in property <image> icon;
+    in property <bool> selected;
+    in property <bool> stacked: false;
+    callback selected-tab();
+
+    horizontal-stretch: 1;
+    height: 44px;
+    border-radius: Theme.radius-sm;
+    border-width: action.focus-visible ? 1px : 0px;
+    border-color: Theme.border-active;
+    background: root.selected ? Theme.tint-cyan
+        : action.has-hover ? Theme.bg-surface-elevated : transparent;
+
+    if root.stacked : VerticalLayout {
+        alignment: center;
+        spacing: 3px;
+        HorizontalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                width: 15px;
+                height: 15px;
+                colorize: root.selected ? Theme.accent-cyan : Theme.text-secondary;
+            }
+        }
+        Text {
+            text: root.label;
+            color: root.selected ? Theme.text-primary : Theme.text-secondary;
+            font-family: Theme.font-ui;
+            font-size: 11px;
+            font-weight: root.selected ? 650 : 500;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+    }
+    if !root.stacked : HorizontalLayout {
+        alignment: center;
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 7px;
+        VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                width: 15px;
+                height: 15px;
+                colorize: root.selected ? Theme.accent-cyan : Theme.text-secondary;
+            }
+        }
+        Text {
+            text: root.label;
+            color: root.selected ? Theme.text-primary : Theme.text-secondary;
+            font-family: Theme.font-ui;
+            font-size: 13px;
+            font-weight: root.selected ? 650 : 500;
+            vertical-alignment: center;
+        }
+    }
+
+    action := ActionArea {
+        label: root.label;
+        accessible-role: tab;
+        accessible-item-selectable: true;
+        accessible-item-selected: root.selected;
+        clicked => { root.selected-tab(); }
+    }
+}
+
+/// Screen 4 — Active Split-Pane Multi-Domain Workbench (`04-uiux.md` Section 3.4, `T016`).
+/// Conversation, approval controls, and runtime previews reflow with the available width.
+export component WorkbenchView inherits Rectangle {
+    background: Theme.bg-canvas;
+    animate background { duration: 320ms; easing: ease-in-out; }
+
+    private property <bool> compact-panes: root.width < 800px;
+    private property <bool> preview-selected: false;
+    private property <bool> compact-preview: root.compact-panes && root.right-pane-open && root.preview-selected;
+    private property <length> right-pane-w: root.compact-panes ? root.width : max(320px, min(720px, root.width * 0.42));
+    private property <length> chat-pane-w: root.right-pane-open && !root.compact-panes ? root.width - root.right-pane-w : root.width;
+    private property <length> chat-gutter: root.chat-pane-w < 540px ? 16px : 24px;
+    private property <length> reading-width: min(800px, max(0px, root.chat-pane-w - 2 * root.chat-gutter));
+
+    // UI States: "loading" | "empty" | "populated" | "streaming" | "error" | "offline" | "awaiting-approval"
+    in-out property <string> ui-state: "populated";
+    in-out property <string> session-title: "Active Session";
+    in-out property <int> l1-usage-percent: 38;
+    in-out property <int> compaction-generation: 0;
+    in-out property <bool> compacting-in-background: false;
+    in-out property <bool> right-pane-open: true;
+    // Right viewport tabs: "browser" | "mobile" | "desktop" | "document" | "quick_context"
+    in-out property <string> active-viewport-tab: "browser";
+
+    // Continuous Thread & DAG Timeline
+    in-out property <[TimelineEntryModel]> timeline-entries: [];
+    in-out property <string> streaming-buffer: "";
+    in-out property <bool> streaming: false;
+
+    // Inline HITL Approval Banner (awaiting-approval state)
+    in-out property <bool> has-pending-approval: false;
+    in-out property <string> pending-approval-id: "";
+    in-out property <string> pending-approval-title: "";
+    in-out property <string> pending-approval-risk: "";
+
+    // Browser + Click-to-Edit & Runtime Viewport States
+    in-out property <string> browser-url: "http://localhost:5173";
+    in-out property <bool> browser-picker-active: false;
+    in-out property <string> picked-source-badge: "";
+    in-out property <int> console-error-count: 0;
+    in-out property <int> network-error-count: 0;
+    in-out property <bool> kill-switch-armed: false;
+    in-out property <bool> kill-switch-tripped: false;
+    in-out property <image> live-viewport-frame;
+    in-out property <string> document-critique-summary: "Visual Critique: Ready";
+
+    callback compact-now();
+    callback submit-prompt(string);
+    callback cancel-stream();
+    callback rollback-savepoint(string);
+    callback approve-hitl(string, bool);
+    callback reject-hitl(string);
+    callback toggle-browser-picker();
+    callback navigate-browser(string);
+    callback trigger-kill-switch();
+
+    changed has-pending-approval => {
+        if self.has-pending-approval {
+            self.preview-selected = false;
+        }
+    }
+
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+
+        if root.compact-panes && root.right-pane-open : Rectangle {
+            height: root.height < 580px ? 52px : 60px;
+            background: Theme.bg-surface;
+            accessible-role: tab-list;
+
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-top: root.height < 580px ? 4px : 8px;
+                padding-bottom: root.height < 580px ? 4px : 8px;
+                spacing: 6px;
+
+                WorkbenchTab {
+                    label: @tr("Conversation");
+                    icon: Icons.nav-workspace;
+                    selected: !root.preview-selected;
+                    selected-tab => { root.preview-selected = false; }
+                }
+                WorkbenchTab {
+                    label: @tr("Preview");
+                    icon: Icons.nav-panel-right;
+                    selected: root.preview-selected;
+                    selected-tab => { root.preview-selected = true; }
+                }
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            clip: true;
+
+            // =====================================================================
+            // Left/Center Pane: Continuous Zero-Reset Thread + HITL + Composer
+            // =====================================================================
+            VerticalLayout {
+                x: 0px;
+                y: 0px;
+                width: root.chat-pane-w;
+                height: 100%;
+                visible: !root.compact-preview;
+
+                Rectangle {
+                    height: root.height < 580px ? 52px : 64px;
+                    background: Theme.bg-surface;
+                    animate background { duration: 320ms; easing: ease-in-out; }
+
+                    Rectangle {
+                        x: 0px;
+                        y: parent.height - 1px;
+                        width: 100%;
+                        height: 1px;
+                        background: Theme.border-subtle;
+                    }
+
+                    HorizontalLayout {
+                        x: (parent.width - self.width) / 2;
+                        y: 0px;
+                        width: root.reading-width;
+                        height: 100%;
+                        spacing: 16px;
+
+                        Text {
+                            min-width: 0px;
+                            horizontal-stretch: 1;
+                            text: root.session-title;
+                            color: Theme.text-primary;
+                            font-family: Theme.font-ui;
+                            font-size: 21px;
+                            font-weight: 650;
+                            overflow: elide;
+                            vertical-alignment: center;
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 0;
+                            ContextHealthPill {
+                                usage-percent: root.l1-usage-percent;
+                                compaction-generation: root.compaction-generation;
+                                compacting: root.compacting-in-background;
+                                clicked => { root.compact-now(); }
+                            }
+                        }
+                    }
+                }
+
+                // Scrollable Editorial Conversation & DAG Execution Timeline
+                thread-scroll := Flickable {
+                    vertical-stretch: 1;
+                    content-width: self.width;
+                    content-height: max(self.height, thread-col.preferred-height);
+
+                    thread-col := VerticalLayout {
+                        x: (thread-scroll.width - self.width) / 2;
+                        y: 0px;
+                        width: root.reading-width;
+                        height: self.preferred-height;
+                        padding-top: 24px;
+                        padding-bottom: 20px;
+                        alignment: start;
+                        spacing: 24px;
+
+                        // Clean empty-thread state when no entries exist yet
+                        if root.timeline-entries.length == 0 && !root.streaming : Rectangle {
+                            border-radius: Theme.radius-lg;
+                            border-width: 1px;
+                            border-color: Theme.border-subtle;
+                            background: Theme.bg-surface;
+
+                            VerticalLayout {
+                                padding: 24px;
+                                spacing: 12px;
+
+                                HorizontalLayout {
+                                    alignment: start;
+                                    Rectangle {
+                                        width: 36px;
+                                        height: 36px;
+                                        border-radius: Theme.radius-md;
+                                        background: Theme.tint-cyan;
+                                        Image {
+                                            source: Icons.nav-workspace;
+                                            width: 18px;
+                                            height: 18px;
+                                            colorize: Theme.accent-cyan;
+                                        }
+                                    }
+                                }
+                                Text {
+                                    text: @tr("Start a conversation");
+                                    color: Theme.text-primary;
+                                    font-family: Theme.font-ui;
+                                    font-size: 20px;
+                                    font-weight: 650;
+                                    wrap: word-wrap;
+                                }
+                                Text {
+                                    text: @tr("Send a message below to start working in this session.");
+                                    color: Theme.text-secondary;
+                                    font-family: Theme.font-ui;
+                                    font-size: 14px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+
+                        for entry in root.timeline-entries : VerticalLayout {
+                            alignment: start;
+
+                            // -----------------------------------------------------
+                            // User Turn: Crisp Right-Indented Elevated Message Bubble
+                            // -----------------------------------------------------
+                            if entry.author-role == "user" : HorizontalLayout {
+                                padding-left: root.chat-pane-w < 540px ? 28px : 72px;
+                                alignment: end;
+
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    border-radius: Theme.radius-lg;
+                                    border-width: 1px;
+                                    border-color: Theme.border-subtle;
+                                    background: Theme.bg-surface-elevated;
+                                    animate background, border-color { duration: 320ms; easing: ease-in-out; }
+
+                                    VerticalLayout {
+                                        alignment: start;
+                                        padding: 16px;
+                                        spacing: 8px;
+
+                                        Text {
+                                            text: @tr("Operator");
+                                            color: Theme.text-secondary;
+                                            font-family: Theme.font-ui;
+                                            font-size: 11px;
+                                            font-weight: 650;
+                                        }
+
+                                        Text {
+                                            text: entry.body != "" ? entry.body : entry.title;
+                                            color: Theme.text-primary;
+                                            font-family: Theme.font-ui;
+                                            font-size: 14px;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                }
+                            }
+
+                            // -----------------------------------------------------
+                            // Specialist Agent Turn: Flows Directly on Obsidian Canvas
+                            // -----------------------------------------------------
+                            if entry.author-role != "user" : VerticalLayout {
+                                alignment: start;
+                                spacing: 12px;
+
+                                // Agent Identity Header Row
+                                HorizontalLayout {
+                                    spacing: 12px;
+
+                                    Rectangle {
+                                        width: 32px;
+                                        height: 32px;
+                                        border-radius: 16px;
+                                        border-width: 1px;
+                                        border-color: Theme.border-subtle;
+                                        background: Theme.bg-surface;
+                                        clip: true;
+
+                                        Image {
+                                            width: 100%;
+                                            height: 100%;
+                                            source: entry.author-role == "architect" ? BrandMedia.avatar-architect
+                                                : entry.author-role == "spec_auditor" ? BrandMedia.avatar-spec-auditor
+                                                : entry.author-role == "qa_verifier" ? BrandMedia.avatar-qa-verifier
+                                                : entry.author-role == "office_specialist" ? BrandMedia.avatar-office-specialist
+                                                : entry.author-role == "researcher" ? BrandMedia.avatar-researcher
+                                                : BrandMedia.avatar-implementer;
+                                            image-fit: cover;
+                                        }
+                                    }
+
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        alignment: center;
+                                        spacing: 3px;
+                                        Text {
+                                            min-width: 0px;
+                                            text: entry.title;
+                                            color: Theme.text-primary;
+                                            font-family: Theme.font-ui;
+                                            font-size: 15px;
+                                            font-weight: 650;
+                                            wrap: word-wrap;
+                                        }
+                                        Text {
+                                            text: entry.author-role == "architect" ? @tr("Architect")
+                                                : entry.author-role == "spec_auditor" ? @tr("Spec Auditor")
+                                                : entry.author-role == "qa_verifier" ? @tr("QA Verifier")
+                                                : entry.author-role == "office_specialist" ? @tr("Office Specialist")
+                                                : entry.author-role == "researcher" ? @tr("Researcher")
+                                                : @tr("Implementer");
+                                            color: Theme.text-secondary;
+                                            font-family: Theme.font-ui;
+                                            font-size: 11px;
+                                        }
+                                    }
+
+                                    if entry.status != "" : VerticalLayout {
+                                        alignment: start;
+                                    horizontal-stretch: 0;
+                                        StatusBadge {
+                                            status: entry.status;
+                                            label: entry.status == "done" ? @tr("Done")
+                                                : entry.status == "running" ? @tr("Running")
+                                                : entry.status == "error" ? @tr("Failed")
+                                                : entry.status == "warning" ? @tr("Warning") : entry.status;
+                                        }
+                                    }
+                                }
+
+                                // Agent Editorial Body (QA Verifier pass gets green highlight card; errors get danger tint)
+                                if entry.author-role == "qa_verifier" && entry.status == "done" : Rectangle {
+                                    border-radius: Theme.radius-md;
+                                    border-width: 1px;
+                                    border-color: Theme.status-success.with-alpha(0.36);
+                                    background: Theme.tint-success;
+
+                                    HorizontalLayout {
+                                        padding: 14px;
+                                        spacing: 12px;
+                                        VerticalLayout {
+                                            alignment: center;
+                                            Image { source: Icons.status-check; width: 16px; height: 16px; colorize: Theme.status-success; }
+                                        }
+                                        Text {
+                                            text: entry.body;
+                                            color: Theme.text-primary;
+                                            font-family: Theme.font-ui;
+                                            font-size: 14px;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                }
+
+                                if entry.status == "error" : Rectangle {
+                                    border-radius: Theme.radius-md;
+                                    border-width: 1px;
+                                    border-color: Theme.status-danger.with-alpha(0.5);
+                                    background: Theme.tint-danger;
+
+                                    HorizontalLayout {
+                                        padding: 14px;
+                                        spacing: 12px;
+                                        VerticalLayout {
+                                            alignment: center;
+                                            Image { source: Icons.status-error; width: 16px; height: 16px; colorize: Theme.status-danger; }
+                                        }
+                                        Text {
+                                            text: entry.body;
+                                            color: Theme.text-primary;
+                                            font-family: Theme.font-mono;
+                                            font-size: 13px;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                }
+
+                                if !(entry.author-role == "qa_verifier" && entry.status == "done") && entry.status != "error" : VerticalLayout {
+                                    padding-left: 44px;
+                                    Text {
+                                        text: entry.body;
+                                        color: Theme.text-secondary;
+                                        font-family: Theme.font-ui;
+                                        font-size: 14px;
+                                        wrap: word-wrap;
+                                    }
+                                }
+
+                                // Structured Pre-Node Savepoint Strip with Inline Rollback
+                                if entry.savepoint-id != "" : HorizontalLayout {
+                                    padding-left: 44px;
+
+                                    Rectangle {
+                                        horizontal-stretch: 1;
+                                        height: 44px;
+                                        border-radius: Theme.radius-md;
+                                        border-width: 1px;
+                                        border-color: Theme.border-subtle;
+                                        background: Theme.bg-surface;
+
+                                        HorizontalLayout {
+                                            padding-left: 12px;
+                                            padding-right: 8px;
+                                            spacing: 8px;
+
+                                            HorizontalLayout {
+                                                spacing: 8px;
+                                                horizontal-stretch: 1;
+                                                VerticalLayout {
+                                                    alignment: center;
+                                                    Image {
+                                                        source: Icons.shield-write;
+                                                        width: 14px;
+                                                        height: 14px;
+                                                        colorize: Theme.accent-cyan;
+                                                    }
+                                                }
+                                                Text {
+                                                    min-width: 0px;
+                                                    text: @tr("Savepoint #{}", entry.savepoint-id);
+                                                    color: Theme.text-primary;
+                                                    font-family: Theme.font-mono;
+                                                    font-size: 11px;
+                                                    font-weight: 600;
+                                                    overflow: elide;
+                                                    vertical-alignment: center;
+                                                }
+                                            }
+
+                                            VerticalLayout {
+                                                alignment: center;
+                                                AxionPill {
+                                                    text: @tr("Rollback");
+                                                    icon: Icons.action-refresh;
+                                                    has-icon: true;
+                                                    clicked => { root.rollback-savepoint(entry.savepoint-id); }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Live Streaming Buffer Block
+                        if root.streaming && root.streaming-buffer != "" : Rectangle {
+                            border-radius: Theme.radius-md;
+                            border-width: 1px;
+                            border-color: Theme.accent-cyan;
+                            background: Theme.bg-surface-deep;
+
+                            VerticalLayout {
+                                padding: 12px;
+                                spacing: 8px;
+                                HorizontalLayout {
+                                    alignment: start;
+                                    StatusBadge { status: "running"; label: @tr("Streaming Response"); }
+                                }
+                                Text {
+                                    text: root.streaming-buffer;
+                                    color: Theme.text-primary;
+                                    font-family: Theme.font-ui;
+                                    font-size: 13px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.has-pending-approval : VerticalLayout {
+                    padding-left: (root.chat-pane-w - root.reading-width) / 2;
+                    padding-right: (root.chat-pane-w - root.reading-width) / 2;
+                    padding-top: 8px;
+
+                    Rectangle {
+                        border-radius: Theme.radius-md;
+                        border-width: 1px;
+                        border-color: Theme.status-warning;
+                        background: Theme.tint-warning;
+                        animate background, border-color { duration: 320ms; easing: ease-in-out; }
+
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 10px;
+
+                            HorizontalLayout {
+                                spacing: 10px;
+
+                                VerticalLayout {
+                                    alignment: start;
+                                    Image {
+                                        source: Icons.status-warn;
+                                        width: 18px;
+                                        height: 18px;
+                                        colorize: Theme.status-warning;
+                                    }
+                                }
+
+                                Flickable {
+                                    height: min(74px, approval-copy.preferred-height);
+                                    horizontal-stretch: 1;
+                                    content-width: self.width;
+                                    content-height: approval-copy.preferred-height;
+
+                                    approval-copy := VerticalLayout {
+                                        x: 0px;
+                                        y: 0px;
+                                        width: parent.width;
+                                        height: self.preferred-height;
+                                        spacing: 4px;
+                                        Text {
+                                            text: @tr("Needs Approval: {}", root.pending-approval-title);
+                                            color: Theme.text-primary;
+                                            font-family: Theme.font-ui;
+                                            font-size: 13px;
+                                            font-weight: 700;
+                                            wrap: word-wrap;
+                                        }
+                                        Text {
+                                            text: root.pending-approval-risk;
+                                            color: Theme.text-secondary;
+                                            font-family: Theme.font-mono;
+                                            font-size: 11px;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: end;
+                                AxionButton {
+                                    height: 44px;
+                                    label: @tr("Approve Once");
+                                    variant: "primary";
+                                    clicked => { root.approve-hitl(root.pending-approval-id, false); }
+                                }
+                                AxionButton {
+                                    height: 44px;
+                                    label: @tr("Session");
+                                    variant: "secondary";
+                                    clicked => { root.approve-hitl(root.pending-approval-id, true); }
+                                }
+                                AxionButton {
+                                    height: 44px;
+                                    label: @tr("Reject");
+                                    variant: "danger";
+                                    clicked => { root.reject-hitl(root.pending-approval-id); }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    padding-left: (root.chat-pane-w - root.reading-width) / 2;
+                    padding-right: (root.chat-pane-w - root.reading-width) / 2;
+                    padding-top: 12px;
+                    padding-bottom: root.height < 580px ? 12px : 20px;
+
+                    UnifiedComposer {
+                        compact: true;
+                        streaming: root.streaming;
+                        attached-context-pill: root.picked-source-badge;
+                        submit(txt) => { root.submit-prompt(txt); }
+                        cancel-stream => { root.cancel-stream(); }
+                    }
+                }
+            }
+
+            // Runtime surfaces stay mounted while the compact selector changes panes.
+            Rectangle {
+                x: root.compact-panes ? 0px : root.chat-pane-w;
+                y: 0px;
+                width: root.right-pane-w;
+                height: 100%;
+                visible: root.right-pane-open && (!root.compact-panes || root.preview-selected);
+                background: Theme.bg-surface;
+                animate background { duration: 320ms; easing: ease-in-out; }
+
+                if !root.compact-panes : Rectangle {
+                    x: 0px;
+                    y: 0px;
+                    width: 1px;
+                    height: 100%;
+                    background: Theme.border-subtle;
+                }
+
+                VerticalLayout {
+                    Rectangle {
+                        height: 64px;
+                        background: Theme.bg-surface;
+                        accessible-role: tab-list;
+
+                        Rectangle {
+                            x: 0px;
+                            y: parent.height - 1px;
+                            width: 100%;
+                            height: 1px;
+                            background: Theme.border-subtle;
+                        }
+
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            padding-top: 10px;
+                            padding-bottom: 10px;
+                            spacing: 4px;
+
+                            for tab in [
+                                { id: "browser", label: @tr("Browser"), icon: Icons.rt-browser },
+                                { id: "mobile", label: @tr("Mobile"), icon: Icons.rt-android },
+                                { id: "desktop", label: @tr("Desktop"), icon: Icons.rt-desktop-a11y },
+                                { id: "document", label: @tr("Docs"), icon: Icons.rt-office-doc },
+                                { id: "quick_context", label: @tr("Context"), icon: Icons.git-branch },
+                            ] : WorkbenchTab {
+                                label: tab.label;
+                                icon: tab.icon;
+                                selected: root.active-viewport-tab == tab.id;
+                                stacked: root.right-pane-w < 540px;
+                                selected-tab => { root.active-viewport-tab = tab.id; }
+                            }
+                        }
+                    }
+
+                    // -------------------------------------------------------------
+                    // Tab 1: Built-in Browser + Click-to-Edit Picker + Telemetry
+                    // -------------------------------------------------------------
+                    if root.active-viewport-tab == "browser" : VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        vertical-stretch: 1;
+
+                        HorizontalLayout {
+                            spacing: 6px;
+
+                            Rectangle {
+                                horizontal-stretch: 1;
+                                height: 44px;
+                                border-radius: Theme.radius-sm;
+                                border-width: 1px;
+                                border-color: url-bar.has-focus ? Theme.border-active : Theme.border-subtle;
+                                background: Theme.bg-canvas;
+                                clip: true;
+
+                                url-bar := TextInput {
+                                    x: 10px;
+                                    width: parent.width - 20px;
+                                    height: 100%;
+                                    text <=> root.browser-url;
+                                    color: Theme.text-primary;
+                                    font-family: Theme.font-mono;
+                                    font-size: 11px;
+                                    vertical-alignment: center;
+                                    accepted => { root.navigate-browser(self.text); }
+                                }
+                            }
+
+                            AxionPill {
+                                height: 44px;
+                                text: root.browser-picker-active ? @tr("Pick & Edit ON") : @tr("Pick & Edit");
+                                icon: Icons.rt-picker-crosshair;
+                                has-icon: true;
+                                active: root.browser-picker-active;
+                                clicked => { root.toggle-browser-picker(); }
+                            }
+                        }
+
+                        Rectangle {
+                            vertical-stretch: 1;
+                            border-radius: Theme.radius-md;
+                            border-width: root.browser-picker-active ? 1.5px : 1px;
+                            border-color: root.browser-picker-active ? Theme.accent-cyan : Theme.border-subtle;
+                            background: Theme.bg-canvas;
+                            clip: true;
+
+                            // Subtle ready guidance beneath live WebView/texture frame
+                            VerticalLayout {
+                                padding: 24px;
+                                alignment: center;
+                                spacing: 8px;
+
+                                HorizontalLayout {
+                                    alignment: center;
+                                    Image {
+                                        source: Icons.rt-browser;
+                                        width: 26px;
+                                        height: 26px;
+                                        colorize: Theme.accent-cyan;
+                                    }
+                                }
+                                Text {
+                                    text: root.browser-picker-active
+                                        ? @tr("Click-to-Edit Picker Armed (CDP Overlay)")
+                                        : @tr("Live Embedded Browser Preview");
+                                    color: Theme.text-primary;
+                                    font-family: Theme.font-ui;
+                                    font-size: 15px;
+                                    font-weight: 650;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+                                Text {
+                                    text: root.browser-url;
+                                    color: Theme.text-secondary;
+                                    font-family: Theme.font-mono;
+                                    font-size: 11px;
+                                    horizontal-alignment: center;
+                                    overflow: elide;
+                                }
+                            }
+
+                            Image {
+                                source: root.live-viewport-frame;
+                                width: 100%;
+                                height: 100%;
+                                image-fit: contain;
+                            }
+
+                            if root.picked-source-badge != "" : Rectangle {
+                                x: 12px;
+                                y: 12px;
+                                width: min(parent.width - 24px, self.preferred-width);
+                                height: 24px;
+                                border-radius: 5px;
+                                background: Theme.accent-cyan;
+
+                                HorizontalLayout {
+                                    padding-left: 8px;
+                                    padding-right: 9px;
+                                    spacing: 5px;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Image { source: Icons.rt-picker-crosshair; width: 12px; height: 12px; colorize: Theme.on-accent; }
+                                    }
+                                    Text {
+                                        min-width: 0px;
+                                        overflow: elide;
+                                        text: root.picked-source-badge;
+                                        color: Theme.on-accent;
+                                        font-family: Theme.font-mono;
+                                        font-size: 10px;
+                                        font-weight: 700;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Bottom Compact CDP Telemetry Strip
+                        Rectangle {
+                            height: 36px;
+                            border-radius: Theme.radius-sm;
+                            border-width: 1px;
+                            border-color: Theme.border-subtle;
+                            background: Theme.bg-surface-deep;
+
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                alignment: space-between;
+
+                                HorizontalLayout {
+                                    spacing: 8px;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        StatusBadge {
+                                            status: root.console-error-count > 0 ? "error" : "done";
+                                            label: @tr("Console ({} err)", root.console-error-count);
+                                        }
+                                    }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        StatusBadge {
+                                            status: root.network-error-count > 0 ? "warning" : "done";
+                                            label: @tr("Network ({} fail)", root.network-error-count);
+                                        }
+                                    }
+                                }
+
+                                if root.right-pane-w >= 440px : Text {
+                                    text: @tr("CDP Ready");
+                                    color: Theme.text-muted;
+                                    font-family: Theme.font-mono;
+                                    font-size: 10px;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+
+                    // -------------------------------------------------------------
+                    // Tab 2: Mobile AVD / iOS Stream
+                    // -------------------------------------------------------------
+                    if root.active-viewport-tab == "mobile" : VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        vertical-stretch: 1;
+
+                        HorizontalLayout {
+                            alignment: space-between;
+                            Text {
+                                text: @tr("Android AVD & Cross-Platform iOS Stream");
+                                color: Theme.text-primary;
+                                font-size: 14px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                                wrap: word-wrap;
+                            }
+                        }
+
+                        Rectangle {
+                            vertical-stretch: 1;
+                            border-radius: Theme.radius-md;
+                            border-width: 1px;
+                            border-color: Theme.border-subtle;
+                            background: Theme.bg-canvas;
+                            clip: true;
+
+                            Image {
+                                source: root.live-viewport-frame;
+                                width: 100%;
+                                height: 100%;
+                                image-fit: contain;
+                            }
+                        }
+                    }
+
+                    // -------------------------------------------------------------
+                    // Tab 3: Desktop Inspector + Hardware Kill-Switch
+                    // -------------------------------------------------------------
+                    if root.active-viewport-tab == "desktop" : VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        vertical-stretch: 1;
+
+                        Rectangle {
+                            height: 48px;
+                            border-radius: Theme.radius-md;
+                            border-width: 1px;
+                            border-color: root.kill-switch-tripped ? Theme.status-danger : Theme.border-subtle;
+                            background: root.kill-switch-tripped ? Theme.tint-danger : Theme.bg-surface-deep;
+
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 8px;
+                                alignment: space-between;
+
+                                StatusBadge {
+                                    status: root.kill-switch-tripped ? "error" : (root.kill-switch-armed ? "warning" : "offline");
+                                    label: root.kill-switch-tripped ? @tr("KILL-SWITCH TRIPPED")
+                                        : root.kill-switch-armed ? "Armed (Ctrl+Shift+Esc)"
+                                        : @tr("Disarmed (Unscoped)");
+                                }
+
+                                AxionButton {
+                                    label: @tr("ABORT");
+                                    icon: Icons.rt-killswitch;
+                                    has-icon: true;
+                                    variant: "danger";
+                                    clicked => { root.trigger-kill-switch(); }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            vertical-stretch: 1;
+                            border-radius: Theme.radius-md;
+                            border-width: 1px;
+                            border-color: Theme.border-subtle;
+                            background: Theme.bg-canvas;
+
+                            VerticalLayout {
+                                padding: 20px;
+                                alignment: center;
+                                spacing: 6px;
+                                Text {
+                                    text: @tr("Scoped Desktop Accessibility Inspector");
+                                    color: Theme.text-primary;
+                                    font-size: 13px;
+                                    font-weight: 600;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+                                Text {
+                                    text: @tr("Windows UIA · macOS AXUIElement · Linux AT-SPI2 + VLM Grounding Fallback");
+                                    color: Theme.text-secondary;
+                                    font-family: Theme.font-mono;
+                                    font-size: 11px;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+
+                    // -------------------------------------------------------------
+                    // Tab 4: Document & Academic PDF Visual Critique Preview
+                    // -------------------------------------------------------------
+                    if root.active-viewport-tab == "document" : VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        vertical-stretch: 1;
+
+                        VerticalLayout {
+                            spacing: 8px;
+                            Text {
+                                text: @tr("Document & Academic Preview");
+                                color: Theme.text-primary;
+                                font-size: 14px;
+                                font-weight: 600;
+                                wrap: word-wrap;
+                            }
+                            HorizontalLayout {
+                                alignment: start;
+                                StatusBadge {
+                                    status: "done";
+                                    label: root.document-critique-summary;
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            vertical-stretch: 1;
+                            border-radius: Theme.radius-md;
+                            border-width: 1px;
+                            border-color: Theme.border-subtle;
+                            background: Theme.bg-canvas;
+
+                            VerticalLayout {
+                                padding: 20px;
+                                alignment: center;
+                                spacing: 6px;
+                                Text {
+                                    text: @tr("Multi-Page Visual Critique Canvas");
+                                    color: Theme.text-primary;
+                                    font-size: 13px;
+                                    font-weight: 600;
+                                    horizontal-alignment: center;
+                                }
+                                Text {
+                                    text: @tr("Rendered .xlsx formula audit, .pptx, .docx, HTML-PDF, and LaTeX / Typst manuscripts");
+                                    color: Theme.text-secondary;
+                                    font-size: 12px;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+
+                    // -------------------------------------------------------------
+                    // Tab 5: Quick-Context Git Worktrees & Savepoints
+                    // -------------------------------------------------------------
+                    if root.active-viewport-tab == "quick_context" : VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        vertical-stretch: 1;
+
+                        Rectangle {
+                            border-radius: Theme.radius-md;
+                            border-width: 1px;
+                            border-color: Theme.border-subtle;
+                            background: Theme.bg-surface-deep;
+
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 8px;
+                                Text {
+                                    text: @tr("Git Worktrees & Persistent Savepoints");
+                                    color: Theme.text-primary;
+                                    font-size: 15px;
+                                    font-weight: 600;
+                                    wrap: word-wrap;
+                                }
+                                Text {
+                                    text: @tr("Every mutating DAG node records an ACID redb::Savepoint and Git worktree snapshot before execution (INV-004).");
+                                    color: Theme.text-secondary;
+                                    font-size: 12px;
+                                    wrap: word-wrap;
+                                }
+                                StatusBadge {
+                                    status: "done";
+                                    label: @tr("Savepoint Guard Active");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

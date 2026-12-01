@@ -1,0 +1,448 @@
+import { Theme } from "theme.slint";
+import { BrandMedia, Icons } from "assets.slint";
+import { AxionButton, StatusBadge } from "components/components.slint";
+
+/// Screen 1 — Frameless Theme-Adaptive Orbital Splash Window (`04-uiux.md` §3.1, `< 1.2s` warm launch).
+/// Dynamically inherits the user's persisted `ThemeMode` (all 9 palettes + System Sync) and `ui_language`.
+export component SplashWindow inherits Window {
+    title: "AXION";
+    no-frame: true;
+    min-width: 560px;
+    max-width: 560px;
+    preferred-width: 560px;
+    min-height: 368px;
+    max-height: 368px;
+    preferred-height: 368px;
+    background: Theme.bg-canvas;
+    animate background { duration: 320ms; easing: ease-in-out; }
+
+    // UI States: "loading" | "populated" | "error" | "offline"
+    in-out property <string> ui-state: "loading";
+    in-out property <int> step-index: 0;
+    in-out property <float> progress-ratio: 0.08;
+    in-out property <string> status-label: "Initializing AXION...";
+    in-out property <bool> offline-mode: false;
+    in-out property <string> error-code: "";
+    in-out property <string> error-message: "";
+    in-out property <string> error-remediation: "";
+    in-out property <float> content-opacity: 1.0;
+
+    callback retry-boot();
+    callback restore-savepoint();
+    callback open-logs();
+    callback close-splash();
+
+    // Smooth 60fps breathing glow oscillator (0.0..1.0)
+    property <float> halo-pulse: 0.5 + 0.5 * Math.sin((animation-tick() / 1s) * 225deg);
+    property <int> progress-pct: Math.round(max(0.0, min(1.0, root.progress-ratio)) * 100.0);
+    // Adaptive orbital backdrop strength so alternate dark & light themes showcase their true palette colors
+    property <float> bg-image-opacity: Theme.active-index == 0 ? 0.92
+        : Theme.dark-mode ? 0.28
+        : 0.05;
+
+    // Subtle palette-tinted radial ambient header sheen (especially luminous on non-Obsidian & Light palettes)
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        background: @linear-gradient(180deg, Theme.bg-brand-midnight 0%, Theme.bg-canvas 68%);
+        opacity: (Theme.active-index == 0 ? 0.25 : Theme.dark-mode ? 0.65 : 0.55) * root.content-opacity;
+        animate opacity { duration: 320ms; easing: ease-in-out; }
+    }
+
+    // Full-bleed AI-generated orbital backdrop adapted to active Theme polarity.
+    Image {
+        source: BrandMedia.splash-bg;
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        image-fit: cover;
+        opacity: root.bg-image-opacity * root.content-opacity;
+        animate opacity { duration: 320ms; easing: ease-in-out; }
+    }
+
+    // Top luminous palette brand gradient hairline sheen.
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 2.5px;
+        background: Theme.brand-gradient;
+        opacity: 0.95 * root.content-opacity;
+        animate opacity { duration: 180ms; easing: ease-in-out; }
+    }
+
+    // Crisp palette-aware framing border.
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        border-width: 1px;
+        border-color: Theme.border-subtle;
+        animate border-color { duration: 320ms; easing: ease-in-out; }
+        background: transparent;
+    }
+
+    // Main content container with smooth fade-out handoff into AppWindow.
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        opacity: root.content-opacity;
+        animate opacity { duration: 180ms; easing: ease-in-out; }
+
+        VerticalLayout {
+            x: 0px;
+            y: 0px;
+            width: 100%;
+            height: 100%;
+            padding-left: 26px;
+            padding-right: 26px;
+            padding-top: 16px;
+            padding-bottom: 22px;
+            spacing: 12px;
+
+            // Top Engine Metadata & Status Row
+            HorizontalLayout {
+                height: 24px;
+                alignment: space-between;
+
+                HorizontalLayout {
+                    spacing: 7px;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 7px;
+                            height: 7px;
+                            border-radius: 3.5px;
+                            background: root.ui-state == "error" ? Theme.status-danger
+                                : root.ui-state == "populated" ? Theme.status-success
+                                : Theme.accent-cyan;
+                            opacity: root.ui-state == "loading" ? (0.55 + 0.45 * root.halo-pulse) : 1.0;
+                        }
+                    }
+                    Text {
+                        text: "AXION ENGINE · v1";
+                        color: Theme.text-muted;
+                        font-family: Theme.font-mono;
+                        font-size: 10px;
+                        font-weight: 600;
+                        letter-spacing: 0.7px;
+                        vertical-alignment: center;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 8px;
+
+                    if root.offline-mode : StatusBadge {
+                        status: "offline";
+                        label: @tr("Offline · Local Ready");
+                    }
+
+                    if !root.offline-mode : Rectangle {
+                        height: 22px;
+                        border-radius: 11px;
+                        border-width: 1px;
+                        border-color: Theme.border-subtle;
+                        background: Theme.bg-surface;
+                        animate background, border-color { duration: 320ms; easing: ease-in-out; }
+
+                        HorizontalLayout {
+                            padding-left: 9px;
+                            padding-right: 9px;
+                            Text {
+                                text: "RUST · SLINT · REDB";
+                                color: Theme.accent-cyan;
+                                font-family: Theme.font-mono;
+                                font-size: 9.5px;
+                                font-weight: 600;
+                                letter-spacing: 0.6px;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+
+                    if root.ui-state == "error" : Rectangle {
+                        width: 22px;
+                        height: 22px;
+                        border-radius: 5px;
+                        background: close-touch.has-hover ? Theme.bg-surface-elevated : transparent;
+                        close-touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.close-splash(); }
+                        }
+                        Text {
+                            text: "×";
+                            color: Theme.text-secondary;
+                            font-size: 14px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+
+            // Centerpiece Breathing Orbital Halo + Immutable User Brand Logo (`logo_nobg.webp`)
+            VerticalLayout {
+                vertical-stretch: 1;
+                alignment: center;
+                spacing: 12px;
+
+                HorizontalLayout {
+                    alignment: center;
+
+                    Rectangle {
+                        width: 124px;
+                        height: 124px;
+                        background: transparent;
+
+                        // Outer breathing palette-tinted orbital ring
+                        Rectangle {
+                            x: 0px;
+                            y: 0px;
+                            width: 124px;
+                            height: 124px;
+                            border-radius: 62px;
+                            border-width: 1px;
+                            border-color: root.ui-state == "error" ? Theme.status-danger
+                                : root.ui-state == "populated" ? Theme.status-success
+                                : Theme.border-active;
+                            background: root.ui-state == "error" ? Theme.tint-danger
+                                : root.ui-state == "populated" ? Theme.tint-success
+                                : Theme.tint-cyan;
+                            animate background, border-color { duration: 320ms; easing: ease-in-out; }
+                            opacity: root.ui-state == "error" ? 0.55 : (0.45 + 0.55 * root.halo-pulse);
+                        }
+
+                        // Inner crisp medallion backing the immutable logo cleanly on both dark & light themes
+                        Rectangle {
+                            x: 11px;
+                            y: 11px;
+                            width: 102px;
+                            height: 102px;
+                            border-radius: 51px;
+                            border-width: 1.5px;
+                            border-color: root.ui-state == "error" ? Theme.status-danger
+                                : root.ui-state == "populated" ? Theme.status-success
+                                : Theme.border-active;
+                            background: Theme.dark-mode ? Theme.bg-brand-midnight : Theme.bg-surface;
+                            animate background, border-color { duration: 320ms; easing: ease-in-out; }
+
+                            Image {
+                                source: BrandMedia.logo-nobg;
+                                width: 76px;
+                                height: 76px;
+                                x: 13px;
+                                y: 13px;
+                                image-fit: contain;
+                            }
+                        }
+                    }
+                }
+
+                // Editorial Brand Wordmark & Subtitle
+                VerticalLayout {
+                    spacing: 4px;
+                    Text {
+                        text: @tr("A X I O N");
+                        color: Theme.text-primary;
+                        font-family: Theme.font-ui;
+                        font-size: 24px;
+                        font-weight: 700;
+                        letter-spacing: 3px;
+                        horizontal-alignment: center;
+                    }
+                    Text {
+                        text: @tr("Native Autonomous Multi-Domain AI");
+                        color: Theme.text-secondary;
+                        font-family: Theme.font-ui;
+                        font-size: 12px;
+                        horizontal-alignment: center;
+                    }
+                }
+            }
+
+            // Animated Boot Progress Bar + 4 Live Milestone Pills
+            if root.ui-state != "error" : VerticalLayout {
+                spacing: 9px;
+
+                HorizontalLayout {
+                    alignment: space-between;
+                    spacing: 10px;
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.status-label;
+                        color: Theme.text-secondary;
+                        font-family: Theme.font-mono;
+                        font-size: 10.5px;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        text: root.progress-pct + "%";
+                        color: root.ui-state == "populated" ? Theme.status-success : Theme.accent-cyan;
+                        font-family: Theme.font-mono;
+                        font-size: 10.5px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                }
+
+                // Smooth Palette-Gradient Progress Track with animated width & leading glow tip
+                Rectangle {
+                    height: 6px;
+                    border-radius: 3px;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    background: Theme.bg-surface-deep;
+                    animate background, border-color { duration: 320ms; easing: ease-in-out; }
+                    clip: true;
+
+                    fill-bar := Rectangle {
+                        x: 0px;
+                        y: 0px;
+                        height: 100%;
+                        width: parent.width * max(0.0, min(1.0, root.progress-ratio));
+                        animate width { duration: 220ms; easing: ease-out; }
+                        border-radius: 3px;
+                        background: root.ui-state == "populated" ? Theme.status-success : Theme.brand-gradient;
+
+                        // Specular palette-accent leading tip while loading
+                        if root.ui-state == "loading" && fill-bar.width > 16px : Rectangle {
+                            x: fill-bar.width - 14px;
+                            y: 0px;
+                            width: 14px;
+                            height: 100%;
+                            border-radius: 3px;
+                            background: Theme.accent-cyan;
+                            opacity: 0.75 + 0.25 * root.halo-pulse;
+                        }
+                    }
+                }
+
+                // 4 Live Boot Milestone Status Pills
+                HorizontalLayout {
+                    spacing: 8px;
+
+                    for milestone[idx] in ["Storage", "Keychain", "CodeGraph", "Harness"] : Rectangle {
+                        horizontal-stretch: 1;
+                        height: 28px;
+                        border-radius: 7px;
+                        border-width: 1px;
+                        border-color: ((idx + 1) < root.step-index || root.ui-state == "populated") ? Theme.status-success
+                            : (idx + 1) == root.step-index ? Theme.border-active
+                            : Theme.border-subtle;
+                        background: ((idx + 1) < root.step-index || root.ui-state == "populated") ? Theme.tint-success
+                            : (idx + 1) == root.step-index ? Theme.tint-cyan
+                            : Theme.bg-surface;
+                        animate background, border-color { duration: 240ms; easing: ease-out; }
+
+                        HorizontalLayout {
+                            padding-left: 8px;
+                            padding-right: 8px;
+                            spacing: 6px;
+                            alignment: center;
+
+                            if (idx + 1) < root.step-index || root.ui-state == "populated" : VerticalLayout {
+                                alignment: center;
+                                Image {
+                                    source: Icons.status-check;
+                                    width: 12px;
+                                    height: 12px;
+                                    colorize: Theme.status-success;
+                                }
+                            }
+
+                            if !((idx + 1) < root.step-index || root.ui-state == "populated") : VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 6px;
+                                    height: 6px;
+                                    border-radius: 3px;
+                                    background: (idx + 1) == root.step-index ? Theme.accent-cyan : Theme.text-muted;
+                                    opacity: (idx + 1) == root.step-index ? (0.55 + 0.45 * root.halo-pulse) : 0.45;
+                                }
+                            }
+
+                            Text {
+                                text: milestone;
+                                color: ((idx + 1) <= root.step-index || root.ui-state == "populated") ? Theme.text-primary : Theme.text-muted;
+                                font-family: Theme.font-mono;
+                                font-size: 10px;
+                                font-weight: (idx + 1) == root.step-index ? 600 : 500;
+                                overflow: elide;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Explicit Error Recovery Drawer (`AXION_ERR_STORAGE_OPEN` / `AXION_ERR_STORAGE_CORRUPT`).
+            if root.ui-state == "error" : Rectangle {
+                border-radius: Theme.radius-md;
+                border-width: 1px;
+                border-color: Theme.status-danger;
+                background: Theme.bg-surface;
+                animate background, border-color { duration: 320ms; easing: ease-in-out; }
+
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        StatusBadge {
+                            status: "error";
+                            label: root.error-code;
+                        }
+                        Text {
+                            horizontal-stretch: 1;
+                            text: root.error-message;
+                            color: Theme.text-primary;
+                            font-family: Theme.font-ui;
+                            font-size: 12px;
+                            overflow: elide;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    Text {
+                        text: root.error-remediation;
+                        color: Theme.text-secondary;
+                        font-family: Theme.font-ui;
+                        font-size: 11px;
+                        wrap: word-wrap;
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: end;
+
+                        AxionButton {
+                            label: @tr("Restore Savepoint");
+                            variant: "secondary";
+                            clicked => { root.restore-savepoint(); }
+                        }
+                        AxionButton {
+                            label: @tr("Open Logs");
+                            variant: "ghost";
+                            clicked => { root.open-logs(); }
+                        }
+                        AxionButton {
+                            label: @tr("Retry");
+                            variant: "primary";
+                            clicked => { root.retry-boot(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
