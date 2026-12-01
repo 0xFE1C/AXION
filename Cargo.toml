@@ -18,14 +18,14 @@ edition = "2024"
 license = "Apache-2.0"
 
 [workspace.dependencies]
-axion-storage = { path = "crates/axion-storage" }
-axion-providers = { path = "crates/axion-providers" }
-axion-codegraph = { path = "crates/axion-codegraph" }
-axion-runtime-browser = { path = "crates/axion-runtime-browser" }
-axion-runtime-mobile = { path = "crates/axion-runtime-mobile" }
-axion-runtime-desktop = { path = "crates/axion-runtime-desktop" }
-axion-runtime-office = { path = "crates/axion-runtime-office" }
-axion-core = { path = "crates/axion-core" }
+axion-storage = { version = "1.0.0", path = "crates/axion-storage" }
+axion-providers = { version = "1.0.0", path = "crates/axion-providers" }
+axion-codegraph = { version = "1.0.0", path = "crates/axion-codegraph" }
+axion-runtime-browser = { version = "1.0.0", path = "crates/axion-runtime-browser" }
+axion-runtime-mobile = { version = "1.0.0", path = "crates/axion-runtime-mobile" }
+axion-runtime-desktop = { version = "1.0.0", path = "crates/axion-runtime-desktop" }
+axion-runtime-office = { version = "1.0.0", path = "crates/axion-runtime-office" }
+axion-core = { version = "1.0.0", path = "crates/axion-core" }
 
 redb = "2.6"
 slint = "1.19"
