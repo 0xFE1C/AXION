@@ -501,10 +501,13 @@ dependencies = [
 name = "axion-providers"
 version = "1.0.0"
 dependencies = [
+ "axion-core",
  "axion-storage",
+ "base64 0.22.1",
  "futures-util",
  "keyring",
  "reqwest",
+ "ring",
  "serde",
  "serde_json",
  "tempfile",

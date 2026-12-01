@@ -4742,7 +4742,7 @@
       "depends_on": [
         "004"
       ],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/022-custom-adapters/spec.md",
       "requirements": [
         {
@@ -4836,7 +4836,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-022-01, AC-022-02, AC-022-03, AC-022-04",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-022-01",
@@ -4852,7 +4852,7 @@
           "blocked_by": [
             "TASK-022-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-022-01",
@@ -4867,7 +4867,7 @@
           "blocked_by": [
             "TASK-022-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-022-01",
@@ -4883,7 +4883,7 @@
             "TASK-022-02",
             "TASK-022-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-022-01",
@@ -4899,7 +4899,7 @@
           "blocked_by": [
             "TASK-022-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-022-01",

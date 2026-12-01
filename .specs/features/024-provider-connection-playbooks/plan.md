@@ -1,55 +1,31 @@
-# Plan - Feature 024 - Provider Connection Playbooks
+# Implementation Plan - Feature 024 - Provider Connection Playbooks
 
-Status: **Draft (CR-001)**. Plan becomes normative at the delta G3 review.
-Milestone: M3 · Spec: [spec.md](spec.md) · Tasks: [tasks.md](tasks.md)
+Status: **Active (M3)** · Last updated: 2026-12-01
+Spec: [spec.md](spec.md) · Tasks: [tasks.md](tasks.md) · ADRs: [ADR-0007](../../decisions/ADR-0007-subscription-ladder-fingerprints.md), [ADR-0021](../../decisions/ADR-0021-capability-file.md), [ADR-0026](../../decisions/ADR-0026-remove-l6-l7.md)
 
-## 1. Summary and approach
-One static playbook per provider under `.specs/plan/providers/`, validated by a doc test and consumed by
-the Connection Center through a playbook registry. Runtime constants (endpoints, headers, selectors)
-are delivered by the signed capability file; the playbook is the human/agent readable runbook.
+## 1. Summary and Approach
 
-## 2. Constitution check
-| Article | Pass | Notes |
+All nine static provider playbooks under [`.specs/plan/providers/`](../../plan/providers/README.md) are parsed, validated, secret-scanned, and surfaced to the Connection Center UI via `PlaybookRegistry` in `crates/axion-providers/src/playbooks.rs`, version-pinned to the signed [`CapabilityFile`](../../decisions/ADR-0021-capability-file.md).
+
+## 2. Components
+
+- **`PlaybookRegistry` (`crates/axion-providers/src/playbooks.rs`):**
+  - Loads all 9 playbooks (`openai-chatgpt`, `anthropic-claude`, `google-gemini-antigravity`, `github-copilot`, `openrouter`, `token-harbor`, `ollama`, `kimi-moonshot`, `zai-glm`).
+  - Validates required sections (products, L0–L5 table, credential locations, verification, fallback, disclosure, primary sources with access dates).
+  - Enforces `ADR-0026` permanent exclusion: scans every playbook to verify zero cookie, `localStorage`-token, `storageState`, or L6/L7 supported paths exist, Antigravity is labeled ACP/L3-only (token extraction prohibited), and Kimi/Z.ai are labeled supported but not release-blocking in v1 (`AC-024-02`, `AC-024-05`, `AC-024-06`, `AC-024-07`).
+  - Runs secret scan over all playbook text (`AC-024-04`, `NFR-024-03`).
+  - Provides bounded `< 60 s` verification runner (`NFR-024-02`) and Moonshot/Kimi + Z.ai/GLM contract fixture streaming tests (`AC-024-03`).
+- **Connection Center UI (`ui/SettingsView.slint`, `ui/app.slint`):**
+  - Renders playbook status badge, release-blocking vs non-blocking label, last-verified date, instructions card, try-next-level action, and wire-it-yourself shortcut (`REQ-024-05`).
+
+## 3. Test Mapping (`test-plan.json`)
+
+| Test ID | AC | Verification File & Test Function |
 | --- | --- | --- |
-| I Product | pending | User-controlled connection |
-| II Architecture | pending | Playbook registry behind a port |
-| III Security | pending | No secrets in playbooks; disclosure |
-| IV Connectivity | pass | Ladder and equal levels |
-| V Quality | pending | Doc test + fixtures |
-| VI Supply chain | pending | Sources and licenses |
-| VII UX | pending | Connection Center render |
-| VIII Governance | pass | CR-001 recorded |
-
-## 3. Architecture and components
-- `PlaybookRegistry`: loads provider playbooks and exposes status/last-verified.
-- `ConnectionCenterView`: renders the matrix, instructions card, try-next, wire-it-yourself.
-- `VerificationRunner`: runs a level's verification step with a timeout.
-- `CapabilityFile`: carries runtime constants; playbooks reference them.
-
-## 4. Data model and storage
-See [data-model.md](data-model.md). No secrets; metadata only.
-
-## 5. Contracts
-See [contracts/README.md](contracts/README.md). Playbook schema, registry, verification result.
-
-## 6. Key decisions
-ADR-0007 (ladder), ADR-0021 (capability file), ADR-0023 (shim), ADR-0024 (custom adapters).
-
-## 7. Test strategy
-Doc test for required sections, secret scan, contract fixtures for Moonshot/GLM, UI test for the
-Connection Center, freshness check in the release checklist.
-
-## 8. Fallback implementations and degradation behavior
-Per spec section 8; unknown steps are explicit; API-only or web-only paths remain.
-
-## 9. Security and threat notes
-Untrusted provider content; keychain-only secrets; disclosure before non-official levels.
-
-## 10. Rollout, migration, rollback
-Static playbooks ship with the app; capability-file updates can change constants without a release.
-
-## 11. Risks and mitigations
-Vendor UI/API changes; region differences; ToS; stale docs. Re-verify within 30 days; capability file.
-
-## 12. Research references
-R03, R03a (Kimi/Z.ai), provider-compliance, official provider docs.
+| `TST-024-01` | `AC-024-01` | `crates/axion-providers/tests/provider_playbooks_acceptance.rs::tst_024_01_all_playbooks_have_required_sections_and_l0_l5_matrix` |
+| `TST-024-02` | `AC-024-02` | `crates/axion-providers/tests/provider_playbooks_acceptance.rs::tst_024_02_kimi_and_zai_only_api_device_cli_exclude_cookies` |
+| `TST-024-03` | `AC-024-03` | `crates/axion-providers/tests/provider_playbooks_acceptance.rs::tst_024_03_moonshot_and_glm_fixtures_stream_normalized_events` |
+| `TST-024-04` | `AC-024-04` | `crates/axion-providers/tests/provider_playbooks_acceptance.rs::tst_024_04_playbooks_pass_secret_scan` |
+| `TST-024-05` | `AC-024-05` | `crates/axion-app/tests/connection_center_ui.rs::tst_024_05_connection_center_renders_release_list_and_nonblocking_kimi_zai` |
+| `TST-024-06` | `AC-024-06` | `crates/axion-providers/tests/provider_playbooks_acceptance.rs::tst_024_06_antigravity_and_zai_label_prohibited_and_compliant_paths` |
+| `TST-024-07` | `AC-024-07` | `crates/axion-providers/tests/provider_playbooks_acceptance.rs::tst_024_07_zero_cookie_jwt_storagestate_or_l6_l7_across_all_playbooks` |

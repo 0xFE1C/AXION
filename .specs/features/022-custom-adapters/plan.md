@@ -1,70 +1,22 @@
-# Plan - Feature 022 - Custom adapters
+# Implementation Plan - Feature 022 - Custom Adapters
 
-Status: **Not authored** (Phase 3; G3 approval required). This file states HOW once research and spikes close.
-Milestone: M3 · Spec: [spec.md](spec.md) · Tasks: [tasks.md](tasks.md)
+Status: **Active (M3)** · Last updated: 2026-12-01
+Spec: [spec.md](spec.md) · Tasks: [tasks.md](tasks.md) · ADR: [ADR-0024](../../decisions/ADR-0024-custom-adapter-format.md)
 
-## 1. Summary and approach
+## 1. Architecture & Components
 
-Pending G3. Approach must satisfy every AC and the blocked paths in spec §8.
+- `crates/axion-providers/src/custom_adapter.rs`:
+  - `CustomAdapterDefinition`: declarative JSON schema (`version`, `provider_id`, `display_name`, `base_url`, `method`, `header_templates`, `body_template`, `response_text_path`, `stream_event_text_path`, `stream_done_sentinel`, `secret_ref`, `timeout_ms`). Zero arbitrary code execution (`NFR-022-02`).
+  - Bounded template & path evaluator (`evaluate_body_template`, `evaluate_headers`, `extract_json_path`) enforcing maximum recursion depth (`16`), output size (`64 KiB`), and safe passthrough fallback if an unsupported transform is supplied (`ADR-0024`).
+  - `export_json_redacted` / `import_json_validated`: strips any accidental inline secrets, reports removed keys (`REQ-022-02` §8, `NFR-022-01`), and prevents invalid adapters from crashing the gateway (`NFR-022-03`).
+  - `prefill_wire_it_yourself(provider_id)`: returns the last-known-good declarative template for broken built-in providers (OpenAI, Anthropic, Gemini, Kimi/Moonshot, Z.ai/GLM, OpenRouter, Ollama) or closest template + docs link (`REQ-022-03` §8).
+  - `CustomAdapterEngine`: persists definitions in `AxionStore` (`TABLE_META`, zero secrets), executes live streaming tests with bounded timeouts (`NFR-022-04`) naming the exact failing step (`validate`, `build_request`, `connect`, `http_status`, `stream_parse`, `response_map`), and streams turns cleanly across restarts (`AC-022-04`).
 
-## 2. Constitution check
+## 2. Test Mapping (`test-plan.json`)
 
-| Article | Pass | Notes |
+| Test ID | AC | Verification File & Test Function |
 | --- | --- | --- |
-| I Product | pending | To be justified at G3 |
-| II Architecture | pending | To be justified at G3 |
-| III Security | pending | To be justified at G3 |
-| IV Connectivity | pending | To be justified at G3 |
-| V Quality | pending | To be justified at G3 |
-| VI Supply chain | pending | To be justified at G3 |
-| VII UX | pending | To be justified at G3 |
-| VIII Governance | pending | To be justified at G3 |
-
-## 3. Architecture and components
-
-Pending G3. Expected contracts:
-
-- AdapterEngine: validate, run, export/import.
-- Template evaluator.
-- LiveTest.
-
-## 4. Data model and storage
-
-Adapter definition (base URL, method, header template, body transform, response mapping), version, last known good template.
-
-See [data-model.md](data-model.md) for the draft entity list.
-
-## 5. Contracts
-
-See [contracts/README.md](contracts/README.md). Traits, events, schemas, and protocol versions are fixed at G3.
-
-## 6. Key decisions (ADR links)
-
-- [ADR-0001 license](../../decisions/ADR-0001-license.md) (ratified at G0).
-- [ADR-0002 crate layout](../../decisions/ADR-0002-crate-layout.md) (proposed).
-- Feature-specific ADRs are listed in the research plan and created at G3.
-
-## 7. Test strategy
-
-Unit, contract, integration, end-to-end, UI snapshot, performance, and accessibility layers per [test-strategy.md](../../quality/test-strategy.md). Every AC has a named test.
-
-## 8. Fallback implementations and degradation behavior
-
-Every port has a preferred and a boring fallback. The per-requirement fallback table is spec §8; implementation detail lands here at G3.
-
-## 9. Security and threat notes
-
-Threat-model review is required before G3 approval. Untrusted content never gains user authority; secrets stay in the keychain.
-
-## 10. Rollout, migration, rollback
-
-Feature flag or gated milestone; no silent data migration. Storage migrations require a backup (REQ-003-01).
-
-## 11. Risks and mitigations
-
-See the research plan risk table and the baseline audit. Add feature-specific risks at G3.
-
-## 12. Research references
-
-- [Research plan](../../research/research-plan.md) · [Provider map](../../research/provider-compliance.md)
-- Prior inputs: [docs/research](../../../docs/research/) (Indonesian, 2026-11-30).
+| `TST-022-01` | `AC-022-01` | `crates/axion-providers/tests/custom_adapters_acceptance.rs::tst_022_01_custom_adapter_live_test_streams_and_names_failing_step` |
+| `TST-022-02` | `AC-022-02` | `crates/axion-providers/tests/custom_adapters_acceptance.rs::tst_022_02_custom_adapter_export_strips_secrets_and_roundtrips` |
+| `TST-022-03` | `AC-022-03` | `crates/axion-providers/tests/custom_adapters_acceptance.rs::tst_022_03_broken_builtin_prefills_last_known_good_template` |
+| `TST-022-04` | `AC-022-04` | `crates/axion-providers/tests/custom_adapters_acceptance.rs::tst_022_04_custom_adapter_persists_and_streams_across_restart` |

@@ -512,6 +512,11 @@ fn redact_kv_prefix(input: &str, key_lower: &str) -> String {
         if lower[i..].starts_with(key_lower) {
             result.push_str(&input[i..i + key_lower.len()]);
             i += key_lower.len();
+            if input[i..].starts_with("[REDACTED]") {
+                result.push_str("[REDACTED]");
+                i += "[REDACTED]".len();
+                continue;
+            }
             let mut end = i;
             while end < bytes.len()
                 && !matches!(
@@ -544,6 +549,11 @@ fn redact_after_marker(input: &str, marker: &str) -> String {
         if input[i..].starts_with(marker) {
             result.push_str(marker);
             i += marker.len();
+            if input[i..].starts_with("[REDACTED]") {
+                result.push_str("[REDACTED]");
+                i += "[REDACTED]".len();
+                continue;
+            }
             let mut end = i;
             while end < bytes.len()
                 && !matches!(

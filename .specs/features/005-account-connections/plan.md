@@ -1,72 +1,36 @@
-# Plan - Feature 005 - Account connections and subscription modes
+# Implementation Plan - Feature 005 - Account Connections and Subscription Modes
 
-Status: **Not authored** (Phase 3; G3 approval required). This file states HOW once research and spikes close.
-Milestone: M3 · Spec: [spec.md](spec.md) · Tasks: [tasks.md](tasks.md)
+Status: **Active (M3)** · Last updated: 2026-12-01
+Spec: [spec.md](spec.md) · Tasks: [tasks.md](tasks.md) · ADRs: [ADR-0007](../../decisions/ADR-0007-subscription-ladder-fingerprints.md), [ADR-0020](../../decisions/ADR-0020-secrets-vault.md), [ADR-0021](../../decisions/ADR-0021-capability-file.md), [ADR-0022](../../decisions/ADR-0022-multi-account-rotation.md), [ADR-0026](../../decisions/ADR-0026-remove-l6-l7.md)
 
-## 1. Summary and approach
+## 1. Architecture & Components
 
-Pending G3. Approach must satisfy every AC and the blocked paths in spec §8.
+- **Signed Capability File (`crates/axion-providers/src/capability_file.rs`, ADR-0021):**
+  - Canonical JSON `CapabilityFile` (`schema_version`, `revision`, `issued_at_unix`, `expires_at_unix`, per-provider L0–L5 configs, OAuth PKCE constants, versioned request fingerprint templates). Contains strictly zero L6/L7 or shim entries (`ADR-0026`).
+  - Ed25519 signature verification via `ring::signature::ED25519`, monotonic revision downgrade protection, expiry detection, `redb` last-verified cache, and compiled-in defaults fallback.
+- **Connection Ladder, Rotation, Diagnostics & Vault (`crates/axion-providers/src/connections.rs`):**
+  - `ConnectionLevel`: `L0OfficialOAuth`, `L1OfficialApiKey`, `L2ManualCapture`, `L3CliSubprocess`, `L4PkceOAuth`, `L5ReadOnlyReuse`. L6/L7 permanently excluded with explicit ADR-0026 explanation (`REQ-005-11`).
+  - `ConnectionCenterManager`:
+    - Lists all providers and supported L0–L5 levels with status badge, source link, last-verified date, and health state (`REQ-005-01`).
+    - Automatic `< 2 s` fallback (`NFR-005-01`) across healthy levels preserving transcript and tool history (`REQ-005-02`), queueing turns + offering local-model continuation if every level fails (`REQ-005-02` §8).
+    - Strictly read-only L5 source-store import (`NFR-005-02`, verified byte-identical before/after via `blake3`) with re-read on rotation (`REQ-005-03`).
+    - Guided L2 manual capture with per-provider instructions, strict format validation, loopback verification (`< 60 s`), and `save and retry` fallback when validation endpoint is down (`REQ-005-04`).
+    - L4 PKCE OAuth (`S256` challenge via `ring::digest::SHA256` + `base64` URL-safe-no-pad, `127.0.0.1` loopback redirect, capability-file constants; `REQ-005-05`).
+    - Versioned request fingerprint application & redacted logging with fragile last-known-good fallback (`REQ-005-06`).
+    - Multi-account pool (`2..=5` accounts per provider), **hard-quota-only automatic rotation** (transient HTTP `429` never rotates; `ADR-0022`, G2), per-session account pinning, and visible serving-account indicator (`REQ-005-07`).
+    - 7-step auth diagnostics (`token_validity`, `expiry`, `endpoint`, `fingerprint`, `quota`, `provider_status`, `bot_challenge`) with timestamps, failing step, next attempt, and offline stale cache (`REQ-005-08`).
+    - Mandatory plain-language disclosure before enabling any non-official level, audit-logged, refusing headless enablement when disclosure cannot be shown (`REQ-005-09`).
+    - Keychain-only token storage with session-only memory fallback + visible warning when keychain is unavailable, logout revocation, `invalid_grant` forced re-login, and full secret redaction (`REQ-005-10`, `NFR-005-03`).
+    - Opt-in inspectable health probe dashboard (`manual` mode when disabled for privacy) that demotes failing levels automatically (`REQ-005-12`, `NFR-005-04`).
+- **Connection Center UI (`ui/SettingsView.slint`, `ui/app.slint`):**
+  - Renders provider L0–L5 ladder matrix, health dashboard, serving-account indicator, mandatory disclosure card, manual-capture paste box, try-next-level, and wire-it-yourself trigger.
 
-## 2. Constitution check
+## 2. Verification & S-09 Scope Boundary
 
-| Article | Pass | Notes |
+All M3 tests execute deterministically against local loopback HTTP/SSE servers, recorded fixtures, and mock vaults — **zero live vendor credentials or real provider logins are used**. Live vendor S-09 smoke checks remain explicitly gated on owner-provided test credentials.
+
+## 3. Test Mapping (`test-plan.json`)
+
+| Test ID | AC | Verification File & Test Function |
 | --- | --- | --- |
-| I Product | pending | To be justified at G3 |
-| II Architecture | pending | To be justified at G3 |
-| III Security | pending | To be justified at G3 |
-| IV Connectivity | pending | To be justified at G3 |
-| V Quality | pending | To be justified at G3 |
-| VI Supply chain | pending | To be justified at G3 |
-| VII UX | pending | To be justified at G3 |
-| VIII Governance | pending | To be justified at G3 |
-
-## 3. Architecture and components
-
-Pending G3. Expected contracts:
-
-- AuthResolver: credential for (provider, account, level).
-- LevelProbe: run diagnostics.
-- CredentialStore (keychain).
-- Capability-file schema with signature and offline fallback.
-- Disclosure record.
-
-## 4. Data model and storage
-
-accounts (no secrets), auth_level_health, probe_log, capability_file cache, account_pin per session, disclosure acknowledgements (audit log).
-
-See [data-model.md](data-model.md) for the draft entity list.
-
-## 5. Contracts
-
-See [contracts/README.md](contracts/README.md). Traits, events, schemas, and protocol versions are fixed at G3.
-
-## 6. Key decisions (ADR links)
-
-- [ADR-0001 license](../../decisions/ADR-0001-license.md) (ratified at G0).
-- [ADR-0002 crate layout](../../decisions/ADR-0002-crate-layout.md) (proposed).
-- Feature-specific ADRs are listed in the research plan and created at G3.
-
-## 7. Test strategy
-
-Unit, contract, integration, end-to-end, UI snapshot, performance, and accessibility layers per [test-strategy.md](../../quality/test-strategy.md). Every AC has a named test.
-
-## 8. Fallback implementations and degradation behavior
-
-Every port has a preferred and a boring fallback. The per-requirement fallback table is spec §8; implementation detail lands here at G3.
-
-## 9. Security and threat notes
-
-Threat-model review is required before G3 approval. Untrusted content never gains user authority; secrets stay in the keychain.
-
-## 10. Rollout, migration, rollback
-
-Feature flag or gated milestone; no silent data migration. Storage migrations require a backup (REQ-003-01).
-
-## 11. Risks and mitigations
-
-See the research plan risk table and the baseline audit. Add feature-specific risks at G3.
-
-## 12. Research references
-
-- [Research plan](../../research/research-plan.md) · [Provider map](../../research/provider-compliance.md)
-- Prior inputs: [docs/research](../../../docs/research/) (Indonesian, 2026-11-30).
+| `TST-005-01`..`17` | `AC-005-01`..`17` | `crates/axion-providers/tests/account_connections_acceptance.rs::tst_005_01`..`tst_005_17` |

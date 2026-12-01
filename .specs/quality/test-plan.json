@@ -1188,40 +1188,40 @@
       "feature": "022",
       "ac": "AC-022-01",
       "tier": "integration",
-      "planned_path": "tests/features/022-custom-adapters/TST-022-01.rs",
+      "planned_path": "crates/axion-providers/tests/custom_adapters_acceptance.rs",
       "fixture": "custom adapter streaming + restart",
-      "command": "cargo test --workspace tst_022_01",
-      "status": "planned"
+      "command": "cargo test -p axion-providers --test custom_adapters_acceptance tst_022_01",
+      "status": "passing"
     },
     {
       "id": "TST-022-02",
       "feature": "022",
       "ac": "AC-022-02",
       "tier": "integration",
-      "planned_path": "tests/features/022-custom-adapters/TST-022-02.rs",
+      "planned_path": "crates/axion-providers/tests/custom_adapters_acceptance.rs",
       "fixture": "custom adapter streaming + restart",
-      "command": "cargo test --workspace tst_022_02",
-      "status": "planned"
+      "command": "cargo test -p axion-providers --test custom_adapters_acceptance tst_022_02",
+      "status": "passing"
     },
     {
       "id": "TST-022-03",
       "feature": "022",
       "ac": "AC-022-03",
       "tier": "integration",
-      "planned_path": "tests/features/022-custom-adapters/TST-022-03.rs",
+      "planned_path": "crates/axion-providers/tests/custom_adapters_acceptance.rs",
       "fixture": "custom adapter streaming + restart",
-      "command": "cargo test --workspace tst_022_03",
-      "status": "planned"
+      "command": "cargo test -p axion-providers --test custom_adapters_acceptance tst_022_03",
+      "status": "passing"
     },
     {
       "id": "TST-022-04",
       "feature": "022",
       "ac": "AC-022-04",
       "tier": "integration",
-      "planned_path": "tests/features/022-custom-adapters/TST-022-04.rs",
+      "planned_path": "crates/axion-providers/tests/custom_adapters_acceptance.rs",
       "fixture": "restart persistence test",
-      "command": "cargo test --workspace tst_022_04",
-      "status": "planned"
+      "command": "cargo test -p axion-providers --test custom_adapters_acceptance tst_022_04",
+      "status": "passing"
     },
     {
       "id": "TST-023-01",

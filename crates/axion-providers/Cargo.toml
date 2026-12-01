@@ -8,10 +8,13 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+axion-core.workspace = true
 axion-storage.workspace = true
+base64 = "0.22"
 futures-util.workspace = true
 keyring.workspace = true
 reqwest.workspace = true
+ring = "0.17"
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

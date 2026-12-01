@@ -1,0 +1,20 @@
+=== Feature 022 Custom Adapters Verification ===
+2026-12-01T12:09:51Z
+    Checking axion-core v1.0.0 (/home/felix/MyProject/AXION/crates/axion-core)
+    Checking axion-storage v1.0.0 (/home/felix/MyProject/AXION/crates/axion-storage)
+    Checking axion-providers v1.0.0 (/home/felix/MyProject/AXION/crates/axion-providers)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.08s
+   Compiling axion-core v1.0.0 (/home/felix/MyProject/AXION/crates/axion-core)
+   Compiling axion-storage v1.0.0 (/home/felix/MyProject/AXION/crates/axion-storage)
+   Compiling axion-providers v1.0.0 (/home/felix/MyProject/AXION/crates/axion-providers)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.74s
+     Running tests/custom_adapters_acceptance.rs (target/debug/build/axion-providers/850e4d94311edc46/out/custom_adapters_acceptance-850e4d94311edc46)
+
+running 4 tests
+test tst_022_03_broken_builtin_prefills_last_known_good_template ... ok
+test tst_022_02_custom_adapter_export_strips_secrets_and_roundtrips ... ok
+test tst_022_01_custom_adapter_live_test_streams_and_names_failing_step ... ok
+test tst_022_04_custom_adapter_persists_and_streams_across_restart ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+

@@ -7,6 +7,7 @@
 pub mod accounting;
 pub mod anthropic;
 pub mod capabilities;
+pub mod custom_adapter;
 pub mod gateway;
 pub mod gemini;
 pub mod handoff;
@@ -71,6 +72,10 @@ pub enum ProviderError {
     /// Requested feature unsupported by selected model (`AXION_ERR_GW_CAPABILITY_MISSING`).
     #[error("model capability missing: {0}")]
     CapabilityMissing(String),
+
+    /// Declarative configuration, adapter template, or capability file rejected (`AXION_ERR_GW_INVALID_CONFIG`).
+    #[error("invalid provider configuration: {0}")]
+    InvalidConfig(String),
 }
 
 impl ProviderError {
@@ -86,6 +91,7 @@ impl ProviderError {
             Self::ProtocolMismatch(_) => "AXION_ERR_GW_PROTOCOL_MISMATCH",
             Self::Network(_) => "AXION_ERR_GW_NETWORK",
             Self::CapabilityMissing(_) => "AXION_ERR_GW_CAPABILITY_MISSING",
+            Self::InvalidConfig(_) => "AXION_ERR_GW_INVALID_CONFIG",
         }
     }
 
