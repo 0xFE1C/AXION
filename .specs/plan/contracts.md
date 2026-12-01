@@ -68,7 +68,6 @@ CapabilityFile {
   levels: { provider: [ { level, enabled, status, source, constants } ] },
   fingerprints: { provider: versioned_headers },
   browser: { chrome_for_testing_version, mirrors },
-  shim_rules: [ { id, version, endpoints, selectors, transforms } ],
   signature: Ed25519
 }
 ```
@@ -76,14 +75,13 @@ CapabilityFile {
 Rules: verify signature before use; reject a lower revision; invalid/expired files never replace a
 verified cache; offline uses cache then compiled-in defaults.
 
-## 6. Shim and adapter schemas
+## 6. Adapter schema
 
-- Shim rule: `id`, `provider`, `endpoints`, `request_headers`, `cookies`, `sse_selectors`, `transforms`,
   `challenge_selectors`. Data only; no code.
 - Custom adapter: `id`, `version`, `base_url`, `method`, `headers_template`, `body_template`,
   `response_map`, `stream_map`. Declarative and bounded; no secrets in exports.
-- Both are rejected on schema/signature failure with a specific error and a fallback to the last
-  known good definition.
+- Adapters are rejected on schema/signature failure with a specific error and a fallback to the last
+  known good definition. Severity: shim removed by ADR-0026.
 
 ## 7. Event and error codes
 

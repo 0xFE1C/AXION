@@ -1,6 +1,6 @@
 # Feature 021 - Connectivity shim
 
-Status: **Deferred (CR-002, 2026-12-01)** — cookie-web capture excluded (A-049); kept for reference only.
+Status: **Removed permanently (ADR-0026, 2026-12-01)** — the shim and cookie-web transport are gone; this folder is a historical tombstone with no active backlog items.
 Milestone: M3 · Depends on: 004 · Personas: P1, P4, P6
 Source: [seed §4.4](../../product/seed-package.md) · Research inputs: [research plan](../../research/research-plan.md)
 

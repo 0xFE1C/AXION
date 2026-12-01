@@ -90,10 +90,6 @@ Every functional requirement in the SDD. Source: seed section 4.4, refined in ea
 | REQ-019-01 | 019 voice-input | MUST | M10 | AC-019-01 |
 | REQ-020-01 | 020 packaging-updates-telemetry | MUST | M11 | AC-020-01 |
 | REQ-020-02 | 020 packaging-updates-telemetry | MUST | M11 | AC-020-02 |
-| REQ-021-01 | 021 connectivity-shim | MUST | M3 | AC-021-01 |
-| REQ-021-02 | 021 connectivity-shim | MUST | M3 | AC-021-02 |
-| REQ-021-03 | 021 connectivity-shim | MUST | M3 | AC-021-03 |
-| REQ-021-04 | 021 connectivity-shim | MUST | M3 | AC-021-04 |
 | REQ-022-01 | 022 custom-adapters | MUST | M3 | AC-022-01 |
 | REQ-022-02 | 022 custom-adapters | MUST | M3 | AC-022-02 |
 | REQ-022-03 | 022 custom-adapters | MUST | M3 | AC-022-03 |
@@ -193,10 +189,6 @@ Every functional requirement in the SDD. Source: seed section 4.4, refined in ea
 | NFR-020-02 | 020 | SBOM shipped. |
 | NFR-020-03 | 020 | No telemetry by default. |
 | NFR-020-04 | 020 | Rollback restores the previous version. |
-| NFR-021-01 | 021 | Loopback only. |
-| NFR-021-02 | 021 | No secret in rule files. |
-| NFR-021-03 | 021 | SSE re-framing latency within the S-10 budget. |
-| NFR-021-04 | 021 | Invalid rules never brick the shim. |
 | NFR-022-01 | 022 | No secrets in exports. |
 | NFR-022-02 | 022 | Template evaluation is declarative and bounded. |
 | NFR-022-03 | 022 | Invalid adapters cannot crash the gateway. |

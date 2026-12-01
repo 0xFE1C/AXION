@@ -35,7 +35,7 @@ capability-file signing key; automations and their permission profiles.
 | Credential reuse breaks the source app | User lockout | Read-only copy; refresh via provider endpoint; never write back; source-integrity test | AC-005-03 test |
 | Capability-file tampering / downgrade | Compromised routing | Ed25519 signature; revision monotonicity; last-good cache; audit | Signature/downgrade tests |
 | Update supply chain | Malicious binary | Signed manifest/artifact; notarization/Authenticode; rollback; manual fallback | Tampered-update test |
-| Shim local abuse | Local data theft / proxy abuse | Loopback-only; per-run bearer; keychain cookies; no public bind; rate limit | Shim auth tests (S-10) |
+| Shim local abuse (removed) | No longer applicable | L6/L7 removed by ADR-0026 | n/a |
 | Turn-queue replay/duplication | Duplicate effects | Idempotent turn ids; attempt ledger; backoff; user-visible state | S-11 network-pull test |
 | Agent-team cross-contamination | Wrong-code changes | Isolated worktrees; reviewed merges; per-agent budgets | Team demo; merge review |
 | Provider account restriction | User harm | Quota-only rotation; disclosure; L3 clean path; account health | Rotation tests; disclosure UI |

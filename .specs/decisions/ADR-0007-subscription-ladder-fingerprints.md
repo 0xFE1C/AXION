@@ -1,6 +1,6 @@
 # ADR-0007 — Subscription Ladder, Credential Reuse, and Fingerprint Registry
 
-Status: **Accepted (G0/G2 owner decisions)** · Date: 2026-12-01 · Deciders: engineering, product owner
+Status: **Accepted (G0/G2; amended by ADR-0026: L6/L7 removed)** · Date: 2026-12-01 · Deciders: engineering, product owner
 
 ## Context and decision drivers
 

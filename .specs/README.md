@@ -50,7 +50,7 @@ refactored under ADR-0002, not a justification to skip gates.
 
 **The SDD document set is complete through G4 (2026-12-01). M0 is not started; it begins only on an explicit owner instruction.**
 
-**CR-002 approved (2026-12-01):** cookie/localStorage/storageState capture and browser web transport are excluded (A-049); feature 021 is deferred; L6/L7 are not shipped in v1.
+**CR-002/ADR-0026 approved (2026-12-01):** cookie/localStorage/storageState capture and browser web transport are removed permanently; feature 021 is a tombstone; L6/L7 no longer exist.
 
 **CR-001 approved (2026-12-01):** feature 024 adds per-provider connection playbooks, including Kimi and Z.ai. Z.ai web is an owner-enabled unofficial level with disclosure, default off; the GLM API is the clean path.
 

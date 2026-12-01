@@ -1,6 +1,6 @@
 # ADR-0023 — Shim Architecture, Rule Format, and Threat Model
 
-Status: **Deferred (CR-002, 2026-12-01)** — not shipped in v1; cookie-web capture excluded (A-049)
+Status: **Superseded by ADR-0026 (removed permanently, 2026-12-01)**
 
 ## Context and decision drivers
 

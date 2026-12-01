@@ -2,7 +2,7 @@
 
 Generated from `backlog.json` on 2026-12-01. Source of truth: the backlog; this file is a view.
 
-Summary: **24 features, 104 requirements, 140 acceptance criteria, 121 tasks**. CR-002 marks feature 021 deferred and excludes cookie-web and L6/L7 transport.
+Summary: **24 features, 100 requirements, 134 acceptance criteria, 116 tasks**. ADR-0026 removes feature 021 (shim) and L6/L7 permanently.
 
 | Feature | REQ | Priority | Acceptance criteria | Tasks |
 | --- | --- | --- | --- | --- |
@@ -92,10 +92,6 @@ Summary: **24 features, 104 requirements, 140 acceptance criteria, 121 tasks**. 
 | 019 voice-input | REQ-019-01 | MUST | AC-019-01 | TASK-019-02, TASK-019-03 |
 | 020 packaging-updates-telemetry | REQ-020-01 | MUST | AC-020-01 | TASK-020-02, TASK-020-03 |
 | 020 packaging-updates-telemetry | REQ-020-02 | MUST | AC-020-02 | TASK-020-02, TASK-020-03 |
-| 021 connectivity-shim (deferred) | REQ-021-01 | MUST | AC-021-01 | TASK-021-02, TASK-021-03 |
-| 021 connectivity-shim (deferred) | REQ-021-02 | MUST | AC-021-02 | TASK-021-02, TASK-021-03 |
-| 021 connectivity-shim (deferred) | REQ-021-03 | MUST | AC-021-03 | TASK-021-02, TASK-021-03 |
-| 021 connectivity-shim (deferred) | REQ-021-04 | MUST | AC-021-04 | TASK-021-02, TASK-021-03 |
 | 022 custom-adapters | REQ-022-01 | MUST | AC-022-01 | TASK-022-02, TASK-022-03 |
 | 022 custom-adapters | REQ-022-02 | MUST | AC-022-02 | TASK-022-02, TASK-022-03 |
 | 022 custom-adapters | REQ-022-03 | MUST | AC-022-03 | TASK-022-02, TASK-022-03 |
@@ -115,4 +111,4 @@ Summary: **24 features, 104 requirements, 140 acceptance criteria, 121 tasks**. 
 
 - `xtask traceability` replaces this generated file at M0.
 - CI fails on an orphan requirement, an AC with no test, or a task with no requirement.
-- Deferred features (021) are blocked, not deleted.
+- Removed features (021) are tombstoned, not renumbered.

@@ -1,7 +1,7 @@
 # Provider Playbook — Z.ai / Zhipu GLM
 
 Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute@cc595e5; not live-tested by AXION) · Release: supported, not release-blocking; web unofficial, default off
-> **Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are excluded (A-049). L6 and L7 are not shipped in v1.
+> **Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are excluded (A-049). L6 and L7 are removed permanently (ADR-0026).
 
 
 ## 1. Products and accounts
@@ -11,7 +11,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 - Z.ai web (`chat.z.ai`); ZCode GUI.
 - Keys separated since 2026-10-16: Standard / Personal Coding / Team; key type determines billing.
 
-## 2. L0-L7 matrix
+## 2. L0-L5 matrix
 
 | Level | Technique | Status | Exact steps | Credential location | Endpoint/protocol | Verification | Fallback |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -21,8 +21,6 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 | L3 | Provider binary | `unknown` | ZCode is a GUI ADE; no CLI/ACP documented. | - | - | - | L2 |
 | L4 | Own OAuth client | `unknown` | None documented. | - | - | - | L2 |
 | L5 | Fingerprint | `n/a` | Do not present. | - | - | - | L2 |
-| L6 | Cookie/localStorage capture | `not supported (A-049)` | Excluded by owner; do not present. | - | - | - | L0/L2/L3 |
-| L7 | Browser transport | `not supported (A-049)` | No web transport in v1; use API/OAuth/device/CLI. | - | - | - | L0/L2/L3 |
 
 ### How to connect (manual capture)
 
@@ -52,7 +50,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 - Standard API stream; Anthropic Messages; OpenAI Responses; key-type error; web JWT (unofficial)
 
 ## 6. Open unknowns
-- Rate-limit tiers; `open.bigmodel.cn/api/paas/v4` base URL; ZCode headless mode; captcha requirements.
+- Rate-limit tiers; `open.bigmodel.cn/api/paas/v4` base URL; ZCode headless mode.
 
 ## 7. Sources (accessed 2026-12-01)
 - https://docs.z.ai/api-reference/introduction.md

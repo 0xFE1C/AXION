@@ -14,7 +14,7 @@ Legend: [P] can run in parallel · (REQ-..., AC-...) traceability
   - blocked by: TASK-024-02 · verify: fixture replay · status: pending
 
 ## Phase C - Fallback and degradation
-- [ ] TASK-024-04 Verify cookie capture and L6/L7 are excluded; implement API/device-flow paths  (REQ-024-03, REQ-024-04, REQ-024-07, AC-024-07)
+- [ ] TASK-024-04 Verify cookie capture and L6/L7 are removed; implement API/device-flow paths  (REQ-024-03, REQ-024-04, REQ-024-07, AC-024-07)
   - blocked by: TASK-024-02 · verify: shim/browser rule tests · status: pending
 
 ## Phase D - Integration and UI

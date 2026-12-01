@@ -12,8 +12,7 @@ Status labels: `official` · `tolerated` · `unofficial` · `fragile` · `untest
 Compliance is recorded and shown but never blocks a working level (Article IV.3); the owner decides
 the release stance.
 
-**Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, storageState capture, and browser
-web transport (L6/L7) are excluded in v1 (A-049). L6/L7 rows below are reference-only, not supported paths.
+**Owner decision ADR-0026 (2026-12-01):** L6 (shim) and L7 (browser transport) are removed permanently; cookie/localStorage/storageState capture is not supported. The map has no L6/L7 rows.
 
 ## Verified updates (2026-12-01)
 
@@ -43,8 +42,6 @@ Last verified: never live · Prior evidence: 2026-11-30, refreshed 2026-12-01 ·
 | L3 | Codex binary as subprocess (app-server) | `tolerated` (documented) | `openai/codex` app-server docs | unknown | JSON-RPC/JSONL; interrupt/steer/compact. |
 | L4 | Own OAuth client | `n/a` | — | — | Subsumed by SIWC dynamic registration. |
 | L5 | Client fingerprint matching | `fragile` | Codex headers/source | unknown | Versioned table (ADR-0007). |
-| L6 | Shim over chatgpt.com | `unofficial` | R03b | — | Cookie → Playwright storageState; headed Chrome/CDP; tunnel for tools; disclosure. |
-| L7 | Browser-driven transport | `fragile` | — | — | Slowest; survives while the web UI exists. |
 
 Preview restrictions: `store:false`, `stream:true`; rejects `max_output_tokens`, `temperature`,
 `previous_response_id`, `background`, hosted tools/MCP/file search/code interpreter/computer use.
@@ -61,8 +58,6 @@ Last verified: never live · Prior evidence: 2026-11-30, policy refreshed 2026-1
 | L3 | Unmodified Claude Code binary as subprocess | `tolerated` (clean path) | Claude compliance docs | unknown | Host the unmodified binary; no token routing. |
 | L4 | Own OAuth client | `untested` | — | — | Availability unlikely; verify. |
 | L5 | Fingerprint matching | `fragile` | Claude Code docs (READ-ONLY) | unknown | Versioned and server-gated. |
-| L6 | Shim over claude.ai | `unofficial` | R03b | — | Cookie + org `/api/organizations` + conversation endpoint; Cloudflare/TLS fingerprint; disclosure. |
-| L7 | Browser transport | `fragile` | — | — | Logged-in profile + DOM extraction. |
 
 Policy excerpt (paraphrase, access 2026-12-01): third parties may not offer Claude.ai login, collect
 or intermediate Claude.ai tokens, or route through subscription credentials; Agent SDK use requires
@@ -80,8 +75,6 @@ Last verified: never live · Prior evidence: 2026-11-30, refreshed 2026-12-01 ·
 | L3 | Gemini CLI with API key / Antigravity ACP | `tolerated` (documented) | Gemini CLI / Antigravity docs | unknown | Verify the current CLI surface. |
 | L4 | Own GCP OAuth client | `official` (documented) | Google OAuth native-app docs | unknown | Requires GCP project + consent screen. |
 | L5 | Fingerprint matching | `fragile` | Gemini CLI source/docs | unknown | Versioned headers. |
-| L6 | Shim over Gemini web | `fragile` | — | — | R14. |
-| L7 | Browser transport | `fragile` | — | — | — |
 
 ## Kimi / Moonshot AI
 
@@ -95,8 +88,6 @@ Last verified: never live · Evidence: R03a (2026-12-01) · Release: supported, 
 | L3 | `kimi acp` / `kimi -p` / `kimi web` | `tolerated` (documented) | R03a; Kimi Code CLI/ACP docs | ACP v1 stdio; stream-json; local REST/WS bearer. |
 | L4 | Own OAuth client | `unknown` | R03a | No public client registration documented. |
 | L5 | Fingerprint matching | `n/a` | R03a | Do not present. |
-| L6 | Shim over kimi.ai | `unofficial` | R03a/R03b; Kimi ToS 3.4(9) | Token from localStorage `access_token`/`kimi-auth`; Connect-RPC; third-party reference; disclosure. |
-| L7 | Browser transport | `unofficial` | R03a/R03b | Same; browser profile path. |
 
 ## Z.ai / Zhipu GLM
 
@@ -110,8 +101,6 @@ Last verified: never live · Evidence: R03a (2026-12-01) · Release: supported, 
 | L3 | Provider binary | `unknown` | R03a | ZCode is a GUI ADE; no CLI/ACP documented. |
 | L4 | Own OAuth client | `unknown` | R03a | None documented. |
 | L5 | Fingerprint matching | `n/a` | R03a | Do not present. |
-| L6 | Shim over chat.z.ai | `unofficial (ToS-prohibited)` | R03a/R03b; owner 2026-12-01 | JWT from localStorage `token`; userId from JWT; captcha; owner-enabled, default off. |
-| L7 | Browser transport | `unofficial (ToS-prohibited)` | R03a; owner 2026-12-01 | Same; owner-enabled only. |
 
 **Antigravity (R03a):** connect only via `agy acp`/`agy -p` (L3); extracting OAuth tokens/entitlements for direct third-party use is prohibited by ToS §6. The Gemini API key is a separate product, not an Antigravity entitlement.
 
@@ -127,8 +116,6 @@ Last verified: never live · Prior evidence: 2026-11-30, refreshed 2026-12-01 ·
 | L3 | Microsoft Copilot SDK (MIT) | `tolerated` (documented) | `copilot-sdk` Rust crate | unknown | In-process runtime has no isolation; wrap in a process/sandbox. |
 | L4 | GitHub App | `official` (documented) | GitHub App docs | unknown | App installation + user token flow. |
 | L5 | Fingerprint matching | `untested` | — | — | Verify. |
-| L6 | Shim | `n/a` | — | — | Prefer API/SDK paths. |
-| L7 | Browser transport | `fragile` | — | — | Last resort. |
 
 ## Ollama (local)
 

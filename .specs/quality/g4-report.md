@@ -66,4 +66,4 @@ green on three OSes, live theme switching, and a passing crash-recovery test.
 Feature 024 (provider connection playbooks) adds 6 requirements, 6 ACs, and 6 tasks; totals become
 **24 features, 103 requirements, 139 ACs, 121 tasks**. The G4 baseline remains approved; the CR-001 delta was **approved on 2026-12-01** (Z.ai web unofficial + disclosure, default off).
 
-**CR-002 (2026-12-01):** cookie-web capture and browser web transport excluded; feature 021 deferred; L6/L7 not shipped. Requirements/ACs become 104/140.
+**CR-002/ADR-0026 (2026-12-01):** cookie-web capture and browser web transport removed permanently; feature 021 tombstoned; L6/L7 removed. Active totals become **24 features, 100 requirements, 134 ACs, 116 tasks**.

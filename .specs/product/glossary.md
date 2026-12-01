@@ -5,7 +5,7 @@ Status: Draft (seed §1.7, §2.5, §5.4) · Extended at G1
 | Term | Meaning |
 | --- | --- |
 | **Canonical message model** | Provider-agnostic transcript representation rich enough to swap provider, account, or ladder level mid-session without rebuilding history. |
-| **Ladder / level (L0–L7)** | The eight subscription-connectivity techniques from official OAuth (L0) to browser-driven transport (L7). A floor, not a ceiling. |
+| **Ladder / level (L0–L5)** | The supported subscription-connectivity techniques: official OAuth, local credential reuse, manual capture, provider binary/CLI, own OAuth client, fingerprint matching. L6/L7 were removed by ADR-0026. |
 | **Status label** | `official`, `tolerated`, `unofficial`, `fragile` — records compliance posture; never blocks a working level. |
 | **Green provider** | A provider with at least one ladder level passing end-to-end in CI at release time. |
 | **Capability file** | Signed, remotely updatable data that can flip a level off, reorder the ladder, or push client IDs/headers/shim rules without a release. |

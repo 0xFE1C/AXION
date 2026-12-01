@@ -10,7 +10,7 @@ ever being told "your setup does not support this".
 ## Goals (v1)
 
 - One coherent workbench; provider-agnostic AI.
-- Subscription logins that always connect (eight-level ladder).
+- Subscription logins that always connect (supported L0–L5 ladder).
 - Agent-operable browser and emulators.
 - Safe-by-default automation; excellent onboarding.
 - A shipped workaround for every platform limit.

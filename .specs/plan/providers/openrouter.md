@@ -6,7 +6,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented; no live log
 
 - OpenRouter API (OpenAI-compatible relay)
 
-## 2. L0-L7 matrix
+## 2. L0-L5 matrix
 
 | Level | Technique | Status | Exact steps | Credential location | Endpoint/protocol | Verification | Fallback |
 | --- | --- | --- | --- | --- | --- | --- | --- |

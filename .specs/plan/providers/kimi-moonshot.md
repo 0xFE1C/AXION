@@ -1,7 +1,7 @@
 # Provider Playbook — Kimi / Moonshot AI
 
 Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute@cc595e5; not live-tested by AXION) · Release: supported, not release-blocking in v1
-> **Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are excluded (A-049). L6 and L7 are not shipped in v1.
+> **Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are excluded (A-049). L6 and L7 are removed permanently (ADR-0026).
 
 
 ## 1. Products and accounts
@@ -10,7 +10,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 - Kimi Code CLI/ACP (separate subscription product; device flow, `kimi acp`, `kimi -p`).
 - Kimi web subscription (`www.kimi.ai`); Connect-RPC surface.
 
-## 2. L0-L7 matrix
+## 2. L0-L5 matrix
 
 | Level | Technique | Status | Exact steps | Credential location | Endpoint/protocol | Verification | Fallback |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,8 +20,6 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 | L3 | Kimi Code CLI/ACP | `tolerated (documented)` | Use `kimi acp` (ACP v1 stdio), `kimi -p --output-format stream-json`, or the coding API at `https://api.kimi.com/coding/v1` (OpenAI Chat, Anthropic Messages). | Kimi Code OAuth tokens | ACP v1 stdio; `api.kimi.com/coding/v1` | `kimi doctor`; ACP initialize; `X-Msh-*` identity accepted. | L2 |
 | L4 | Own OAuth client | `unknown` | No public third-party client registration beyond the Kimi Code public client; verify. | - | - | - | L2/L3 |
 | L5 | Fingerprint matching | `n/a` | Do not present. | - | - | - | L2/L3 |
-| L6 | Cookie/localStorage capture | `not supported (A-049)` | Excluded by owner; do not present. | - | - | - | L0/L2/L3 |
-| L7 | Browser transport | `not supported (A-049)` | No web transport in v1; use API/OAuth/device/CLI. | - | - | - | L0/L2/L3 |
 
 ### How to connect (manual capture)
 
@@ -54,7 +52,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 - Kimi web Connect-RPC fixture (unofficial)
 
 ## 6. Open unknowns
-- Kimi web token refresh/expiry behavior.
+- Exact web selectors for browser transport.
 - Kimi Code OAuth token filename inside `~/.kimi-code/`.
 - Whether other third-party client ids are accepted.
 - Exact web selectors for browser transport.

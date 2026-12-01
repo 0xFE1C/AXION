@@ -1,7 +1,7 @@
 # Provider Playbook — OpenAI / ChatGPT
 
 Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute@cc595e5; not live-tested by AXION) · Release: release-blocking v1
-> **Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are excluded (A-049). L6 and L7 are not shipped in v1.
+> **Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are excluded (A-049). L6 and L7 are removed permanently (ADR-0026).
 
 
 ## 1. Products and accounts
@@ -11,7 +11,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 - Codex CLI / App Server.
 - ChatGPT Web (Codex) browser bridge.
 
-## 2. L0-L7 matrix
+## 2. L0-L5 matrix
 
 | Level | Technique | Status | Exact steps | Credential location | Endpoint/protocol | Verification | Fallback |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -21,8 +21,6 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 | L3 | Codex binary as subprocess | `tolerated (documented)` | Codex app-server JSON-RPC/JSONL: initialize, thread/start, turn/start, turn/interrupt, compact. | Codex login state | `learn.chatgpt.com/docs/app-server` | Turn completes; interrupt returns `interrupted`; `-32001` backoff. | L2 |
 | L4 | Own OAuth client | `n/a` | Subsumed by SIWC dynamic registration. | - | - | - | L0 |
 | L5 | Fingerprint | `fragile` | Apply the versioned header/UA table. | Target credential | Provider headers | Request succeeds; mismatch logged redacted. | L2 |
-| L6 | Cookie/localStorage capture | `not supported (A-049)` | Excluded by owner; do not present. | - | - | - | L0/L2/L3 |
-| L7 | Browser transport | `not supported (A-049)` | No web transport in v1; use API/OAuth/device/CLI. | - | - | - | L0/L2/L3 |
 
 ### How to connect (manual capture)
 
@@ -52,7 +50,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 - SIWC sign-in fixture; Responses stream; Chat Completions compatibility; Codex app-server turn/interrupt; web Temporary Chat + tool round-trip.
 
 ## 6. Open unknowns
-- SIWC eligibility per plan; quota semantics; exact web DOM selectors; storageState lifetime.
+- SIWC eligibility per plan; quota semantics.
 
 ## 7. Sources (accessed 2026-12-01)
 - https://developers.openai.com/siwc/token-sharing-open-source/sign-in.md

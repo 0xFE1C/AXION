@@ -16,8 +16,8 @@ Phase 0 produces the evidence base for G0:
    cited with `repo@commit` or URL + access date.
 2. [references.md](references.md) — every repository/URL consulted, with commit hash, SPDX license,
    access date, and which area used it.
-3. [provider-compliance.md](provider-compliance.md) — per provider, a map of the eight-level
-   ladder: what to try, evidence pointer, status label, last verified. A map, not a verdict.
+3. [provider-compliance.md](provider-compliance.md) — per provider, a map of the supported ladder
+   (L0–L5; L6/L7 removed by ADR-0026): what to try, evidence pointer, status label, last verified.
 4. ADR **drafts** for decisions research already constrains (license, crate layout, and options
    tables for ladder/browser/sandbox/storage choices). Final ADRs remain at G3.
 5. A G0 Gate Report using seed §8.5.
@@ -142,7 +142,7 @@ existence/maintenance/license check before cloning; the seed list is a starting 
   provider status pages, ToS excerpts with dates.
 - **Must stay out of scope.** No login, no token capture, no account use. Evidence is docs,
   public source, and issue-tracker history only.
-- **Acceptance.** [provider-compliance.md](provider-compliance.md) filled L0–L7 per provider with
+- **Acceptance.** [provider-compliance.md](provider-compliance.md) filled L0–L5 per provider with
   status label (`official`/`tolerated`/`unofficial`/`fragile`/`untested`), evidence, last-worked
   date; a breakage/patch history table; disclosure text per non-official level; at least one
   viable level per provider *hypothesis* (green claims wait for S-09). Feeds ADR-0007/0021/0022
@@ -339,7 +339,7 @@ where the sandbox boundary sits, not for the OS mechanics.
 - [ ] 14 finding files exist, each with sources, access dates, commit pins, and adopt/reject notes.
 - [ ] Every third-party repository used has a registry row with commit + SPDX and a READ-ONLY mark
       where needed.
-- [ ] provider-compliance.md covers every provider in the seed list with L0–L7 rows; "untested"
+- [ ] provider-compliance.md covers every provider in the seed list with L0–L5 rows; "untested"
       is allowed, "assumed working" is not.
 - [ ] ADR-0001 draft has exact Slint license terms, eligibility, and a compatibility analysis with
       the workspace license.

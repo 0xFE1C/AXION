@@ -27,7 +27,7 @@ No production feature code starts before G3 approval.
 | M0 Foundations | 001, 002, 003 | CI green on Windows/macOS/Linux; nine themes switch live; crash-recovery test passes; `cargo test` baseline recorded |
 | M1 Chat core | 004, 009 | Chat with three providers; sessions persist across restarts; transcript renders streamed turns |
 | M2 Agent and tools | 006, 008 | Agent edits a repo with approvals; undo restores state; kill switch stops work in ≤ 1 s |
-| M3 Connectivity | 005, 007, 022, 024 (021 deferred by CR-002) | Every listed provider has one green level; fallback, diagnostics, manual capture, shim replay demonstrated; an MCP tool is used |
+| M3 Connectivity | 005, 007, 022, 024 (021 removed by ADR-0026) | Every listed provider has one green level; fallback, diagnostics, and manual capture demonstrated; an MCP tool is used |
 | M4 Degradation and sandbox | 023 (+ sandbox hardening of 008) | Network pull mid-turn queues and resolves; escape attempts in the suite are blocked |
 | M5 Browser | 010 | Agent builds a page, tests five viewports, logs in through a recorded flow |
 | M6 Android | 011 | On a host without virtualization, an app builds, installs, and is tapped by the agent |

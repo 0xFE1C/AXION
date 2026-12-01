@@ -80,4 +80,4 @@ Reference hardware is open decision #7; budgets are not claimed until it is fixe
 - The test suite has **not** been run during SDD authoring (A-023); M0 records the baseline.
 - The transcript is not virtualized yet (R05), so the 10k-scroll test does not exist.
 - No snapshot harness was found; it is an M0 deliverable.
-- Provider, MCP, shim, browser, and device fixtures are planned but not recorded.
+- Provider, MCP, browser, and device fixtures are planned but not recorded. Shim fixtures are removed with L6 (ADR-0026).

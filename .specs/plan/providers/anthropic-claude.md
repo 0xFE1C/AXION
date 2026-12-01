@@ -1,7 +1,7 @@
 # Provider Playbook — Anthropic / Claude
 
 Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute@cc595e5; not live-tested by AXION) · Release: release-blocking v1
-> **Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are excluded (A-049). L6 and L7 are not shipped in v1.
+> **Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are excluded (A-049). L6 and L7 are removed permanently (ADR-0026).
 
 
 ## 1. Products and accounts
@@ -10,7 +10,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 - Claude API (Messages).
 - Claude Code CLI (setup-token or browser login).
 
-## 2. L0-L7 matrix
+## 2. L0-L5 matrix
 
 | Level | Technique | Status | Exact steps | Credential location | Endpoint/protocol | Verification | Fallback |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,8 +20,6 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 | L3 | Unmodified Claude Code binary | `tolerated (clean path)` | Host the installed, unmodified Claude Code binary over its supported interface; do not route subscription tokens. | Claude Code login state | Claude Code CLI | Turn completes; binary unmodified. | L2 |
 | L4 | Own OAuth client | `untested` | No public client registration known; verify. | - | - | - | L3 |
 | L5 | Fingerprint | `fragile` | Apply `anthropic-version`, beta, and UA headers from the capability file. | Target credential | Anthropic headers | Request succeeds; mismatch logged. | L2 |
-| L6 | Cookie/localStorage capture | `not supported (A-049)` | Excluded by owner; do not present. | - | - | - | L0/L2/L3 |
-| L7 | Browser transport | `not supported (A-049)` | No web transport in v1; use API/OAuth/device/CLI. | - | - | - | L0/L2/L3 |
 
 ### How to connect (manual capture)
 
@@ -51,7 +49,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 - Messages stream; tool use; cache usage; setup-token validation; Claude web completion/retry; challenge fixture.
 
 ## 6. Open unknowns
-- `cf_clearance` lifetime and browser-pool behavior across OSes; setup-token revocation semantics; exact web DOM selectors.
+- Setup-token revocation semantics; Claude Code interface stability.
 
 ## 7. Sources (accessed 2026-12-01)
 - https://code.claude.com/docs/en/legal-and-compliance

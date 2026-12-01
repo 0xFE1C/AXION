@@ -14,7 +14,7 @@ Ladder constants, headers, client IDs, browser pins, and shim rules break withou
 
 ## Decision
 
-Adopt B. The file is canonical JSON with a schema version, issued-at, expiry, and a monotonic revision; it is signed with Ed25519 and verified before use. Contents may flip levels, reorder the ladder, and update client IDs, headers, fingerprints, browser pins, and shim rules. Offline uses the last verified cache, then compiled-in defaults. Invalid or expired files never replace a good cache; a stale file never bricks the app. Rollout is staged by revision and recorded in the audit log.
+Adopt B. The file is canonical JSON with a schema version, issued-at, expiry, and a monotonic revision; it is signed with Ed25519 and verified before use. Contents may flip levels, reorder the ladder, and update client IDs, headers, fingerprints, and browser pins. Shim rules are removed with L6 (ADR-0026). Offline uses the last verified cache, then compiled-in defaults. Invalid or expired files never replace a good cache; a stale file never bricks the app. Rollout is staged by revision and recorded in the audit log.
 
 ## Fallback if the decision fails
 

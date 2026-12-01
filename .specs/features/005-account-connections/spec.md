@@ -6,13 +6,13 @@ Source: [seed §4.4](../../product/seed-package.md) · Research inputs: [researc
 
 ## 1. Overview and context
 
-The Connection Center makes the eight-level ladder visible and operable. A subscription connection must work, fall back automatically, and never lose the session when a level breaks.
+The Connection Center makes the supported ladder (L0–L5) visible and operable. A subscription connection must work, fall back automatically, and never lose the session when a level breaks.
 
 ## 2. Goals and non-goals
 
 ### Goals
 
-- Every provider shows all eight levels with status, source, date, and health.
+- Every provider shows all supported levels (L0–L5) with status, source, date, and health.
 - A failing level falls back automatically without losing the transcript.
 - Credential reuse is read-only and keeps the source application working.
 - Manual capture works within 60 seconds of pasting.
@@ -26,7 +26,7 @@ The Connection Center makes the eight-level ladder visible and operable. A subsc
 
 ## 3. User stories
 
-- As a solo full-stack or mobile developer (P1), I want the following outcome: every provider shows all eight levels with status, source, date, and health.
+- As a solo full-stack or mobile developer (P1), I want the following outcome: every provider shows all supported levels (L0–L5) with status, source, date, and health.
 - As a knowledge worker (P2), I want the following outcome: a failing level falls back automatically without losing the transcript.
 - As a automator or power user (P4), I want the following outcome: credential reuse is read-only and keeps the source application working.
 - As a privacy-focused user (P5), I want the following outcome: manual capture works within 60 seconds of pasting.
@@ -35,7 +35,7 @@ The Connection Center makes the eight-level ladder visible and operable. A subsc
 
 | ID | Requirement | Priority | Source |
 | --- | --- | --- | --- |
-| REQ-005-01 | A Connection Center shall list every provider with all eight levels, each carrying a status badge, a source link, a last-verified date, and a health state. | MUST | seed §4.4 |
+| REQ-005-01 | A Connection Center shall list every provider with all supported levels (L0–L5), each carrying a status badge, a source link, a last-verified date, and a health state. | MUST | seed §4.4; ADR-0026 |
 | REQ-005-02 | Subscription modes shall implement the ladder and fall back to the next level automatically when a level breaks, without losing the session. | MUST | seed §4.4 |
 | REQ-005-03 | Credential reuse shall read the source store read-only, refresh through the provider's own endpoint, and re-read on rotation, so the source application keeps working. | MUST | seed §4.4 |
 | REQ-005-04 | Guided manual capture shall provide per-provider instructions, a paste box, format validation, and a verify action; a captured credential shall be usable within 60 seconds of pasting. | MUST | seed §4.4 |
@@ -45,14 +45,14 @@ The Connection Center makes the eight-level ladder visible and operable. A subsc
 | REQ-005-08 | When a level fails with an auth error, the system shall run diagnostics (token validity, expiry, endpoint, fingerprint, quota, provider status, bot challenge) and show the failing step plus the next attempt. | MUST | seed §4.4 |
 | REQ-005-09 | Before enabling a non-official level, the system shall show a plain-language disclosure: what is reused, the ToS risk, and that it may break without notice. | MUST | seed §4.4 |
 | REQ-005-10 | Tokens shall live only in the OS keychain, refresh in the background, be redacted everywhere, and be revoked on logout with forced re-login on invalid_grant. | MUST | seed §4.4 |
-| REQ-005-11 | Level L3 shall exist; L6 and L7 are not shipped in v1 (A-049). Manual capture (L2) is the floor. | MUST | seed §4.4; CR-002 |
+| REQ-005-11 | Level L3 shall exist; L6 and L7 are removed permanently (ADR-0026). Manual capture (L2) is the floor. | MUST | seed §4.4; CR-002 |
 | REQ-005-12 | The Connection Center shall show a health dashboard with the last probe result per provider and level and shall demote failing levels automatically. | MUST | seed §4.4 |
 
 ## 5. Acceptance criteria
 
 | ID | Given / When / Then | Requirements | Verification |
 | --- | --- | --- | --- |
-| AC-005-01 | Given a provider, when the Connection Center opens, then all eight levels are listed with badge, source link, last-verified date, and health state. | REQ-005-01 | per-level fixtures + forced-failure fallback |
+| AC-005-01 | Given a provider, when the Connection Center opens, then all supported levels (L0–L5) are listed with badge, source link, last-verified date, and health state. | REQ-005-01 | per-level fixtures + forced-failure fallback |
 | AC-005-02 | Given a failing level and a healthy lower level, when a turn runs, then the lower level serves it and the transcript and tool history remain intact. | REQ-005-02 | per-level fixtures + forced-failure fallback |
 | AC-005-03 | Given a source credential store, when AXION imports it, then the source file is byte-identical afterwards and the source application still authenticates. | REQ-005-03 | per-level fixtures + forced-failure fallback |
 | AC-005-04 | Given a pasted credential, when validation succeeds, then a turn can use it within 60 seconds; invalid input shows a specific format error. | REQ-005-04 | per-level fixtures + forced-failure fallback |
@@ -102,7 +102,7 @@ The Connection Center makes the eight-level ladder visible and operable. A subsc
 | REQ-005-08 | If a probe cannot run offline, show the last known result with its timestamp and mark it stale. |
 | REQ-005-09 | If the disclosure cannot be displayed (for example headless), refuse to enable the level. |
 | REQ-005-10 | If the keychain is unavailable, refuse persistence and use session-only memory with a visible warning. |
-| REQ-005-11 | If L3 is unavailable, use manual capture (L2). L6/L7 are not shipped (A-049). |
+| REQ-005-11 | If L3 is unavailable, use manual capture (L2). L6/L7 are removed (ADR-0026). |
 | REQ-005-12 | If probes are disabled for privacy, show a 'manual' state and a test-now action. |
 
 ## 9. Security and privacy considerations
@@ -124,7 +124,7 @@ Owner decision at G0 (2026-12-01): all ladder levels are presented equally; the 
 - A-020: this SDD is the authoritative reference for what to build.
 - A-021: Apache-2.0 with Slint Royalty-free 2.0 attribution (ratified at G0).
 - G2 decision (2026-12-01): rotation occurs only on hard quota exhaustion; transient 429s do not rotate. At least 2 accounts are required; the maximum is provisionally 5.
-- A-049 (CR-002): cookie/localStorage/storageState capture and browser web transport are excluded; L6/L7 are not shipped in v1.
+- A-049/ADR-0026: cookie/localStorage/storageState capture and browser web transport are removed permanently; L6/L7 no longer exist.
 
 ## 12. Open questions
 

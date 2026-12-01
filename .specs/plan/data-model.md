@@ -40,7 +40,6 @@ Related: [ADR-0004](../decisions/ADR-0004-event-sourced-sessions.md),
 | `auth_level_health` | `(provider_id, account_id, level)` | `HealthRecord` | status, last_probe, reason |
 | `probe_log` | `(timestamp_be, probe_id)` | `ProbeRecord` | bounded log of health probes |
 | `adapter_defs` | `adapter_id` | `AdapterDef` | versioned JSON; no secrets |
-| `shim_rules` | `rule_set_id` | `RuleSet` | version, signature ref, JSON rules |
 | `turn_queue` | `queue_seq_be` | `QueuedTurn` | canonical messages, reason, attempts, next_retry |
 | `model_cache` | `model_id` | `ModelCapabilities` | tools, vision, context, caching, streaming |
 | `skills` | `skill_id` | `SkillRecord` | publisher, version, signature, permissions |

@@ -8,7 +8,7 @@ Generated from `backlog.json`. Statuses reflect the current backlog.
 | 002 | Onboarding and settings | M0 | 001 | spec-approved | [002-onboarding-settings](002-onboarding-settings/spec.md) |
 | 003 | Storage (redb) | M0 | - | spec-approved | [003-storage-redb](003-storage-redb/spec.md) |
 | 004 | Provider gateway | M1 | 003 | spec-approved | [004-provider-gateway](004-provider-gateway/spec.md) |
-| 005 | Account connections and subscription modes | M3 | 004, 021 | spec-approved | [005-account-connections](005-account-connections/spec.md) |
+| 005 | Account connections and subscription modes | M3 | 004 | spec-approved | [005-account-connections](005-account-connections/spec.md) |
 | 006 | Agent runtime | M2 | 003, 004, 008 | spec-approved | [006-agent-runtime](006-agent-runtime/spec.md) |
 | 007 | Tool registry, MCP, and ACP | M3 | 006, 008 | spec-approved | [007-tool-registry-mcp-acp](007-tool-registry-mcp-acp/spec.md) |
 | 008 | Permissions, sandbox, and kill switch | M2 | - | spec-approved | [008-permissions-sandbox-killswitch](008-permissions-sandbox-killswitch/spec.md) |
@@ -24,7 +24,7 @@ Generated from `backlog.json`. Statuses reflect the current backlog.
 | 018 | Code intelligence | M10 | 007 | spec-approved | [018-code-intelligence](018-code-intelligence/spec.md) |
 | 019 | Voice input | M10 | 001, 006 | spec-approved | [019-voice-input](019-voice-input/spec.md) |
 | 020 | Packaging, updates, and telemetry | M11 | - | spec-approved | [020-packaging-updates-telemetry](020-packaging-updates-telemetry/spec.md) |
-| 021 | Connectivity shim | M3 | 004 | deferred | [021-connectivity-shim](021-connectivity-shim/spec.md) |
+| 021 | Connectivity shim | M3 | - | removed | [021-connectivity-shim](021-connectivity-shim/spec.md) |
 | 022 | Custom adapters | M3 | 004 | spec-approved | [022-custom-adapters](022-custom-adapters/spec.md) |
 | 023 | Degradation and continuity | M4 | 004, 005, 006 | spec-approved | [023-degradation-continuity](023-degradation-continuity/spec.md) |
 | 024 | Provider connection playbooks | M3 | 005, 021 | spec-approved | [024-provider-connection-playbooks](024-provider-connection-playbooks/spec.md) |

@@ -8,7 +8,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented; no live log
 - Microsoft Copilot SDK (MIT, Rust)
 - GitHub Copilot CLI/extension
 
-## 2. L0-L7 matrix
+## 2. L0-L5 matrix
 
 | Level | Technique | Status | Exact steps | Credential location | Endpoint/protocol | Verification | Fallback |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -18,8 +18,6 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented; no live log
 | L3 | Copilot SDK subprocess | tolerated (documented) | Wrap the MIT `copilot-sdk` Rust runtime in a process boundary; the in-process runtime has no sandbox or crash isolation. | SDK auth | copilot-sdk | A turn completes; a crash is contained. | L2 |
 | L4 | GitHub App | official (documented) | Register a GitHub App; installation + user token flow. | Keychain | GitHub App API | App token obtains Copilot access. | L2 |
 | L5 | Fingerprint matching | untested | Verify before use. | - | - | - | L2 |
-| L6 | Shim | n/a | Prefer SDK/CLI paths. | - | - | - | L3 |
-| L7 | Browser transport | `not supported (A-049)` | No web transport in v1; use the SDK/API. | - | - | - | L2/L3 |
 
 ## 3. Diagnostics checklist
 

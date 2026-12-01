@@ -12,7 +12,7 @@ delegated decider accepts it in writing. The constitution changes only through a
 | [0004](ADR-0004-event-sourced-sessions.md) | Event-Sourced Session Model | Accepted (G3, 2026-12-01) | G3 |
 | [0005](ADR-0005-redb-schema-search.md) | redb Schema and Search Index | Accepted (G3, 2026-12-01) | G3 |
 | [0006](ADR-0006-canonical-message-model.md) | Canonical Message Model and Provider Abstraction | Accepted (G3, 2026-12-01) | G3 |
-| [0007](ADR-0007-subscription-ladder-fingerprints.md) | Subscription Ladder, Credential Reuse, and Fingerprint Registry | Accepted (G0/G2 owner decisions) | G0/G2 |
+| [0007](ADR-0007-subscription-ladder-fingerprints.md) | Subscription Ladder, Credential Reuse, and Fingerprint Registry | Accepted (G0/G2; amended by ADR-0026: L6/L7 removed) | G0/G2 |
 | [0008](ADR-0008-tool-mcp-acp.md) | Tool Schema, MCP, and ACP Strategy | Accepted (G3, 2026-12-01) | G3 |
 | [0009](ADR-0009-sandbox-per-os.md) | Sandbox Strategy per OS | Accepted (G3, 2026-12-01) | G3 |
 | [0010](ADR-0010-embedded-browser-cdp.md) | Embedded Browser Approach | Accepted (G3, 2026-12-01) | G3 |
@@ -28,9 +28,10 @@ delegated decider accepts it in writing. The constitution changes only through a
 | [0020](ADR-0020-secrets-vault.md) | Secrets Vault for Test Credentials | Accepted (G3, 2026-12-01) | G3 |
 | [0021](ADR-0021-capability-file.md) | Capability-File Format, Signing, Rollout, and Offline Fallback | Accepted (G3, 2026-12-01) | G3 |
 | [0022](ADR-0022-multi-account-rotation.md) | Multi-Account Rotation and Quota Policy | Accepted (G2 owner decision) | G0/G2 |
-| [0023](ADR-0023-shim-architecture.md) | Shim Architecture, Rule Format, and Threat Model | Deferred (CR-002, 2026-12-01) | G3 |
+| [0023](ADR-0023-shim-architecture.md) | Shim Architecture, Rule Format, and Threat Model | Superseded by ADR-0026 (removed permanently, 2026-12-01) | G3 |
 | [0024](ADR-0024-custom-adapter-format.md) | Custom Adapter Format and Template Engine | Accepted (G3, 2026-12-01) | G3 |
 | [0025](ADR-0025-turn-queue-degradation.md) | Turn Queue and Degradation Policy | Accepted (G3, 2026-12-01) | G3 |
+| [0026](ADR-0026-remove-l6-l7.md) | Removal of L6/L7 and Cookie-Web Transport | Accepted (owner decision, 2026-12-01) | G3 |
 
 ## When an ADR is required
 

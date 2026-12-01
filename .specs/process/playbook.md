@@ -40,7 +40,7 @@ approval.
 
 | Gate | Deliverable to review | Exit rule |
 | --- | --- | --- |
-| G0 | Research findings, references registry, provider map, ADR-0001/0002 drafts | Every finding has evidence + access dates; every provider has an L0–L7 map |
+| G0 | Research findings, references registry, provider map, ADR-0001/0002 drafts | Every finding has evidence + access dates; every provider has an L0–L5 map |
 | G1 | Constitution, product docs, feature specs with ACs | Every feature has a spec; no requirement without an AC |
 | G2 | Resolved `[NEEDS CLARIFICATION]` | Every open question answered or explicitly deferred with owner |
 | G3 | Architecture, delivery plan, data model, contracts, ADRs, spike briefs, threat model | Constitution check passes; risky choices have ADRs |

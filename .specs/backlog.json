@@ -73,8 +73,8 @@
     {
       "id": "M3",
       "name": "Connectivity",
-      "scope": "MCP/ACP, Connection Center, L0-L7, shim, custom adapters, rotation, capability file, probes",
-      "exit": "Every listed provider has one green level; fallback, diagnostics, manual capture, shim replay demonstrated; MCP tool used",
+      "scope": "MCP/ACP, Connection Center, supported ladder L0-L5, provider playbooks, custom adapters, rotation, capability file, probes",
+      "exit": "Every listed provider has one green level; fallback, diagnostics, and manual capture demonstrated; an MCP tool is used",
       "status": "not_started"
     },
     {
@@ -249,7 +249,7 @@
     }
   ],
   "next_actions": [
-    "CR-002 applied: cookie-web and L6/L7 excluded; feature 021 deferred",
+    "ADR-0026 applied: L6/L7 removed permanently; feature 021 tombstoned",
     "M0 awaits explicit owner instruction"
   ],
   "features": [
@@ -1276,8 +1276,7 @@
         "P6"
       ],
       "depends_on": [
-        "004",
-        "021"
+        "004"
       ],
       "status": "spec-approved",
       "spec_path": "features/005-account-connections/spec.md",
@@ -1285,7 +1284,7 @@
         {
           "id": "REQ-005-01",
           "priority": "MUST",
-          "statement": "A Connection Center shall list every provider with all eight levels, each carrying a status badge, a source link, a last-verified date, and a health state.",
+          "statement": "A Connection Center shall list every provider with all supported levels (L0-L5), each carrying a status badge, a source link, a last-verified date, and a health state.",
           "acceptance": [
             "AC-005-01"
           ],
@@ -1375,7 +1374,7 @@
         {
           "id": "REQ-005-11",
           "priority": "MUST",
-          "statement": "Level L3 shall exist; L6 and L7 are not shipped in v1 (A-049). Manual capture (L2) is the floor.",
+          "statement": "Level L3 shall exist; L6 and L7 are removed permanently (ADR-0026). Manual capture (L2) is the floor.",
           "acceptance": [
             "AC-005-11"
           ],
@@ -1394,7 +1393,7 @@
       "acceptance_criteria": [
         {
           "id": "AC-005-01",
-          "text": "Given a provider, when the Connection Center opens, then all eight levels are listed with badge, source link, last-verified date, and health state.",
+          "text": "Given a provider, when the Connection Center opens, then all supported levels (L0-L5) are listed with badge, source link, last-verified date, and health state.",
           "reqs": [
             "REQ-005-01"
           ],
@@ -4718,217 +4717,17 @@
         "P4",
         "P6"
       ],
-      "depends_on": [
-        "004"
-      ],
-      "status": "deferred",
+      "depends_on": [],
+      "status": "removed",
       "spec_path": "features/021-connectivity-shim/spec.md",
-      "requirements": [
-        {
-          "id": "REQ-021-01",
-          "priority": "MUST",
-          "statement": "The shim shall run on loopback only, bind an ephemeral port, and require a per-run bearer token from the gateway.",
-          "acceptance": [
-            "AC-021-01"
-          ],
-          "blocked": "If the port cannot bind, refuse to start and show the conflict with a retry."
-        },
-        {
-          "id": "REQ-021-02",
-          "priority": "MUST",
-          "statement": "The shim shall persist cookies per account in a keychain-backed store, handle CSRF and origin headers, and re-frame SSE into the normalized event model.",
-          "acceptance": [
-            "AC-021-02"
-          ],
-          "blocked": "If a cookie or CSRF rule is unknown, refuse the run and show the missing rule."
-        },
-        {
-          "id": "REQ-021-03",
-          "priority": "MUST",
-          "statement": "Shim rules (endpoints, selectors, header templates, transforms) shall be data files updatable by the capability file without a rebuild.",
-          "acceptance": [
-            "AC-021-03"
-          ],
-          "blocked": "If rules are invalid, keep the last known good set and report the validation error."
-        },
-        {
-          "id": "REQ-021-04",
-          "priority": "MUST",
-          "statement": "The shim shall surface bot-challenge detection with a clear 'open browser and solve' action that resumes the turn afterwards.",
-          "acceptance": [
-            "AC-021-04"
-          ],
-          "blocked": "If the challenge cannot be solved, keep the turn queued and notify."
-        }
-      ],
-      "acceptance_criteria": [
-        {
-          "id": "AC-021-01",
-          "text": "Given the shim starts, when a client connects, then it binds only loopback on an ephemeral port and rejects requests without the per-run bearer.",
-          "reqs": [
-            "REQ-021-01"
-          ],
-          "verify": "fixture replay + challenge flow",
-          "kind": "requirement"
-        },
-        {
-          "id": "AC-021-02",
-          "text": "Given a cookie-authenticated surface, when a turn runs, then cookies persist per account, CSRF/origin headers are handled, and SSE is re-framed into normalized events.",
-          "reqs": [
-            "REQ-021-02"
-          ],
-          "verify": "fixture replay + challenge flow",
-          "kind": "requirement"
-        },
-        {
-          "id": "AC-021-03",
-          "text": "Given an updated rule set, when applied, then behavior changes without rebuilding AXION and invalid rules are rejected.",
-          "reqs": [
-            "REQ-021-03"
-          ],
-          "verify": "fixture replay + challenge flow",
-          "kind": "requirement"
-        },
-        {
-          "id": "AC-021-04",
-          "text": "Given a bot challenge, when detected, then the user sees a solve action and the turn resumes after the challenge clears.",
-          "reqs": [
-            "REQ-021-04"
-          ],
-          "verify": "fixture replay + challenge flow",
-          "kind": "requirement"
-        },
-        {
-          "id": "AC-021-05",
-          "text": "Given recorded shim fixtures, when replayed, then the normalized events are identical.",
-          "reqs": [
-            "REQ-021-02",
-            "REQ-021-03"
-          ],
-          "verify": "fixture replay",
-          "kind": "scenario"
-        },
-        {
-          "id": "AC-021-06",
-          "text": "Given a challenge fixture, when detected, then the solve-and-resume flow completes.",
-          "reqs": [
-            "REQ-021-04"
-          ],
-          "verify": "challenge flow test",
-          "kind": "scenario"
-        }
-      ],
-      "nfrs": [
-        {
-          "id": "NFR-021-01",
-          "text": "Loopback only."
-        },
-        {
-          "id": "NFR-021-02",
-          "text": "No secret in rule files."
-        },
-        {
-          "id": "NFR-021-03",
-          "text": "SSE re-framing latency within the S-10 budget."
-        },
-        {
-          "id": "NFR-021-04",
-          "text": "Invalid rules never brick the shim."
-        }
-      ],
-      "tasks": [
-        {
-          "id": "TASK-021-01",
-          "phase": "A",
-          "title": "Write failing acceptance tests for AC-021-01, AC-021-02, AC-021-03, AC-021-04, AC-021-05, AC-021-06",
-          "blocked_by": [],
-          "status": "blocked",
-          "verify_cmd": "cargo test --workspace",
-          "traces": [
-            "AC-021-01",
-            "AC-021-02",
-            "AC-021-03",
-            "AC-021-04",
-            "AC-021-05",
-            "AC-021-06"
-          ]
-        },
-        {
-          "id": "TASK-021-02",
-          "phase": "B",
-          "title": "Implement preferred path for REQ-021-01, REQ-021-02, REQ-021-03, REQ-021-04",
-          "blocked_by": [
-            "TASK-021-01"
-          ],
-          "status": "blocked",
-          "verify_cmd": "cargo test --workspace",
-          "traces": [
-            "REQ-021-01",
-            "REQ-021-02",
-            "REQ-021-03",
-            "REQ-021-04"
-          ]
-        },
-        {
-          "id": "TASK-021-03",
-          "phase": "C",
-          "title": "Implement fallback and degradation paths from spec section 8",
-          "blocked_by": [
-            "TASK-021-02"
-          ],
-          "status": "blocked",
-          "verify_cmd": "cargo test --workspace",
-          "traces": [
-            "REQ-021-01",
-            "REQ-021-02",
-            "REQ-021-03",
-            "REQ-021-04"
-          ]
-        },
-        {
-          "id": "TASK-021-04",
-          "phase": "D",
-          "title": "Integrate UI/contracts and enforce permissions",
-          "blocked_by": [
-            "TASK-021-02",
-            "TASK-021-03"
-          ],
-          "status": "blocked",
-          "verify_cmd": "cargo test --workspace",
-          "traces": [
-            "AC-021-01",
-            "AC-021-02",
-            "AC-021-03",
-            "AC-021-04",
-            "AC-021-05",
-            "AC-021-06"
-          ]
-        },
-        {
-          "id": "TASK-021-05",
-          "phase": "E",
-          "title": "Evidence: fmt, clippy, tests, docs, traceability",
-          "blocked_by": [
-            "TASK-021-04"
-          ],
-          "status": "blocked",
-          "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
-          "traces": [
-            "AC-021-01",
-            "AC-021-02",
-            "AC-021-03",
-            "AC-021-04",
-            "AC-021-05",
-            "AC-021-06"
-          ]
-        }
-      ],
-      "open_questions": [
-        "Shim threat model (ADR-0023).",
-        "Rule format versioning."
-      ],
+      "requirements": [],
+      "acceptance_criteria": [],
+      "nfrs": [],
+      "tasks": [],
+      "open_questions": [],
       "verify_cmd": "cargo test --workspace",
-      "deferred_reason": "CR-002: cookie-web capture excluded (A-049); shim not shipped in v1."
+      "deferred_reason": "CR-002: cookie-web capture excluded (A-049); shim not shipped in v1.",
+      "removed_by": "ADR-0026"
     },
     {
       "id": "022",
@@ -5347,7 +5146,7 @@
         {
           "id": "REQ-024-01",
           "priority": "MUST",
-          "statement": "Each supported provider shall have a playbook with products, an L0-L7 matrix, exact steps, credential locations, endpoints/protocols, model IDs, verification, status, disclosure, and sources.",
+          "statement": "Each supported provider shall have a playbook with products, an L0-L5 matrix, exact steps, credential locations, endpoints/protocols, model IDs, verification, status, disclosure, and sources.",
           "acceptance": [
             "AC-024-01"
           ],
@@ -5401,7 +5200,7 @@
         {
           "id": "REQ-024-07",
           "priority": "MUST",
-          "statement": "Playbooks shall not present cookie, localStorage-token, storageState capture, or browser web transport (L6/L7) as a supported path in v1.",
+          "statement": "Playbooks shall not present cookie, localStorage-token, storageState capture, or browser web transport as a supported path; L6/L7 are removed permanently (ADR-0026).",
           "acceptance": [
             "AC-024-07"
           ],
@@ -5411,7 +5210,7 @@
       "acceptance_criteria": [
         {
           "id": "AC-024-01",
-          "text": "Given a supported provider, when the playbook is checked, then it contains products, the L0-L7 table, credential locations, verification, fallback, disclosure, and sources.",
+          "text": "Given a supported provider, when the playbook is checked, then it contains products, the L0-L5 table, credential locations, verification, fallback, disclosure, and sources.",
           "reqs": [
             "REQ-024-01"
           ],
@@ -5740,7 +5539,7 @@
     "status": "approved_2026-12-01",
     "report": "quality/g4-report.md",
     "milestones": "plan/milestones.md",
-    "tasks": 115
+    "tasks": 116
   },
   "change_requests": [
     {
@@ -5771,8 +5570,10 @@
         "cookie_capture": "excluded",
         "shim": "deferred",
         "supported": "API key, OAuth/device, CLI/ACP, setup-token",
-        "l7": "not shipped"
-      }
+        "l7": "not shipped",
+        "l6_l7": "removed permanently by ADR-0026"
+      },
+      "adr": "0026"
     }
   ]
 }

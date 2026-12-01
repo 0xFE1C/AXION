@@ -50,9 +50,10 @@ accepted ADR approved by the product owner (Article VIII).
 
 1. AXION supports API keys and gateways unconditionally.
 2. Subscription connections are supported for every provider with any reachable path, using the
-   eight-level ladder: official OAuth, local credential reuse, guided manual capture, provider
-   binary as subprocess, own OAuth client, fingerprint matching, local translation shim,
-   browser-driven transport.
+   supported ladder **L0–L5**: official OAuth, local credential reuse, guided manual capture,
+   provider binary as subprocess, own OAuth client, fingerprint matching. L6 (local shim) and L7
+   (browser-driven transport) are removed permanently by ADR-0026; providers with only a web
+   session are not supported in v1.
 3. Compliance status is recorded and shown but never blocks a working level.
 4. Credentials taken from other applications are copied, never moved, and never written back in a
    way that breaks the source application.
