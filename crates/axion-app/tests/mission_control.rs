@@ -5,7 +5,7 @@ use axion_app::assets::{hydrate_brand_media, resolve_assets_root};
 use axion_app::{
     AppWindow, ApprovalQueueItemModel, BrandMedia, DeliveredTaskItemModel, RunningTeamItemModel,
 };
-use axion_core::ipc::SessionService;
+use axion_services::ipc::SessionService;
 use axion_storage::schema::{
     ApprovalRecord, ApprovalStatus, AutomationRunRecord, DagNodeStatus, PermissionTier,
 };

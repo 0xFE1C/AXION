@@ -1,0 +1,28 @@
+[package]
+name = "axion-services"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+axion-codegraph.workspace = true
+axion-core.workspace = true
+axion-providers.workspace = true
+axion-runtime-browser.workspace = true
+axion-runtime-desktop.workspace = true
+axion-runtime-mobile.workspace = true
+axion-runtime-office.workspace = true
+axion-storage.workspace = true
+blake3.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -46,6 +46,40 @@ jobs:
           name: sdd-validator-log
           path: ci-artifacts/sdd-validator.log
 
+  core-boundary:
+    name: Core & UI Dependency Boundary (ADR-0002)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+      - name: Verify axion-core has no UI, redb, or adapter dependencies
+        run: |
+          mkdir -p ci-artifacts
+          set -euo pipefail
+          cargo tree -p axion-core --edges normal | tee ci-artifacts/core-deps.txt
+          if grep -E '(^| )(slint|redb|axion-storage|axion-providers|axion-codegraph|axion-runtime-|axion-services|axion-ui|tokio|reqwest) ' ci-artifacts/core-deps.txt; then
+            echo "ERROR: Forbidden dependency detected in axion-core (violates ADR-0002)" >&2
+            exit 1
+          fi
+      - name: Verify axion-ui has no storage or runtime adapter dependencies
+        run: |
+          set -euo pipefail
+          cargo tree -p axion-ui --edges normal | tee ci-artifacts/ui-deps.txt
+          if grep -E '(^| )(redb|axion-storage|axion-providers|axion-codegraph|axion-runtime-|axion-services) ' ci-artifacts/ui-deps.txt; then
+            echo "ERROR: Forbidden dependency detected in axion-ui (violates ADR-0002)" >&2
+            exit 1
+          fi
+      - name: Upload dependency boundary logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-boundary-logs
+          path: |
+            ci-artifacts/core-deps.txt
+            ci-artifacts/ui-deps.txt
+
   clippy:
     name: Clippy
     runs-on: ubuntu-latest

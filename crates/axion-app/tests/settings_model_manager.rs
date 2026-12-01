@@ -1,11 +1,11 @@
 //! Integration tests for `T010` (Two-Column `SettingsView.slint` search & Model Settings manager).
 
 use axion_app::{ModelListItemModel, ProviderListItemModel, SettingsNavItemModel, SettingsWindow};
-use axion_core::settings::{SettingsService, filter_settings_nav};
 use axion_providers::WireProtocol;
 use axion_providers::gateway::AiGateway;
 use axion_providers::ir::ProviderConfigInput;
 use axion_providers::keychain::MemorySecretStore;
+use axion_services::settings::{SettingsService, filter_settings_nav};
 use axion_storage::AxionStore;
 use axion_storage::schema::{ModelRecord, ReasoningEffort, RoleRouteRecord};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};

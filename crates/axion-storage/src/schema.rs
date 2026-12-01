@@ -15,6 +15,10 @@
 //! - Every durable DAG node with external side effects MUST record a `redb` persistent
 //!   savepoint in [`TABLE_SAVEPOINTS`] before mutation (`INV-004`).
 
+pub use axion_core::{
+    ApprovalStatus, ExecutionMode, Hash32, IdBytes, PermissionTier, ReasoningEffort, ThemeMode,
+    TimestampMs,
+};
 use redb::{MultimapTableDefinition, TableDefinition};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -24,15 +28,6 @@ pub const ENVELOPE_MAGIC: [u8; 4] = *b"AXN1";
 
 /// Current monotonic schema version persisted under `TABLE_META["schema_version"]`.
 pub const CURRENT_SCHEMA_VERSION: u32 = 1;
-
-/// Canonical 128-bit ULID key bytes (big-endian, lexicographically time-ordered).
-pub type IdBytes = [u8; 16];
-
-/// Canonical 256-bit `blake3` content hash bytes.
-pub type Hash32 = [u8; 32];
-
-/// Monotonic Unix timestamp in milliseconds (UTC).
-pub type TimestampMs = i64;
 
 /// Versioned binary value envelope stored inside every `redb` byte-slice value column.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -265,25 +260,6 @@ pub struct OnboardingStateRecord {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum ThemeMode {
-    ObsidianDark,
-    Light,
-    System,
-    /// Cool slate-blue dark palette (frost cyan accent).
-    NordFrost,
-    /// Deep violet dark palette (lavender accent).
-    AuroraViolet,
-    /// Near-black green terminal dark palette (emerald accent).
-    EmeraldTerminal,
-    /// Warm charcoal dark palette (ember orange accent).
-    EmberDusk,
-    /// Warm cream light palette (amber accent).
-    PaperSand,
-    /// Soft blush light palette (rose accent).
-    SakuraRose,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DomainPack {
     Coding,
     Mobile,
@@ -292,21 +268,6 @@ pub enum DomainPack {
     OfficeReports,
     AcademicPapers,
     Automations,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum PermissionTier {
-    ReadOnly,
-    WorkspaceWrite,
-    ScopedRuntime,
-    FullAccessAutonomous,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum ExecutionMode {
-    Standard,
-    AgentTeam,
-    Autonomous,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -348,15 +309,6 @@ pub struct SessionRecord {
     pub archived: bool,
     pub created_at_ms: TimestampMs,
     pub updated_at_ms: TimestampMs,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum ReasoningEffort {
-    Off,
-    Low,
-    Medium,
-    High,
-    Max,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -768,15 +720,6 @@ pub struct ApprovalRecord {
     pub status: ApprovalStatus,
     pub created_at_ms: TimestampMs,
     pub resolved_at_ms: Option<TimestampMs>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum ApprovalStatus {
-    Pending,
-    ApprovedOnce,
-    ApprovedForSession,
-    Rejected,
-    Expired,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

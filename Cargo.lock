@@ -455,12 +455,13 @@ dependencies = [
  "axion-runtime-desktop",
  "axion-runtime-mobile",
  "axion-runtime-office",
+ "axion-services",
  "axion-storage",
+ "axion-ui",
  "blake3",
  "dirs",
  "image",
  "slint",
- "slint-build",
  "tempfile",
  "tokio",
  "tracing",
@@ -490,21 +491,9 @@ dependencies = [
 name = "axion-core"
 version = "1.0.0"
 dependencies = [
- "axion-codegraph",
- "axion-providers",
- "axion-runtime-browser",
- "axion-runtime-desktop",
- "axion-runtime-mobile",
- "axion-runtime-office",
- "axion-storage",
- "blake3",
- "reqwest",
  "serde",
  "serde_json",
- "tempfile",
  "thiserror 2.0.21",
- "tokio",
- "tracing",
 ]
 
 [[package]]
@@ -574,9 +563,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "axion-services"
+version = "1.0.0"
+dependencies = [
+ "axion-codegraph",
+ "axion-core",
+ "axion-providers",
+ "axion-runtime-browser",
+ "axion-runtime-desktop",
+ "axion-runtime-mobile",
+ "axion-runtime-office",
+ "axion-storage",
+ "blake3",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "axion-storage"
 version = "1.0.0"
 dependencies = [
+ "axion-core",
  "blake3",
  "postcard",
  "redb",
@@ -586,6 +598,16 @@ dependencies = [
  "thiserror 2.0.21",
  "tracing",
  "ulid",
+]
+
+[[package]]
+name = "axion-ui"
+version = "1.0.0"
+dependencies = [
+ "axion-core",
+ "image",
+ "slint",
+ "slint-build",
 ]
 
 [[package]]

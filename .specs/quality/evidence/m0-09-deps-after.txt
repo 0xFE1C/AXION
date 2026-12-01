@@ -1,0 +1,45 @@
+=== axion-core (--edges normal) ===
+axion-core v1.0.0 (/home/felix/MyProject/AXION/crates/axion-core)
+├── serde v1.0.229
+│   ├── serde_core v1.0.229
+│   └── serde_derive v1.0.229 (proc-macro)
+│       ├── proc-macro2 v1.0.107
+│       │   └── unicode-ident v1.0.27
+│       ├── quote v1.0.47
+│       │   └── proc-macro2 v1.0.107 (*)
+│       └── syn v3.0.10
+│           ├── proc-macro2 v1.0.107 (*)
+│           ├── quote v1.0.47 (*)
+│           └── unicode-ident v1.0.27
+└── thiserror v2.0.21
+    └── thiserror-impl v2.0.21 (proc-macro)
+        ├── proc-macro2 v1.0.107 (*)
+        ├── quote v1.0.47 (*)
+        └── syn v3.0.10 (*)
+
+=== axion-ui (--edges normal --depth 2) ===
+axion-ui v1.0.0 (/home/felix/MyProject/AXION/crates/axion-ui)
+├── axion-core v1.0.0 (/home/felix/MyProject/AXION/crates/axion-core)
+│   ├── serde v1.0.229
+│   └── thiserror v2.0.21
+├── image v0.25.10
+│   ├── bytemuck v1.25.2
+│   ├── byteorder-lite v0.1.0
+│   ├── image-webp v0.2.4
+│   ├── moxcms v0.8.1
+│   ├── num-traits v0.2.19
+│   ├── png v0.18.1
+│   ├── zune-core v0.5.3
+│   └── zune-jpeg v0.5.15
+└── slint v1.19.1
+    ├── const-field-offset v0.2.1
+    ├── i-slint-backend-selector v1.19.1
+    ├── i-slint-common v1.19.1
+    ├── i-slint-core v1.19.1
+    ├── i-slint-core-macros v1.19.1 (proc-macro)
+    ├── i-slint-renderer-femtovg v1.19.1
+    ├── i-slint-renderer-software v1.19.1
+    ├── once_cell v1.21.4
+    ├── pin-weak v1.1.0
+    ├── slint-macros v1.19.1 (proc-macro)
+    └── vtable v0.5.1

@@ -1,0 +1,19 @@
+[package]
+name = "axion-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "build.rs"
+
+[dependencies]
+axion-core.workspace = true
+image.workspace = true
+slint.workspace = true
+
+[build-dependencies]
+image.workspace = true
+slint-build.workspace = true
+
+[lints]
+# Slint macro-generated code in `include_modules!()` emits internal `unsafe` and `.unwrap()`
+# outside user control; handcrafted Rust modules in `axion-ui` enforce no-unwrap discipline.

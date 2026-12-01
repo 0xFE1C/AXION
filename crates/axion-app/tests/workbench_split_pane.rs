@@ -3,10 +3,10 @@
 
 use axion_app::assets::{hydrate_brand_media, resolve_assets_root};
 use axion_app::{AppWindow, BrandMedia, TimelineEntryModel};
-use axion_core::context::{ContextVirtualizer, DeterministicStructuralSummarizer};
-use axion_core::dag::{DagNodeSpec, DagPlanSpec, DurableDagRunner, PrepareNodeOutcome};
-use axion_core::ipc::SessionService;
 use axion_core::permissions::ActionCategory;
+use axion_services::context::{ContextVirtualizer, DeterministicStructuralSummarizer};
+use axion_services::dag::{DagNodeSpec, DagPlanSpec, DurableDagRunner, PrepareNodeOutcome};
+use axion_services::ipc::SessionService;
 use axion_storage::schema::{
     AgentRole, ApprovalStatus, EpisodicEventKind, EpisodicEventRecord, ExecutionMode,
     PermissionTier, SavepointContract,

@@ -1,9 +1,9 @@
-//! Thin Slint UI bridge connecting `axion_core::boot::run_boot_sequence` to `SplashWindow`
+//! Thin Slint UI bridge connecting `axion_services::boot::run_boot_sequence` to `SplashWindow`
 //! strictly via `slint::invoke_from_event_loop` (`INV-001`, `PIT-001`).
 
 use crate::SplashWindow;
 use axion_core::AppRoute;
-use axion_core::boot::{BootEvent, run_boot_sequence};
+use axion_services::boot::{BootEvent, run_boot_sequence};
 use axion_storage::AxionStore;
 use axion_storage::schema::ThemeMode;
 use slint::{ComponentHandle, SharedString};
@@ -116,7 +116,7 @@ pub fn apply_boot_event_to_splash(splash: &SplashWindow, event: &BootEvent) {
 
 /// Spawns AXION's async boot stepper on `runtime` and marshals every milestone onto `splash`.
 ///
-/// Real `axion_core::boot::run_boot_sequence` executes immediately at native speed, while
+/// Real `axion_services::boot::run_boot_sequence` executes immediately at native speed, while
 /// UI milestone updates are paced smoothly (`~1.1s` total) so users clearly see the splash
 /// screen reveal instead of a 1ms invisible flash. Failures bypass pacing and render instantly.
 pub fn spawn_splash_boot(

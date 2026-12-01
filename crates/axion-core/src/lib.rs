@@ -1,28 +1,26 @@
-//! AXION Hyper-Harness Core Engine.
+//! AXION Pure Domain Core & Hexagonal Ports (ADR-0002 Stage 1).
 //!
-//! Orchestrates 4-tier OS-style context virtualization, automatic parallel compaction,
-//! durable execution DAGs with `redb::Savepoint` recovery, Git worktree isolation,
-//! Peer-to-Peer Agent Teams + Shared Blackboard, and extensibility (MCP/Skills/Hooks/Automations).
-//!
-//! # Architectural Law
-//! `axion-core` MUST NEVER depend on `slint`. All UI communication flows through typed
-//! bounded channels (`UiCommand` -> `axion-core`, `CoreEvent` -> `axion-app`).
+//! # Architectural Law (Constitution Article II.1, II.3, II.6; ADR-0002)
+//! `axion-core` MUST NEVER depend on `slint`, `redb`, `tokio`, `reqwest`, or any adapter crate
+//! (`axion-storage`, `axion-providers`, `axion-codegraph`, `axion-runtime-*`, `axion-services`,
+//! `axion-ui`). It contains strictly pure domain types, deterministic policies, IPC command
+//! models, and hexagonal port traits implemented by adapters.
 
-pub mod automations;
-pub mod boot;
-pub mod context;
-pub mod dag;
-pub mod extensions;
 pub mod ipc;
-pub mod mcp;
-pub mod onboarding;
 pub mod permissions;
-pub mod settings;
-pub mod teams;
-pub mod worktree;
+pub mod ports;
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
+
+/// Canonical 128-bit ULID key bytes (big-endian, lexicographically time-ordered).
+pub type IdBytes = [u8; 16];
+
+/// Canonical 256-bit `blake3` content hash bytes.
+pub type Hash32 = [u8; 32];
+
+/// Monotonic Unix timestamp in milliseconds (UTC).
+pub type TimestampMs = i64;
 
 /// Canonical typed errors emitted by `axion-core`, mapped to `AXION_ERR_*`.
 #[derive(Debug, Error)]
@@ -59,36 +57,22 @@ pub enum CoreError {
     #[error("lifecycle hook denied execution: {0}")]
     HookDenied(String),
 
-    /// Propagated `axion-storage` error.
-    #[error(transparent)]
-    Storage(#[from] axion_storage::StorageError),
-
-    /// Propagated `axion-providers` error.
-    #[error(transparent)]
-    Provider(#[from] axion_providers::ProviderError),
-
-    /// Propagated `axion-codegraph` error.
-    #[error(transparent)]
-    CodeGraph(#[from] axion_codegraph::CodeGraphError),
-
-    /// Propagated `axion-runtime-browser` error.
-    #[error(transparent)]
-    Browser(#[from] axion_runtime_browser::BrowserError),
-
-    /// Propagated `axion-runtime-mobile` error.
-    #[error(transparent)]
-    Mobile(#[from] axion_runtime_mobile::MobileError),
-
-    /// Propagated `axion-runtime-desktop` error.
-    #[error(transparent)]
-    Desktop(#[from] axion_runtime_desktop::DesktopError),
-
-    /// Propagated `axion-runtime-office` error.
-    #[error(transparent)]
-    Office(#[from] axion_runtime_office::OfficeError),
+    /// Adapter port error preserving the canonical `AXION_ERR_*` identifier without
+    /// coupling `axion-core` to any concrete adapter crate.
+    #[error("{code}: {message}")]
+    Adapter { code: &'static str, message: String },
 }
 
 impl CoreError {
+    /// Constructs a typed adapter port error with a canonical `AXION_ERR_*` code.
+    #[must_use]
+    pub fn adapter(code: &'static str, message: impl Into<String>) -> Self {
+        Self::Adapter {
+            code,
+            message: message.into(),
+        }
+    }
+
     /// Returns the canonical `AXION_ERR_*` identifier defined in `domain-types.md`.
     #[must_use]
     pub const fn code(&self) -> &'static str {
@@ -101,13 +85,7 @@ impl CoreError {
             Self::CritiqueExhausted(_) => "AXION_ERR_CRITIQUE_EXHAUSTED",
             Self::McpTransport(_) => "AXION_ERR_MCP_TRANSPORT",
             Self::HookDenied(_) => "AXION_ERR_HOOK_DENIED",
-            Self::Storage(err) => err.code(),
-            Self::Provider(err) => err.code(),
-            Self::CodeGraph(err) => err.code(),
-            Self::Browser(err) => err.code(),
-            Self::Mobile(err) => err.code(),
-            Self::Desktop(err) => err.code(),
-            Self::Office(err) => err.code(),
+            Self::Adapter { code, .. } => code,
         }
     }
 }
@@ -128,4 +106,61 @@ pub enum AppRoute {
     MissionControl,
     /// Two-column application & model settings.
     Settings,
+}
+
+/// Appearance palette mode (8 curated themes + OS-following System Sync).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ThemeMode {
+    ObsidianDark,
+    Light,
+    System,
+    /// Cool slate-blue dark palette (frost cyan accent).
+    NordFrost,
+    /// Deep violet dark palette (lavender accent).
+    AuroraViolet,
+    /// Near-black green terminal dark palette (emerald accent).
+    EmeraldTerminal,
+    /// Warm charcoal dark palette (ember orange accent).
+    EmberDusk,
+    /// Warm cream light palette (amber accent).
+    PaperSand,
+    /// Soft blush light palette (rose accent).
+    SakuraRose,
+}
+
+/// Core-enforced capability tier (`domain-types.md` Section 4, `INV-010`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PermissionTier {
+    ReadOnly,
+    WorkspaceWrite,
+    ScopedRuntime,
+    FullAccessAutonomous,
+}
+
+/// Session execution orchestration mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ExecutionMode {
+    Standard,
+    AgentTeam,
+    Autonomous,
+}
+
+/// Model reasoning-effort setting passed to capable provider adapters.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ReasoningEffort {
+    Off,
+    Low,
+    Medium,
+    High,
+    Max,
+}
+
+/// Resolution status for human-in-the-loop (HITL) approval queue entries.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ApprovalStatus {
+    Pending,
+    ApprovedOnce,
+    ApprovedForSession,
+    Rejected,
+    Expired,
 }

@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
+    "crates/axion-core",
     "crates/axion-storage",
     "crates/axion-providers",
     "crates/axion-codegraph",
@@ -8,7 +9,8 @@ members = [
     "crates/axion-runtime-mobile",
     "crates/axion-runtime-desktop",
     "crates/axion-runtime-office",
-    "crates/axion-core",
+    "crates/axion-services",
+    "crates/axion-ui",
     "crates/axion-app",
 ]
 
@@ -26,6 +28,8 @@ axion-runtime-mobile = { version = "1.0.0", path = "crates/axion-runtime-mobile"
 axion-runtime-desktop = { version = "1.0.0", path = "crates/axion-runtime-desktop" }
 axion-runtime-office = { version = "1.0.0", path = "crates/axion-runtime-office" }
 axion-core = { version = "1.0.0", path = "crates/axion-core" }
+axion-services = { version = "1.0.0", path = "crates/axion-services" }
+axion-ui = { version = "1.0.0", path = "crates/axion-ui" }
 
 redb = "2.6"
 slint = "1.19"

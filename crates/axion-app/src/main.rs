@@ -1,7 +1,7 @@
 //! AXION native desktop binary entry point.
 //!
 //! Launches `SplashWindow` over the obsidian orbital backdrop, executes the 4-stage async
-//! `tokio` boot stepper (`axion_core::boot::run_boot_sequence`), and transitions seamlessly
+//! `tokio` boot stepper (`axion_services::boot::run_boot_sequence`), and transitions seamlessly
 //! into `AppWindow` (`Onboarding` or `Home`) inside a single `slint::run_event_loop()`
 //! via `slint::invoke_from_event_loop` (`INV-001`).
 
@@ -17,7 +17,7 @@ use axion_app::{
     WorkspaceTreeItemModel,
 };
 use axion_core::AppRoute;
-use axion_core::onboarding::OnboardingService;
+use axion_services::onboarding::OnboardingService;
 use axion_storage::AxionStore;
 use axion_storage::schema::ApprovalStatus;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, Timer, VecModel};

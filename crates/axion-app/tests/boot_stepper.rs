@@ -7,7 +7,7 @@ use axion_app::boot_bridge::{
 };
 use axion_app::{BrandMedia, SplashWindow, Theme};
 use axion_core::AppRoute;
-use axion_core::boot::{BOOT_TOTAL_STEPS, BootEvent, run_boot_sequence};
+use axion_services::boot::{BOOT_TOTAL_STEPS, BootEvent, run_boot_sequence};
 use axion_storage::schema::{OnboardingStateRecord, PermissionTier, ThemeMode};
 use axion_storage::{AxionStore, now_ms};
 use slint::ComponentHandle;

@@ -3,11 +3,11 @@
 use axion_app::OnboardingWindow;
 use axion_app::appearance::{UI_LANGUAGES, apply_ui_language, normalize_ui_language};
 use axion_core::AppRoute;
-use axion_core::onboarding::OnboardingService;
 use axion_providers::WireProtocol;
 use axion_providers::gateway::AiGateway;
 use axion_providers::ir::ProviderConfigInput;
 use axion_providers::keychain::{MemorySecretStore, SecretStore, canonical_secret_ref};
+use axion_services::onboarding::OnboardingService;
 use axion_storage::AxionStore;
 use axion_storage::schema::{DomainPack, PermissionTier, ThemeMode};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};

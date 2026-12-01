@@ -3,7 +3,7 @@
 //! UI permission toggles are advisory only; every tool and runtime RPC MUST pass
 //! [`evaluate_permission`] inside `axion-core` before execution.
 
-use axion_storage::schema::PermissionTier;
+use crate::PermissionTier;
 
 /// Tool / runtime action categories enforced at the core boundary.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

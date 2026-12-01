@@ -89,3 +89,11 @@ A big-bang split remains rejected.
 - Seed §1.8, §2.1, §5.1.
 - `findings/R00-baseline-audit.md` §3.1 (measured dependency graph).
 - `Cargo.toml` members and `crates/*/Cargo.toml` dependencies (2026-12-01).
+
+## Stage 1 execution record (M0-09, 2026-12-01)
+
+- Extracted `crates/axion-ui` (Slint build, `ui/` compilation, bundled gettext translations, raster asset hydration, appearance helpers) depending strictly on `axion-core`, `slint`, and `image`.
+- Extracted adapter-coupled orchestration modules into transitional `crates/axion-services` and inverted `axion-storage -> axion-core` for canonical domain enums (`ThemeMode`, `PermissionTier`, `ExecutionMode`, `ReasoningEffort`, `ApprovalStatus`, `IdBytes`, `Hash32`, `TimestampMs`).
+- Added hexagonal port traits (`StorePort`, `SecretPort`, `ProviderPort`, `RuntimePort`) in `axion-core::ports`; `cargo tree -p axion-core --edges normal` now contains only `serde` and `thiserror` (zero `slint`, `redb`, `tokio`, `reqwest`, or adapter crates).
+- Enabled `[lints] workspace = true` in `crates/axion-app` now that `slint::include_modules!()` is isolated in `crates/axion-ui`.
+- Added the `core-boundary` CI job in `.github/workflows/ci.yml`; before/after graphs recorded in `.specs/quality/evidence/m0-09-deps-before.txt` and `.specs/quality/evidence/m0-09-deps-after.txt`.

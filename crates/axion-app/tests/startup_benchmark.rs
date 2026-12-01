@@ -2,7 +2,7 @@
 
 use axion_app::assets::resolve_assets_root;
 use axion_core::AppRoute;
-use axion_core::boot::{BootEvent, run_boot_sequence};
+use axion_services::boot::{BootEvent, run_boot_sequence};
 use axion_storage::schema::{OnboardingStateRecord, PermissionTier, ThemeMode};
 use axion_storage::{AxionStore, now_ms};
 use std::fs;

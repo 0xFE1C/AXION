@@ -3,7 +3,9 @@ name = "axion-app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-build = "build.rs"
+
+[lints]
+workspace = true
 
 [dependencies]
 axion-core.workspace = true
@@ -12,9 +14,10 @@ axion-runtime-browser.workspace = true
 axion-runtime-desktop.workspace = true
 axion-runtime-mobile.workspace = true
 axion-runtime-office.workspace = true
+axion-services.workspace = true
 axion-storage.workspace = true
+axion-ui.workspace = true
 dirs.workspace = true
-image.workspace = true
 slint.workspace = true
 tokio.workspace = true
 tracing.workspace = true
@@ -22,12 +25,5 @@ tracing-subscriber.workspace = true
 
 [dev-dependencies]
 blake3.workspace = true
-tempfile.workspace = true
-
-[build-dependencies]
 image.workspace = true
-slint-build.workspace = true
-
-[lints]
-# Slint macro-generated code in `include_modules!()` emits internal `unsafe` and `.unwrap()`
-# outside user control; application Rust modules enforce no-unwrap discipline via code review.
+tempfile.workspace = true

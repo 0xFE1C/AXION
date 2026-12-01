@@ -8,6 +8,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+axion-core.workspace = true
 blake3.workspace = true
 postcard.workspace = true
 redb.workspace = true
