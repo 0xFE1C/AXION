@@ -12,10 +12,12 @@ use slint::{Color, ComponentHandle, PhysicalSize, Rgb8Pixel};
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 static MOCK_CLOCK_MS: AtomicU64 = AtomicU64::new(1_000);
+static SNAPSHOT_TEST_LOCK: Mutex<()> = Mutex::new(());
 
 thread_local! {
     static ACTIVE_SOFTWARE_WINDOW: RefCell<Option<Rc<MinimalSoftwareWindow>>> =
@@ -219,6 +221,10 @@ const ALL_TEN_THEME_VARIANTS: &[ThemeSpec] = &[
 
 #[test]
 fn tst_001_02_theme_switch_live_under_100ms() -> Result<(), Box<dyn std::error::Error>> {
+    let _guard = match SNAPSHOT_TEST_LOCK.lock() {
+        Ok(guard) => guard,
+        Err(poisoned) => poisoned.into_inner(),
+    };
     const W: u32 = 920;
     const H: u32 = 540;
     ensure_snapshot_platform(W, H);
@@ -302,6 +308,10 @@ fn tst_001_02_theme_switch_live_under_100ms() -> Result<(), Box<dyn std::error::
 #[test]
 fn tst_001_06_nine_themes_wcag_aa_contrast_and_snapshots() -> Result<(), Box<dyn std::error::Error>>
 {
+    let _guard = match SNAPSHOT_TEST_LOCK.lock() {
+        Ok(guard) => guard,
+        Err(poisoned) => poisoned.into_inner(),
+    };
     ensure_snapshot_platform(640, 400);
     let ui = ComponentKitShowcase::new()?;
     let win = active_window()?;

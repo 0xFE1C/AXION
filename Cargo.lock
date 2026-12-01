@@ -461,6 +461,7 @@ dependencies = [
  "blake3",
  "dirs",
  "image",
+ "serde_json",
  "slint",
  "tempfile",
  "tokio",

@@ -33,13 +33,19 @@ use tokio::net::TcpListener;
 thread_local! {
     static PLATFORM_SET: Cell<bool> = const { Cell::new(false) };
     static LAST_WIN: RefCell<Option<Rc<MinimalSoftwareWindow>>> = const { RefCell::new(None) };
+    static NEXT_REUSED_BUFFER: Cell<bool> = const { Cell::new(false) };
 }
 
 struct WorkspaceTestPlatform;
 
 impl Platform for WorkspaceTestPlatform {
     fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> {
-        let win = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+        let mode = if NEXT_REUSED_BUFFER.with(Cell::get) {
+            RepaintBufferType::ReusedBuffer
+        } else {
+            RepaintBufferType::NewBuffer
+        };
+        let win = MinimalSoftwareWindow::new(mode);
         win.set_size(PhysicalSize::new(1280, 820));
         LAST_WIN.with(|slot| *slot.borrow_mut() = Some(win.clone()));
         Ok(win)
@@ -110,7 +116,9 @@ fn tst_009_02_composer_mentions_commands_attachments_voice_and_capability_chips(
     assert_eq!(att.mime_type, "image/png");
 
     // 3. Live Slint composer bindings (3 chips, capability badges, AC-004-10 warning, voice fallback, < 100ms input latency).
+    NEXT_REUSED_BUFFER.with(|b| b.set(true));
     let app = AppWindow::new()?;
+    NEXT_REUSED_BUFFER.with(|b| b.set(false));
     let win = LAST_WIN
         .with(|s| s.borrow().clone())
         .ok_or("missing window")?;
@@ -151,13 +159,29 @@ fn tst_009_02_composer_mentions_commands_attachments_voice_and_capability_chips(
     assert!(!app.get_wb_model_warning().is_empty());
 
     // Warm up one initial paint (font/layout cache) before measuring steady-state keystroke input
-    // + partial repaint latency (`NFR-009-02`: < 100 ms even under unoptimized debug CPU rendering).
-    let _ = render_frame(&win, 920, 560);
+    // + incremental dirty-rect repaint latency (`NFR-009-02`: < 100 ms).
+    const W: u32 = 920;
+    const H: u32 = 560;
+    win.set_size(PhysicalSize::new(W, H));
+    win.request_redraw();
+    let mut pixels = vec![Rgb8Pixel::default(); (W * H) as usize];
+    let _ = win.draw_if_needed(|renderer| {
+        renderer.render(&mut pixels, W as usize);
+    });
+
     let t0 = Instant::now();
     app.set_wb_prompt_text(SharedString::from("Review @Cargo.toml with /compact"));
-    let pixels = render_frame(&win, 920, 560);
+    let redrawn = win.draw_if_needed(|renderer| {
+        renderer.render(&mut pixels, W as usize);
+    });
     let input_ms = t0.elapsed().as_millis();
-    println!("NFR-009-02 composer input+paint latency: {input_ms} ms (budget < 100 ms)");
+    println!(
+        "NFR-009-02 composer input+paint latency: {input_ms} ms (redrawn={redrawn}, budget < 100 ms)"
+    );
+    assert!(
+        redrawn,
+        "expected composer text change to trigger a dirty-rect repaint"
+    );
     assert!(pixels.iter().any(|p| p.r != 0 || p.g != 0 || p.b != 0));
     assert!(
         input_ms < 100,

@@ -64,3 +64,21 @@ unwrap_used = "deny"
 expect_used = "deny"
 todo = "deny"
 unimplemented = "deny"
+
+# Optimize Slint's CPU software rasterizer & text shaping libraries during
+# debug/test runs so headless visual and frame-budget tests reflect realistic
+# repaint cost instead of unoptimized opt-level=0 pixel loops on shared CI runners.
+[profile.dev.package.i-slint-renderer-software]
+opt-level = 2
+
+[profile.dev.package.i-slint-core]
+opt-level = 2
+
+[profile.dev.package.skrifa]
+opt-level = 2
+
+[profile.dev.package.swash]
+opt-level = 2
+
+[profile.dev.package.zeno]
+opt-level = 2
