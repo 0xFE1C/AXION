@@ -478,60 +478,60 @@
       "feature": "006",
       "ac": "AC-006-01",
       "tier": "contract",
-      "planned_path": "tests/features/006-agent-runtime/TST-006-01.rs",
+      "planned_path": "crates/axion-services/tests/agent_runtime_acceptance.rs",
       "fixture": "deterministic replay + cancel test",
-      "command": "cargo test --workspace tst_006_01",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test agent_runtime_acceptance tst_006_01",
+      "status": "passing"
     },
     {
       "id": "TST-006-02",
       "feature": "006",
       "ac": "AC-006-02",
       "tier": "contract",
-      "planned_path": "tests/features/006-agent-runtime/TST-006-02.rs",
+      "planned_path": "crates/axion-services/tests/agent_runtime_acceptance.rs",
       "fixture": "deterministic replay + cancel test",
-      "command": "cargo test --workspace tst_006_02",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test agent_runtime_acceptance tst_006_02",
+      "status": "passing"
     },
     {
       "id": "TST-006-03",
       "feature": "006",
       "ac": "AC-006-03",
       "tier": "contract",
-      "planned_path": "tests/features/006-agent-runtime/TST-006-03.rs",
+      "planned_path": "crates/axion-services/tests/agent_runtime_acceptance.rs",
       "fixture": "deterministic replay + cancel test",
-      "command": "cargo test --workspace tst_006_03",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test agent_runtime_acceptance tst_006_03",
+      "status": "passing"
     },
     {
       "id": "TST-006-04",
       "feature": "006",
       "ac": "AC-006-04",
       "tier": "contract",
-      "planned_path": "tests/features/006-agent-runtime/TST-006-04.rs",
+      "planned_path": "crates/axion-services/tests/agent_runtime_acceptance.rs",
       "fixture": "deterministic replay + cancel test",
-      "command": "cargo test --workspace tst_006_04",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test agent_runtime_acceptance tst_006_04",
+      "status": "passing"
     },
     {
       "id": "TST-006-05",
       "feature": "006",
       "ac": "AC-006-05",
       "tier": "contract",
-      "planned_path": "tests/features/006-agent-runtime/TST-006-05.rs",
+      "planned_path": "crates/axion-services/tests/agent_runtime_acceptance.rs",
       "fixture": "deterministic replay + cancel test",
-      "command": "cargo test --workspace tst_006_05",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test agent_runtime_acceptance tst_006_05",
+      "status": "passing"
     },
     {
       "id": "TST-006-06",
       "feature": "006",
       "ac": "AC-006-06",
       "tier": "performance",
-      "planned_path": "tests/features/006-agent-runtime/TST-006-06.rs",
+      "planned_path": "crates/axion-services/tests/agent_runtime_acceptance.rs",
       "fixture": "context virtualization test",
-      "command": "cargo test --workspace tst_006_06",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test agent_runtime_acceptance tst_006_06",
+      "status": "passing"
     },
     {
       "id": "TST-007-01",

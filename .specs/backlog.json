@@ -1722,7 +1722,7 @@
         "004",
         "008"
       ],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/006-agent-runtime/spec.md",
       "requirements": [
         {
@@ -1851,7 +1851,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-006-01, AC-006-02, AC-006-03, AC-006-04, AC-006-05, AC-006-06",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-006-01",
@@ -1869,7 +1869,7 @@
           "blocked_by": [
             "TASK-006-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-006-01",
@@ -1886,7 +1886,7 @@
           "blocked_by": [
             "TASK-006-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-006-01",
@@ -1904,7 +1904,7 @@
             "TASK-006-02",
             "TASK-006-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-006-01",
@@ -1922,7 +1922,7 @@
           "blocked_by": [
             "TASK-006-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-006-01",

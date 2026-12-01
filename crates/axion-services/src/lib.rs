@@ -9,9 +9,11 @@
 //! (`axion-agent`, `axion-tools`, `axion-mcp`, `axion-skills`, `axion-automation`) when each
 //! owning feature starts.
 
+pub mod agent;
 pub mod automations;
 pub mod boot;
 pub mod chat;
+pub mod checkpoints;
 pub mod context;
 pub mod dag;
 pub mod extensions;
@@ -22,6 +24,7 @@ pub mod onboarding;
 pub mod sandbox;
 pub mod settings;
 pub mod teams;
+pub mod tools;
 pub mod worktree;
 
 pub use axion_core::{AppRoute, permissions};

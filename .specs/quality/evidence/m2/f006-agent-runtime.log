@@ -1,0 +1,31 @@
+=== Feature 006 & M2 Exit Demo Verification ===
+2026-12-01T11:34:47Z
+    Checking axion-ui v1.0.0 (/home/felix/MyProject/AXION/crates/axion-ui)
+    Checking axion-app v1.0.0 (/home/felix/MyProject/AXION/crates/axion-app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 30.77s
+   Compiling axion-services v1.0.0 (/home/felix/MyProject/AXION/crates/axion-services)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.91s
+     Running tests/agent_runtime_acceptance.rs (target/debug/build/axion-services/a6b54161bc337ef9/out/agent_runtime_acceptance-a6b54161bc337ef9)
+
+running 6 tests
+TST-006-02 compaction: BudgetCompactionReport { tokens_before: 2668, tokens_after: 338, tokens_budget: 600, generations_executed: 1, preserved_pinned_count: 5, max_batch_events_loaded: 40 }
+TST-006-01 cancel elapsed=1ms partial='chunk_0 chunk_1 '
+test tst_006_05_recorded_session_replays_deterministically_with_mock ... ok
+test tst_006_02_compaction_updates_tokens_and_preserves_pinned_and_mentions ... ok
+test tst_006_03_resume_fork_checkpoint_and_atomic_undo ... ok
+test tst_006_01_streaming_turn_cancels_within_1s_and_preserves_partial_transcript ... ok
+test tst_006_04_visible_plan_and_step_token_cost_time_budgets ... ok
+TST-006-06 long compaction report: BudgetCompactionReport { tokens_before: 15044, tokens_after: 269, tokens_budget: 1200, generations_executed: 3, preserved_pinned_count: 2, max_batch_events_loaded: 256 }
+test tst_006_06_long_session_compaction_bounded_memory_drops_below_budget ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+   Compiling axion-app v1.0.0 (/home/felix/MyProject/AXION/crates/axion-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.09s
+     Running tests/agent_runtime_e2e_ui.rs (target/debug/build/axion-app/1571de58deb64cfa/out/agent_runtime_e2e_ui-1571de58deb64cfa)
+
+running 1 test
+test tst_m2_exit_agent_edits_repo_with_approval_and_undo_restores_state ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.13s
+

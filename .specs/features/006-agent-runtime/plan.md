@@ -1,71 +1,50 @@
-# Plan - Feature 006 - Agent runtime
+# Implementation Plan - Feature 006 - Agent Runtime
 
-Status: **Not authored** (Phase 3; G3 approval required). This file states HOW once research and spikes close.
-Milestone: M2 · Spec: [spec.md](spec.md) · Tasks: [tasks.md](tasks.md)
+Status: **Active (M2)** · Last updated: 2026-12-01
+Spec: [spec.md](spec.md) · Tasks: [tasks.md](tasks.md) · ADRs: [ADR-0002](../../decisions/ADR-0002-crate-layout.md), [ADR-0004](../../decisions/ADR-0004-event-sourced-sessions.md), [ADR-0008](../../decisions/ADR-0008-tool-mcp-acp.md), [ADR-0009](../../decisions/ADR-0009-sandbox-per-os.md)
 
-## 1. Summary and approach
+## 1. Architecture & Module Design
 
-Pending G3. Approach must satisfy every AC and the blocked paths in spec §8.
+Feature `006-agent-runtime` builds directly on top of Feature `003` (`axion-storage`), Feature `004` (`axion-providers` + `DeterministicMockProvider`), and Feature `008` (`PermissionPolicy`, `SandboxedExecutor`, `KillSwitchCoordinator`).
 
-## 2. Constitution check
-
-| Article | Pass | Notes |
+| Module | Crate | Responsibility |
 | --- | --- | --- |
-| I Product | pending | To be justified at G3 |
-| II Architecture | pending | To be justified at G3 |
-| III Security | pending | To be justified at G3 |
-| IV Connectivity | pending | To be justified at G3 |
-| V Quality | pending | To be justified at G3 |
-| VI Supply chain | pending | To be justified at G3 |
-| VII UX | pending | To be justified at G3 |
-| VIII Governance | pending | To be justified at G3 |
+| `checkpoints.rs` | `axion-services` | Transactional workspace file checkpoints + persistent `redb::Savepoint` linkage; atomic `undo_checkpoint` restoring pre-edit file bytes and removing newly created files; `REQ-006-03` §8 missing-checkpoint fallback via `git checkout --` / `git status` report + issue link. |
+| `tools.rs` | `axion-services` | Native tool registry (`fs_read`, `fs_write`, `fs_edit`, `shell_exec`, `git_status`, `git_diff`) declaring name, JSON Schema, `ActionCategory`, timeout, and output cap (ADR-0008); every call passes `PermissionPolicy` + `SandboxedExecutor`, produces exact unified diffs for `ApprovalPrompt`, captures pre-mutation checkpoints, and treats outputs as untrusted data (Art. III.2). |
+| `context.rs` | `axion-services` | Extends `ContextVirtualizer` with pinned context items and resolved `@` mentions (`file`, `folder`, `url`, `session`), preserving all pinned items & mentions across compaction while dropping L1 tokens strictly below budget (`AC-006-02`, `AC-006-06`, `NFR-006-03`), plus `REQ-006-02` §8 compaction-failure manual-trim error path. |
+| `agent.rs` | `axion-services` | Streaming, cancelable (`<= 1 s`) `AgentRuntime` loop over `DeterministicMockProvider` / `AiGateway`, visible `AgentPlan` / task list, enforced `AgentBudget` (`max_steps`, `max_tokens`, `max_cost_usd`, `max_duration_ms`, plus `REQ-006-04` §8 conservative fallback when accounting unavailable), HITL approval pause/resume, `resume_session`, `fork_session`, and deterministic `SessionRecorder` / `replay_session` (`AC-006-05`, `NFR-006-04`) with `REQ-006-05` §8 non-determinism quarantine. |
+| `WorkbenchView.slint` & `main.rs` | `axion-ui` / `axion-app` | Renders visible agent plan/task list in the `Tasks` dock tab, inline diff & HITL approval banner (`Approve Once` / `Always Allow` / `Reject`), Savepoint `Rollback` / Undo button, and non-blocking off-thread execution (`NFR-006-02`). |
 
-## 3. Architecture and components
+## 2. Requirements & Fallback Design
 
-Pending G3. Expected contracts:
+- **`REQ-006-01` (Streaming tool loop + `<= 1 s` cancel):**
+  - Streams provider deltas asynchronously; registers active agent turn & spawned tool processes with `KillSwitchCoordinator`.
+  - Cancellation interrupts streaming immediately, escalates to OS process-tree termination if a tool ignores cancellation (`REQ-006-01` §8), preserves all partial streamed text/events in `redb`, and keeps the session usable (`NFR-006-01`).
+- **`REQ-006-02` (Context tokens, compaction, pinned items & `@` mentions):**
+  - Resolves `@` mentions (`file`, `folder`, `url`, `session`) into pinned context records persisted per session.
+  - Compaction summarizes older L2 events into a `StateCheckpoint` (bounded memory, `NFR-006-03`) while re-injecting every pinned item & resolved `@` mention verbatim so L1 token count drops below budget (`AC-006-02`, `AC-006-06`).
+  - **§8 Fallback:** If the summarizer returns an error, compaction stops the turn cleanly with `AXION_ERR_COMPACTION_FAILED` and exposes a `manual_trim_candidates` list for operator manual trimming.
+- **`REQ-006-03` (Resume, fork, workspace checkpoints & undo):**
+  - `resume_session` reloads persisted events, plan, and latest checkpoint.
+  - `fork_session` clones events up to a chosen sequence plus checkpoint metadata into a brand-new session ID without mutating the parent session.
+  - Before any mutating `fs_write` / `fs_edit` / `shell_exec`, `WorkspaceCheckpointManager` snapshots affected files into content-addressed `redb` artifacts and records a `WorkspaceCheckpointRecord`; `undo_checkpoint` restores exact pre-edit bytes and deletes newly created files.
+  - **§8 Fallback:** If a checkpoint record is missing, falls back to `git status --porcelain` / `git checkout --`, reports untracked or unrestorable files, and references an issue link.
+- **`REQ-006-04` (Visible plan & step/token/cost/time budgets):**
+  - Maintains a structured `AgentPlan` (`Vec<PlanTask>`) projected into the `Tasks` dock tab and persisted per session.
+  - Checks step, token, cost USD, and wall-clock duration budgets before every loop iteration; exceeding any limit halts the turn cleanly with `BudgetLimitHit` report (`AC-006-04`).
+  - **§8 Fallback:** When cost/token accounting is unavailable (`budget_accounting_available == false`), applies a conservative step limit (`CONSERVATIVE_FALLBACK_MAX_STEPS = 4`) and emits a visible warning.
+- **`REQ-006-05` (Deterministic session replay):**
+  - `record_session_transcript` serializes canonical session events into a `RecordedSessionFixture`; `replay_session` re-executes scripted provider turns against `DeterministicMockProvider` and compares canonical event traces byte-for-byte (`NFR-006-04`).
+  - **§8 Fallback:** If divergence appears, writes a quarantined divergence report artifact, surfaces exact event index delta, and refuses silent pass.
 
-- AgentLoop: run(session, input) -> events; cancel().
-- ContextManager: count, compact, resolve mentions.
-- CheckpointStore.
-- BudgetGuard.
+## 3. Test Mapping (`test-plan.json`)
 
-## 4. Data model and storage
-
-Session, turn, message, tool call/result, plan step, checkpoint, budget record; all event-sourced.
-
-See [data-model.md](data-model.md) for the draft entity list.
-
-## 5. Contracts
-
-See [contracts/README.md](contracts/README.md). Traits, events, schemas, and protocol versions are fixed at G3.
-
-## 6. Key decisions (ADR links)
-
-- [ADR-0001 license](../../decisions/ADR-0001-license.md) (ratified at G0).
-- [ADR-0002 crate layout](../../decisions/ADR-0002-crate-layout.md) (proposed).
-- Feature-specific ADRs are listed in the research plan and created at G3.
-
-## 7. Test strategy
-
-Unit, contract, integration, end-to-end, UI snapshot, performance, and accessibility layers per [test-strategy.md](../../quality/test-strategy.md). Every AC has a named test.
-
-## 8. Fallback implementations and degradation behavior
-
-Every port has a preferred and a boring fallback. The per-requirement fallback table is spec §8; implementation detail lands here at G3.
-
-## 9. Security and threat notes
-
-Threat-model review is required before G3 approval. Untrusted content never gains user authority; secrets stay in the keychain.
-
-## 10. Rollout, migration, rollback
-
-Feature flag or gated milestone; no silent data migration. Storage migrations require a backup (REQ-003-01).
-
-## 11. Risks and mitigations
-
-See the research plan risk table and the baseline audit. Add feature-specific risks at G3.
-
-## 12. Research references
-
-- [Research plan](../../research/research-plan.md) · [Provider map](../../research/provider-compliance.md)
-- Prior inputs: [docs/research](../../../docs/research/) (Indonesian, 2026-11-30).
+| Test ID | AC | Verification File & Test Function |
+| --- | --- | --- |
+| `TST-006-01` | `AC-006-01` | `crates/axion-services/tests/agent_runtime_acceptance.rs::tst_006_01_streaming_turn_cancels_within_1s_and_preserves_partial_transcript` |
+| `TST-006-02` | `AC-006-02` | `crates/axion-services/tests/agent_runtime_acceptance.rs::tst_006_02_compaction_updates_tokens_and_preserves_pinned_and_mentions` |
+| `TST-006-03` | `AC-006-03` | `crates/axion-services/tests/agent_runtime_acceptance.rs::tst_006_03_resume_fork_checkpoint_and_atomic_undo` |
+| `TST-006-04` | `AC-006-04` | `crates/axion-services/tests/agent_runtime_acceptance.rs::tst_006_04_visible_plan_and_step_token_cost_time_budgets` |
+| `TST-006-05` | `AC-006-05` | `crates/axion-services/tests/agent_runtime_acceptance.rs::tst_006_05_recorded_session_replays_deterministically_with_mock` |
+| `TST-006-06` | `AC-006-06` | `crates/axion-services/tests/agent_runtime_acceptance.rs::tst_006_06_long_session_compaction_bounded_memory_drops_below_budget` |
+| `M2-EXIT` | M2 Exit | `crates/axion-app/tests/agent_runtime_e2e_ui.rs::tst_m2_exit_agent_edits_repo_with_approval_and_undo_restores_state` |

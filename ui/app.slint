@@ -205,6 +205,8 @@ export component AppWindow inherits Window {
     in-out property <string> wb-streaming-buffer: "";
     in-out property <string> wb-dock-tab: "files";
     in-out property <length> wb-dock-width: 440px;
+    in-out property <[string]> wb-dock-tasks: [];
+    in-out property <string> wb-dock-changes: "";
     in-out property <string> wb-prompt-text: "";
     in-out property <string> wb-model-label: "claude-sonnet-4-5 · High";
     in-out property <[string]> wb-model-badges: ["200k", "Tools", "Vision"];
@@ -411,6 +413,8 @@ export component AppWindow inherits Window {
                     right-pane-open: root.right-pane-open;
                     active-viewport-tab <=> root.wb-dock-tab;
                     dock-width <=> root.wb-dock-width;
+                    dock-tasks-list: root.wb-dock-tasks;
+                    dock-changes-summary: root.wb-dock-changes;
                     timeline-entries: root.wb-timeline;
                     transcript-viewport-y <=> root.wb-viewport-y;
                     transcript-pinned-to-bottom <=> root.wb-scroll-pinned;

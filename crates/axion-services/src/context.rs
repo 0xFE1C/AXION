@@ -4,14 +4,59 @@
 //! preservation of file hashes, symbol digests, invariants, and pending DAG refs (`INV-003`).
 
 use crate::ServiceError;
+use crate::sandbox::SandboxedExecutor;
 use axion_providers::ir::{CanonicalMessage, ContentPart, MessageRole};
 use axion_storage::schema::{
-    EpisodicEventKind, EpisodicEventRecord, Hash32, IdBytes, StateCheckpointRecord,
+    EpisodicEventKind, EpisodicEventRecord, Hash32, IdBytes, PermissionTier, StateCheckpointRecord,
 };
 use axion_storage::{AxionStore, now_ms};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
+use std::path::Path;
 use std::sync::{Arc, Mutex};
+
+/// Maximum events pulled into memory during a single compaction batch (`NFR-006-03`).
+pub const MAX_COMPACT_BATCH_EVENTS: usize = 256;
+
+/// Category of a pinned context record preserved across compaction (`REQ-006-02`, `AC-006-02`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PinnedContextKind {
+    ManualPin,
+    FileMention,
+    FolderMention,
+    UrlMention,
+    SessionMention,
+}
+
+/// Pinned context or resolved `@` mention that MUST survive compaction (`AC-006-02`, `AC-006-06`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PinnedContextItem {
+    pub pin_id: String,
+    pub kind: PinnedContextKind,
+    pub label: String,
+    pub content: String,
+    pub token_estimate: u32,
+}
+
+/// Manual trim suggestion returned if compaction fails (`REQ-006-02` §8).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ManualTrimSuggestion {
+    pub reason: String,
+    pub trimmable_event_seqs: Vec<u64>,
+    pub recoverable_tokens: u32,
+}
+
+/// Result of bounded budget-enforcing compaction (`AC-006-02`, `AC-006-06`, `NFR-006-03`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BudgetCompactionReport {
+    pub tokens_before: u32,
+    pub tokens_after: u32,
+    pub tokens_budget: u32,
+    pub generations_executed: u32,
+    pub preserved_pinned_count: usize,
+    pub max_batch_events_loaded: usize,
+}
 
 /// Soft occupancy ratio (`65%`) at which background parallel compaction triggers.
 pub const SOFT_COMPACTION_THRESHOLD: f32 = 0.65;
@@ -167,7 +212,18 @@ impl ContextVirtualizer {
         let l2_event_count = all_events.len();
         let latest_cp = store.latest_state_checkpoint(session_id)?;
 
+        let pinned_items = Self::list_pinned_context(store, session_id)?;
         let mut system_parts = vec![base_system_prompt.to_string()];
+        if !pinned_items.is_empty() {
+            let rendered_pins: Vec<String> = pinned_items
+                .iter()
+                .map(|p| format!("[PIN:{:?}] {}: {}", p.kind, p.label, p.content))
+                .collect();
+            system_parts.push(format!(
+                "## Pinned Context & Resolved @ Mentions\n{}",
+                rendered_pins.join("\n")
+            ));
+        }
         if !l3_slices.is_empty() {
             system_parts.push(format!(
                 "## L3 Structural & Semantic Context\n{}",
@@ -418,6 +474,349 @@ impl ContextVirtualizer {
             res
         }))
     }
+
+    /// Persists a pinned context item or resolved `@` mention for `session_id` (`REQ-006-02`).
+    pub fn pin_context_item(
+        store: &AxionStore,
+        session_id: IdBytes,
+        mut item: PinnedContextItem,
+    ) -> Result<Vec<PinnedContextItem>, ServiceError> {
+        if item.token_estimate == 0 {
+            item.token_estimate = estimate_tokens(&item.content).max(1);
+        }
+        let mut items = Self::list_pinned_context(store, session_id)?;
+        if let Some(existing) = items.iter_mut().find(|p| p.pin_id == item.pin_id) {
+            *existing = item;
+        } else {
+            items.push(item);
+        }
+        store.put_meta(&pinned_context_key(session_id), &items)?;
+        Ok(items)
+    }
+
+    /// Lists all pinned context items & resolved `@` mentions persisted for `session_id`.
+    pub fn list_pinned_context(
+        store: &AxionStore,
+        session_id: IdBytes,
+    ) -> Result<Vec<PinnedContextItem>, ServiceError> {
+        Ok(store
+            .get_meta::<Vec<PinnedContextItem>>(&pinned_context_key(session_id))?
+            .unwrap_or_default())
+    }
+
+    /// Clones pinned context items when forking a session (`AC-006-03`).
+    pub fn clone_pinned_context_for_fork(
+        store: &AxionStore,
+        source_session_id: IdBytes,
+        target_session_id: IdBytes,
+    ) -> Result<Vec<PinnedContextItem>, ServiceError> {
+        let items = Self::list_pinned_context(store, source_session_id)?;
+        store.put_meta(&pinned_context_key(target_session_id), &items)?;
+        Ok(items)
+    }
+
+    /// Resolves `@` mentions of files, folders, URLs, and earlier sessions (`REQ-006-02`)
+    /// and pins them so compaction never drops them (`AC-006-02`, `AC-006-06`).
+    pub fn resolve_and_pin_mentions(
+        store: &AxionStore,
+        session_id: IdBytes,
+        workspace_root: &Path,
+        text: &str,
+        sandbox: Option<&SandboxedExecutor>,
+    ) -> Result<Vec<PinnedContextItem>, ServiceError> {
+        let mut resolved = Vec::new();
+        for raw_token in text.split_whitespace() {
+            let Some(rest) = raw_token.strip_prefix('@') else {
+                continue;
+            };
+            let clean = rest.trim_end_matches([',', '.', ';', ':', ')', ']']);
+            if clean.is_empty() {
+                continue;
+            }
+            if let Some(url) = clean.strip_prefix("url:") {
+                if let Some(sb) = sandbox {
+                    sb.check_egress_url(
+                        store,
+                        Some(session_id),
+                        PermissionTier::WorkspaceWrite,
+                        url,
+                    )?;
+                }
+                let item = PinnedContextItem {
+                    pin_id: format!("url:{url}"),
+                    kind: PinnedContextKind::UrlMention,
+                    label: format!("@url:{url}"),
+                    content: format!("Referenced URL: {url}"),
+                    token_estimate: estimate_tokens(url).saturating_add(4),
+                };
+                Self::pin_context_item(store, session_id, item.clone())?;
+                resolved.push(item);
+            } else if let Some(sess_hex) = clean.strip_prefix("session:") {
+                let summary = if let Some(target_id) = decode_session_hex(sess_hex) {
+                    let prior = store.get_session(target_id)?;
+                    let events = store.list_events(target_id, 0, 8)?;
+                    let title = prior
+                        .map(|s| s.title)
+                        .unwrap_or_else(|| sess_hex.to_string());
+                    format!(
+                        "Prior session '{title}' ({} sampled event(s))",
+                        events.len()
+                    )
+                } else {
+                    format!("Prior session reference '{sess_hex}'")
+                };
+                let item = PinnedContextItem {
+                    pin_id: format!("session:{sess_hex}"),
+                    kind: PinnedContextKind::SessionMention,
+                    label: format!("@session:{sess_hex}"),
+                    content: summary.clone(),
+                    token_estimate: estimate_tokens(&summary).max(1),
+                };
+                Self::pin_context_item(store, session_id, item.clone())?;
+                resolved.push(item);
+            } else {
+                let rel = clean
+                    .strip_prefix("file:")
+                    .or_else(|| clean.strip_prefix("folder:"))
+                    .unwrap_or(clean);
+                let full_path = if let Some(sb) = sandbox {
+                    sb.resolve_confined_path(
+                        store,
+                        Some(session_id),
+                        PermissionTier::WorkspaceWrite,
+                        rel,
+                    )?
+                } else {
+                    workspace_root.join(rel)
+                };
+                if full_path.is_dir() {
+                    let mut names = Vec::new();
+                    if let Ok(rd) = std::fs::read_dir(&full_path) {
+                        for entry in rd.flatten().take(32) {
+                            names.push(entry.file_name().to_string_lossy().to_string());
+                        }
+                    }
+                    names.sort();
+                    let content = format!("Folder '{rel}' entries: {}", names.join(", "));
+                    let item = PinnedContextItem {
+                        pin_id: format!("folder:{rel}"),
+                        kind: PinnedContextKind::FolderMention,
+                        label: format!("@{rel}"),
+                        content: content.clone(),
+                        token_estimate: estimate_tokens(&content).max(1),
+                    };
+                    Self::pin_context_item(store, session_id, item.clone())?;
+                    resolved.push(item);
+                } else if full_path.is_file() {
+                    let raw = std::fs::read_to_string(&full_path).unwrap_or_default();
+                    let snippet: String = raw.chars().take(600).collect();
+                    let item = PinnedContextItem {
+                        pin_id: format!("file:{rel}"),
+                        kind: PinnedContextKind::FileMention,
+                        label: format!("@{rel}"),
+                        content: snippet.clone(),
+                        token_estimate: estimate_tokens(&snippet).max(1),
+                    };
+                    Self::pin_context_item(store, session_id, item.clone())?;
+                    resolved.push(item);
+                }
+            }
+        }
+        Ok(resolved)
+    }
+
+    /// Runs bounded-memory compaction (`MAX_COMPACT_BATCH_EVENTS` per pass, `NFR-006-03`)
+    /// until L1 token occupancy drops below budget while preserving all pinned items and
+    /// resolved `@` mentions (`AC-006-02`, `AC-006-06`).
+    ///
+    /// On summarizer failure (`REQ-006-02` §8), stops cleanly and returns a
+    /// `ServiceError::CompactionFailed` error including manual-trim candidates.
+    pub fn compact_to_budget(
+        &self,
+        store: &AxionStore,
+        summarizer: &dyn CompactionSummarizer,
+        session_id: IdBytes,
+        base_system_prompt: &str,
+        keep_recent_tail: usize,
+    ) -> Result<BudgetCompactionReport, ServiceError> {
+        let initial = self.assemble_l1(store, session_id, base_system_prompt, &[], &[])?;
+        let tokens_before = initial.health.l1_tokens_used;
+        let tokens_budget = initial.health.l1_tokens_budget;
+        let pinned_items = Self::list_pinned_context(store, session_id)?;
+
+        let mut generations_executed = 0u32;
+        let mut max_batch_events_loaded = 0usize;
+
+        for _ in 0..32 {
+            let current = self.assemble_l1(store, session_id, base_system_prompt, &[], &[])?;
+            if current.health.l1_tokens_used <= tokens_budget {
+                return Ok(BudgetCompactionReport {
+                    tokens_before,
+                    tokens_after: current.health.l1_tokens_used,
+                    tokens_budget,
+                    generations_executed,
+                    preserved_pinned_count: pinned_items.len(),
+                    max_batch_events_loaded,
+                });
+            }
+
+            let prev_cp = store.latest_state_checkpoint(session_id)?;
+            let prev_seq = prev_cp.as_ref().map_or(0, |c| c.compacted_up_to_seq);
+            let next_gen = prev_cp
+                .as_ref()
+                .map_or(1, |c| c.generation.saturating_add(1));
+
+            // Bounded-memory batch load (`NFR-006-03`): never materialize more than `MAX_COMPACT_BATCH_EVENTS`.
+            let batch: Vec<EpisodicEventRecord> = store
+                .list_events(
+                    session_id,
+                    prev_seq.saturating_add(1),
+                    MAX_COMPACT_BATCH_EVENTS,
+                )?
+                .into_iter()
+                .filter(|e| !matches!(e.kind, EpisodicEventKind::CompactionMarker { .. }))
+                .collect();
+            max_batch_events_loaded = max_batch_events_loaded.max(batch.len());
+
+            if batch.is_empty() {
+                break;
+            }
+            let total_remaining = store
+                .list_events(session_id, prev_seq.saturating_add(1), usize::MAX)?
+                .into_iter()
+                .filter(|e| !matches!(e.kind, EpisodicEventKind::CompactionMarker { .. }))
+                .count();
+            let compact_count = if total_remaining > keep_recent_tail {
+                batch
+                    .len()
+                    .min(total_remaining.saturating_sub(keep_recent_tail))
+                    .max(1)
+            } else {
+                // Even within the tail, if still over budget, compact oldest tail items while keeping at least 1.
+                if batch.len() <= 1 {
+                    break;
+                }
+                batch.len().saturating_sub(1)
+            };
+
+            let events_to_compact = batch[..compact_count].to_vec();
+            let compacted_up_to_seq = events_to_compact.last().map_or(prev_seq, |e| e.seq);
+
+            let input = CompactionInput {
+                session_id,
+                next_generation: next_gen,
+                events_to_compact: events_to_compact.clone(),
+                previous_checkpoint: prev_cp.clone(),
+                verified_file_hashes: prev_cp
+                    .as_ref()
+                    .map(|c| c.verified_file_hashes.clone())
+                    .unwrap_or_default(),
+                symbol_digests: prev_cp
+                    .as_ref()
+                    .map(|c| c.symbol_digests.clone())
+                    .unwrap_or_default(),
+                active_invariants: prev_cp
+                    .as_ref()
+                    .map(|c| c.active_invariants.clone())
+                    .unwrap_or_default(),
+                pending_dag_refs: prev_cp
+                    .as_ref()
+                    .map(|c| c.pending_dag_refs.clone())
+                    .unwrap_or_default(),
+            };
+
+            let raw_summary = match summarizer.summarize(&input) {
+                Ok(s) => s,
+                Err(err) => {
+                    // REQ-006-02 §8 fallback: stop cleanly and offer manual context trimming candidates.
+                    let trim_seqs: Vec<u64> = events_to_compact.iter().map(|e| e.seq).collect();
+                    let recoverable: u32 = events_to_compact.iter().map(|e| e.token_estimate).sum();
+                    return Err(ServiceError::CompactionFailed(format!(
+                        "{err} — turn stopped cleanly. Manual context trimming available for {} event(s) (seqs {:?}, ~{} tokens).",
+                        trim_seqs.len(),
+                        trim_seqs,
+                        recoverable
+                    )));
+                }
+            };
+            // Keep summary compact so cumulative generations never grow unboundedly.
+            let executive_summary: String = raw_summary.chars().take(360).collect();
+            let checkpoint_tokens = estimate_tokens(&executive_summary).max(1);
+
+            let checkpoint = StateCheckpointRecord {
+                session_id,
+                generation: next_gen,
+                compacted_up_to_seq,
+                created_at_ms: now_ms(),
+                executive_summary,
+                verified_file_hashes: input.verified_file_hashes,
+                symbol_digests: input.symbol_digests,
+                active_invariants: input.active_invariants,
+                pending_dag_refs: input.pending_dag_refs,
+                checkpoint_tokens,
+            };
+            store.put_state_checkpoint(&checkpoint)?;
+
+            let cp_hash = *blake3::hash(checkpoint.executive_summary.as_bytes()).as_bytes();
+            let marker_seq = store.append_event(EpisodicEventRecord {
+                session_id,
+                seq: 0,
+                timestamp_ms: now_ms(),
+                kind: EpisodicEventKind::CompactionMarker {
+                    generation: next_gen,
+                    compacted_up_to_seq,
+                    checkpoint_checksum: cp_hash,
+                },
+                token_estimate: 0,
+                git_ref: None,
+                artifact_path: None,
+            })?;
+
+            if let Some(mut session) = store.get_session(session_id)? {
+                session.compaction_generation = next_gen;
+                session.last_event_seq = marker_seq;
+                session.updated_at_ms = now_ms();
+                store.upsert_session(&session)?;
+            }
+
+            generations_executed = generations_executed.saturating_add(1);
+        }
+
+        let final_ctx = self.assemble_l1(store, session_id, base_system_prompt, &[], &[])?;
+        if let Some(mut session) = store.get_session(session_id)? {
+            session.l1_tokens_used = final_ctx.health.l1_tokens_used;
+            store.upsert_session(&session)?;
+        }
+
+        Ok(BudgetCompactionReport {
+            tokens_before,
+            tokens_after: final_ctx.health.l1_tokens_used,
+            tokens_budget,
+            generations_executed,
+            preserved_pinned_count: pinned_items.len(),
+            max_batch_events_loaded,
+        })
+    }
+}
+
+fn pinned_context_key(session_id: IdBytes) -> String {
+    let mut hex = String::with_capacity(32);
+    for b in session_id {
+        use std::fmt::Write as _;
+        let _ = write!(&mut hex, "{b:02x}");
+    }
+    format!("pinned_ctx:{hex}")
+}
+
+fn decode_session_hex(hex: &str) -> Option<IdBytes> {
+    if hex.len() != 32 {
+        return None;
+    }
+    let mut out = [0u8; 16];
+    for (i, slot) in out.iter_mut().enumerate() {
+        *slot = u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).ok()?;
+    }
+    Some(out)
 }
 
 fn render_checkpoint_block(cp: &StateCheckpointRecord) -> String {

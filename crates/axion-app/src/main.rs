@@ -22,6 +22,7 @@ use axion_core::composer::{
 };
 use axion_core::permissions::SandboxLevel;
 use axion_services::chat::ChatSessionController;
+use axion_services::checkpoints::WorkspaceCheckpointManager;
 use axion_services::ipc::SessionService;
 use axion_services::killswitch::KillSwitchCoordinator;
 use axion_services::onboarding::OnboardingService;
@@ -316,6 +317,35 @@ fn wire_ui_callbacks(main_window: &AppWindow, runtime: tokio::runtime::Handle, s
                     ui.set_wb_streaming(false);
                     ui.set_wb_kill_switch_tripped(true);
                     ui.set_wb_kill_switch_report(SharedString::from(report_text.as_str()));
+                }
+            });
+        });
+    });
+
+    // Wire Savepoint / Checkpoint Rollback button (`REQ-006-03`, `AC-006-03`) off-thread.
+    let store_rb = store.clone();
+    let rt_rb = runtime.clone();
+    let weak_rb = main_window.as_weak();
+    main_window.on_workbench_rollback(move |checkpoint_id| {
+        let cp_id = checkpoint_id.to_string();
+        let store_bg = store_rb.clone();
+        let ws_root = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+        let weak_ui = weak_rb.clone();
+        rt_rb.spawn_blocking(move || {
+            let summary =
+                match WorkspaceCheckpointManager::undo_checkpoint(&store_bg, &ws_root, &cp_id) {
+                    Ok(rep) => format!(
+                        "Undo checkpoint {}: restored {} file(s), removed {} created file(s){}",
+                        rep.checkpoint_id,
+                        rep.restored_files.len(),
+                        rep.removed_created_files.len(),
+                        rep.warning.map_or_else(String::new, |w| format!(" ({w})"))
+                    ),
+                    Err(err) => format!("Checkpoint undo failed: {err}"),
+                };
+            let _ = slint::invoke_from_event_loop(move || {
+                if let Some(ui) = weak_ui.upgrade() {
+                    ui.set_wb_dock_changes(SharedString::from(summary.as_str()));
                 }
             });
         });
