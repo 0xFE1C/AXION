@@ -361,15 +361,17 @@ fn tst_001_06_nine_themes_wcag_aa_contrast_and_snapshots() -> Result<(), Box<dyn
             );
         }
 
-        // Muted metadata labels must meet at least WCAG AA large/UI contrast (>= 3.0:1).
+        // Muted metadata labels also meet strict WCAG 2.1 AA normal-text contrast (>= 4.5:1)
+        // across all 9 themes (approved at G5-M0).
         for (pair_name, fg, bg) in [
             ("text-muted / bg-canvas", text_muted, bg_canvas),
             ("text-muted / bg-surface", text_muted, bg_surface),
+            ("text-muted / bg-surface-elevated", text_muted, bg_elevated),
         ] {
             let ratio = contrast_ratio(fg, bg);
             assert!(
-                ratio >= 3.0,
-                "WCAG AA UI/large-text contrast failure on {} ({}): {:.2}:1 < 3.00:1",
+                ratio >= 4.5,
+                "WCAG AA muted-text contrast failure on {} ({}): {:.2}:1 < 4.50:1",
                 spec.slug,
                 pair_name,
                 ratio

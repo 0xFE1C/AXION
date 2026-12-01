@@ -79,6 +79,17 @@ signed, and ship an SBOM. Downloaded runtimes (Android SDK components, Chromium)
 checksums, fetched only after user consent, and the user explicitly accepts third-party license
 terms (for example the Android SDK license) before download.
 
+### License Addendum (ADR-0001 Option B, ratified G0 / approved G5-M0, 2026-12-01)
+
+- **Project license:** Apache License, Version 2.0 (`Cargo.toml`).
+- **Slint UI toolkit license:** `LicenseRef-Slint-Royalty-free-2.0` (permitted in `deny.toml` with
+  written rationale; verbatim license text shipped in `THIRD_PARTY_NOTICES.md`).
+- **Attribution location:** Official `AboutSlint` widget (`std-widgets.slint`) rendered on the
+  application splash screen (`ui/SplashWindow.slint`), satisfying Section 2(a) of the Slint
+  Royalty-free Desktop, Mobile, and Web Applications License 2.0.
+- **Distribution constraints:** Desktop Applications only (no Embedded Systems); AXION does not
+  expose Slint APIs to users or extensions.
+
 ## Article VII — UX principles
 
 Progressive disclosure (simple by default, powerful on demand); keyboard-first; never hide agent

@@ -21,20 +21,20 @@ Baseline snapshots: [`tests/ui_snapshots/`](../../../tests/ui_snapshots/) (10 PN
 
 ## 2. WCAG 2.1 AA Contrast Ratios (Measured from Live `Theme` Global)
 
-| Palette | `text-primary / bg-canvas` | `text-primary / bg-surface` | `text-primary / bg-surface-elevated` | `text-secondary / bg-canvas` | `text-secondary / bg-surface` | `on-accent / action-fill` | `text-muted / bg-surface` (UI/Large) |
+| Palette | `text-primary / bg-canvas` | `text-primary / bg-surface` | `text-primary / bg-surface-elevated` | `text-secondary / bg-canvas` | `text-secondary / bg-surface` | `on-accent / action-fill` | `text-muted / bg-surface` (AA Normal >= 4.5) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Obsidian Dark (incl. System Dark) | 17.58:1 | 15.61:1 | 13.54:1 | 9.29:1 | 8.25:1 | 12.71:1 | 5.43:1 |
-| Crisp Light (incl. System Light) | 16.79:1 | 17.85:1 | 16.17:1 | 7.13:1 | 7.58:1 | 5.17:1 | 4.76:1 |
-| Nord Frost | 15.84:1 | 13.80:1 | 12.09:1 | 8.45:1 | 7.36:1 | 9.19:1 | 3.68:1 |
-| Aurora Violet | 17.49:1 | 15.97:1 | 14.45:1 | 8.64:1 | 7.88:1 | 7.20:1 | 3.85:1 |
-| Emerald Terminal | 17.71:1 | 15.93:1 | 14.12:1 | 9.10:1 | 8.18:1 | 9.97:1 | 4.00:1 |
-| Ember Dusk | 17.60:1 | 16.12:1 | 14.67:1 | 9.36:1 | 8.57:1 | 8.36:1 | 3.96:1 |
-| Paper Sand | 14.50:1 | 15.37:1 | 12.80:1 | 7.47:1 | 7.92:1 | 5.02:1 | 4.05:1 |
-| Sakura Rose | 16.62:1 | 17.53:1 | 14.43:1 | 8.58:1 | 9.05:1 | 4.70:1 | 4.26:1 |
+| Crisp Light (incl. System Light) | 16.79:1 | 17.85:1 | 16.17:1 | 7.13:1 | 7.58:1 | 5.17:1 | 5.48:1 |
+| Nord Frost | 15.84:1 | 13.80:1 | 12.09:1 | 8.45:1 | 7.36:1 | 9.19:1 | 5.46:1 |
+| Aurora Violet | 17.49:1 | 15.97:1 | 14.45:1 | 8.64:1 | 7.88:1 | 7.20:1 | 5.72:1 |
+| Emerald Terminal | 17.71:1 | 15.93:1 | 14.12:1 | 9.10:1 | 8.18:1 | 9.97:1 | 6.32:1 |
+| Ember Dusk | 17.60:1 | 16.12:1 | 14.67:1 | 9.36:1 | 8.57:1 | 8.36:1 | 5.65:1 |
+| Paper Sand | 14.50:1 | 15.37:1 | 12.80:1 | 7.47:1 | 7.92:1 | 5.02:1 | 5.53:1 |
+| Sakura Rose | 16.62:1 | 17.53:1 | 14.43:1 | 8.58:1 | 9.05:1 | 4.70:1 | 5.86:1 |
 
 - **Body text WCAG AA (>= 4.5:1):** PASS across all 9 themes (10 variants); every `text-primary` and `text-secondary` body pair exceeds 7.1:1 (WCAG AAA).
 - **Primary action fill (`on-accent / action-fill`):** PASS (>= 4.5:1) across all 9 themes.
-- **Muted metadata labels (`text-muted / bg-surface`):** PASS WCAG AA UI/large-text (>= 3.0:1) across all 9 themes (3.68:1–5.43:1); noted honestly that 6 themes fall between 3.68:1 and 4.26:1 for muted captions rather than 4.5:1 normal body text.
+- **Muted metadata labels (`text-muted / bg-canvas`, `bg-surface`, `bg-surface-elevated`):** PASS strict WCAG 2.1 AA normal-text contrast (>= 4.5:1) across all 9 themes after G5-M0 approved token polish (min 4.61:1 on `bg-surface-elevated`, 5.43:1–6.32:1 on `bg-surface`).
 
 ## 3. Live Theme Switch Timing (`AC-001-02`, `NFR-001-01`)
 
