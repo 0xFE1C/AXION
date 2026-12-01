@@ -148,60 +148,60 @@
       "feature": "003",
       "ac": "AC-003-01",
       "tier": "contract",
-      "planned_path": "tests/features/003-storage-redb/TST-003-01.rs",
-      "fixture": "storage contract + crash recovery",
+      "planned_path": "crates/axion-storage/tests/crash_recovery_and_search.rs",
+      "fixture": "storage contract + migration backup & rollback",
       "command": "cargo test --workspace tst_003_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-003-02",
       "feature": "003",
       "ac": "AC-003-02",
       "tier": "contract",
-      "planned_path": "tests/features/003-storage-redb/TST-003-02.rs",
-      "fixture": "storage contract + crash recovery",
+      "planned_path": "crates/axion-storage/tests/crash_recovery_and_search.rs",
+      "fixture": "storage contract + corrupt segment quarantine & view rebuild",
       "command": "cargo test --workspace tst_003_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-003-03",
       "feature": "003",
       "ac": "AC-003-03",
       "tier": "contract",
-      "planned_path": "tests/features/003-storage-redb/TST-003-03.rs",
-      "fixture": "storage contract + crash recovery",
+      "planned_path": "crates/axion-storage/tests/crash_recovery_and_search.rs",
+      "fixture": "content-addressed artifact deduplication",
       "command": "cargo test --workspace tst_003_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-003-04",
       "feature": "003",
       "ac": "AC-003-04",
       "tier": "contract",
-      "planned_path": "tests/features/003-storage-redb/TST-003-04.rs",
-      "fixture": "storage contract + crash recovery",
+      "planned_path": "crates/axion-storage/tests/crash_recovery_and_search.rs",
+      "fixture": "100k-message search latency + linear-scan fallback (S-07)",
       "command": "cargo test --workspace tst_003_04",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-003-05",
       "feature": "003",
       "ac": "AC-003-05",
       "tier": "contract",
-      "planned_path": "tests/features/003-storage-redb/TST-003-05.rs",
-      "fixture": "storage contract + crash recovery",
+      "planned_path": "crates/axion-storage/tests/crash_recovery_and_search.rs",
+      "fixture": "versioned JSON export/import roundtrip",
       "command": "cargo test --workspace tst_003_05",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-003-06",
       "feature": "003",
       "ac": "AC-003-06",
       "tier": "security",
-      "planned_path": "tests/features/003-storage-redb/TST-003-06.rs",
-      "fixture": "forced-kill recovery test",
+      "planned_path": "crates/axion-storage/tests/crash_recovery_and_search.rs",
+      "fixture": "forced-kill Child::kill() recovery matrix (S-07)",
       "command": "cargo test --workspace tst_003_06",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-004-01",

@@ -210,6 +210,42 @@ pub const TABLE_RUNTIME_DEVICES: TableDefinition<'static, &str, &[u8]> =
 /// Key: monotonic `u64` audit sequence. Value: `Envelope<AuditLogRecord>`.
 pub const TABLE_AUDIT_LOG: TableDefinition<'static, u64, &[u8]> = TableDefinition::new("audit_log");
 
+/// Materialized message projections rebuilt from `TABLE_EVENTS` (Feature 003 / REQ-003-02).
+/// Composite key: `(session_id, monotonic_seq)`. Value: `Envelope<MaterializedMessageView>`.
+pub const TABLE_MESSAGE_VIEWS: TableDefinition<'static, (IdBytes, u64), &[u8]> =
+    TableDefinition::new("message_views");
+
+/// Content-addressed artifact metadata index (Feature 003 / REQ-003-03).
+/// Key: `blake3` 32-byte digest. Value: `Envelope<ArtifactIndexRecord>`.
+pub const TABLE_ARTIFACT_INDEX: TableDefinition<'static, Hash32, &[u8]> =
+    TableDefinition::new("artifact_index");
+
+/// Inverted token search index for cross-session message search (Feature 003 / REQ-003-04).
+/// Key: normalized lowercase token (`&str`). Values: `(session_id, event_seq)` postings.
+pub const IDX_EVENT_SEARCH: MultimapTableDefinition<'static, &str, (IdBytes, u64)> =
+    MultimapTableDefinition::new("idx_event_search");
+
+/// Materialized message projection derived from `TABLE_EVENTS`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MaterializedMessageView {
+    pub session_id: IdBytes,
+    pub seq: u64,
+    pub role: String,
+    pub text: String,
+    pub timestamp_ms: TimestampMs,
+}
+
+/// Content-addressed artifact index entry pointing to a deduplicated blob file on disk.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ArtifactIndexRecord {
+    pub hash: Hash32,
+    pub hash_hex: String,
+    pub relative_path: String,
+    pub byte_len: u64,
+    pub mime_type: String,
+    pub created_at_ms: TimestampMs,
+}
+
 // ============================================================================
 // 2. CANONICAL PERSISTED RECORD TYPES
 // ============================================================================

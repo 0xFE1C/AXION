@@ -9,8 +9,11 @@ pub mod savepoint;
 pub mod schema;
 pub mod store;
 
-pub use codec::{decode_envelope, encode_envelope};
-pub use store::{AxionStore, now_ms};
+pub use codec::{decode_envelope, encode_envelope, encode_envelope_with_version};
+pub use migrations::MigrationReport;
+pub use store::{
+    AxionStore, QuarantinedSegment, RecoveryReport, SearchOutcome, SessionExportDocument, now_ms,
+};
 
 use thiserror::Error;
 

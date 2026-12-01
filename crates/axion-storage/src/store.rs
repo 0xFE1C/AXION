@@ -5,25 +5,108 @@
 
 use crate::StorageError;
 use crate::codec::{decode_envelope, encode_envelope};
-use crate::migrations::{META_KEY_ONBOARDING_STATE, bootstrap_and_migrate};
+use crate::migrations::{META_KEY_ONBOARDING_STATE, MigrationReport, bootstrap_and_migrate_at};
 use crate::schema::{
-    ApprovalRecord, AuditLogRecord, AutomationRecord, AutomationRunRecord,
-    BlackboardArtifactRecord, DagNodeRecord, DagRunRecord, EpisodicEventRecord, ExtensionKind,
-    ExtensionRecord, IDX_MEMORY_BY_TAG, IDX_MEMORY_BY_WORKSPACE, IDX_SESSIONS_BY_WORKSPACE,
-    IdBytes, MailboxMessageRecord, MigrationStep, ModelRecord, OnboardingStateRecord,
-    PermissionTier, ProviderRecord, RoleRouteRecord, RuntimeDeviceRecord, SemanticMemoryRecord,
-    SessionRecord, StateCheckpointRecord, TABLE_AGENT_MAILBOX, TABLE_APPROVAL_QUEUE,
-    TABLE_AUDIT_LOG, TABLE_AUTOMATION_RUNS, TABLE_AUTOMATIONS, TABLE_BLACKBOARD, TABLE_DAG_EDGES,
-    TABLE_DAG_NODES, TABLE_DAG_RUNS, TABLE_EVENTS, TABLE_META, TABLE_MODELS, TABLE_PROVIDERS,
+    ApprovalRecord, ArtifactIndexRecord, AuditLogRecord, AutomationRecord, AutomationRunRecord,
+    BlackboardArtifactRecord, CURRENT_SCHEMA_VERSION, DagNodeRecord, DagRunRecord,
+    EpisodicEventKind, EpisodicEventRecord, ExtensionKind, ExtensionRecord, Hash32,
+    IDX_EVENT_SEARCH, IDX_MEMORY_BY_TAG, IDX_MEMORY_BY_WORKSPACE, IDX_SESSIONS_BY_WORKSPACE,
+    IdBytes, MailboxMessageRecord, MaterializedMessageView, MigrationStep, ModelRecord,
+    OnboardingStateRecord, PermissionTier, ProviderRecord, RoleRouteRecord, RuntimeDeviceRecord,
+    SemanticMemoryRecord, SessionRecord, StateCheckpointRecord, TABLE_AGENT_MAILBOX,
+    TABLE_APPROVAL_QUEUE, TABLE_ARTIFACT_INDEX, TABLE_AUDIT_LOG, TABLE_AUTOMATION_RUNS,
+    TABLE_AUTOMATIONS, TABLE_BLACKBOARD, TABLE_DAG_EDGES, TABLE_DAG_NODES, TABLE_DAG_RUNS,
+    TABLE_EVENTS, TABLE_MESSAGE_VIEWS, TABLE_META, TABLE_MODELS, TABLE_PROVIDERS,
     TABLE_ROLE_ROUTING, TABLE_RUNTIME_DEVICES, TABLE_SEMANTIC_MEMORY, TABLE_SESSIONS,
     TABLE_SKILLS_AND_PROCEDURES, TABLE_STATE_CHECKPOINTS, TABLE_TEAM_RUNS, TABLE_WORKSPACES,
     TeamRunRecord, TimestampMs, WorkspaceRecord,
 };
-use redb::{Database, ReadableMultimapTable, ReadableTable, WriteTransaction};
-use serde::{Serialize, de::DeserializeOwned};
+use redb::{
+    Database, ReadableMultimapTable, ReadableTable, ReadableTableMetadata, WriteTransaction,
+};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+/// One corrupted event segment isolated during view rebuild / recovery (REQ-003-02, S-07).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QuarantinedSegment {
+    pub session_id: IdBytes,
+    pub seq: u64,
+    pub error_code: String,
+    pub reason: String,
+    pub raw_len: usize,
+}
+
+/// Recovery report produced by [`AxionStore::rebuild_session_views_with_quarantine`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecoveryReport {
+    pub session_id: IdBytes,
+    pub intact_events: usize,
+    pub rebuilt_views: usize,
+    pub quarantined_segments: Vec<QuarantinedSegment>,
+}
+
+/// Cross-session search result with fallback telemetry (REQ-003-04).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SearchOutcome {
+    pub hits: Vec<MaterializedMessageView>,
+    pub used_linear_fallback: bool,
+    pub warning: Option<String>,
+}
+
+/// Versioned portable JSON session export envelope (REQ-003-05 / AC-003-05).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SessionExportDocument {
+    pub format: String,
+    pub schema_version: u32,
+    pub encrypted: bool,
+    pub exported_at_ms: TimestampMs,
+    pub session: SessionRecord,
+    pub events: Vec<EpisodicEventRecord>,
+}
+
+fn extract_view_fields(event: &EpisodicEventRecord) -> Option<(&'static str, String)> {
+    match &event.kind {
+        EpisodicEventKind::UserMessage { text, .. } => Some(("user", text.clone())),
+        EpisodicEventKind::AssistantMessage { text, .. } => Some(("assistant", text.clone())),
+        EpisodicEventKind::ToolInvocation {
+            tool_name,
+            args_json,
+            ..
+        } => Some(("tool_call", format!("{tool_name} {args_json}"))),
+        EpisodicEventKind::ToolResult {
+            tool_name,
+            output_json,
+            ..
+        } => Some(("tool_result", format!("{tool_name} {output_json}"))),
+        _ => None,
+    }
+}
+
+fn tokenize_search_text(text: &str) -> BTreeSet<String> {
+    let mut tokens = BTreeSet::new();
+    let mut current = String::new();
+    for ch in text.chars() {
+        if ch.is_alphanumeric() || ch == '_' {
+            for lc in ch.to_lowercase() {
+                current.push(lc);
+            }
+        } else if !current.is_empty() {
+            if current.len() >= 2 && current.len() <= 64 {
+                tokens.insert(std::mem::take(&mut current));
+            } else {
+                current.clear();
+            }
+        }
+    }
+    if current.len() >= 2 && current.len() <= 64 {
+        tokens.insert(current);
+    }
+    tokens
+}
 
 /// Returns current UTC Unix timestamp in milliseconds.
 #[must_use]
@@ -58,6 +141,19 @@ impl AxionStore {
         path: impl AsRef<Path>,
         steps: &[Box<dyn MigrationStep>],
     ) -> Result<Self, StorageError> {
+        let (store, _) =
+            Self::open_with_migrations_target(path, CURRENT_SCHEMA_VERSION, steps, None)?;
+        Ok(store)
+    }
+
+    /// Opens or creates the `redb` file at `path`, migrating to `target_version` with a mandatory
+    /// synced file backup prior to any schema upgrade (REQ-003-01 / AC-003-01).
+    pub fn open_with_migrations_target(
+        path: impl AsRef<Path>,
+        target_version: u32,
+        steps: &[Box<dyn MigrationStep>],
+        backup_dir: Option<&Path>,
+    ) -> Result<(Self, MigrationReport), StorageError> {
         let path_ref = path.as_ref();
         if let Some(parent) = path_ref.parent()
             && !parent.as_os_str().is_empty()
@@ -68,12 +164,16 @@ impl AxionStore {
 
         let db = Database::create(path_ref)
             .map_err(|err| StorageError::Open(format!("{}: {err}", path_ref.display())))?;
-        bootstrap_and_migrate(&db, steps)?;
+        let report =
+            bootstrap_and_migrate_at(Some(path_ref), &db, target_version, steps, backup_dir)?;
 
-        Ok(Self {
-            db: Arc::new(db),
-            writer_lock: Arc::new(Mutex::new(())),
-        })
+        Ok((
+            Self {
+                db: Arc::new(db),
+                writer_lock: Arc::new(Mutex::new(())),
+            },
+            report,
+        ))
     }
 
     /// Exposes the shared `redb::Database` handle for specialized engines (CodeGraph, DocGraph).
@@ -298,38 +398,459 @@ impl AxionStore {
     // L2 Episodic Event Log & State Checkpoints (INV-009)
     // ------------------------------------------------------------------------
 
-    /// Appends an immutable L2 episodic event with strict monotonic sequence assignment.
-    pub fn append_event(&self, mut event: EpisodicEventRecord) -> Result<u64, StorageError> {
+    /// Appends an immutable L2 episodic event with strict monotonic sequence assignment,
+    /// atomically updating materialized message views and the cross-session search index.
+    pub fn append_event(&self, event: EpisodicEventRecord) -> Result<u64, StorageError> {
+        let seqs = self.append_events_batch(&[event])?;
+        seqs.first()
+            .copied()
+            .ok_or_else(|| StorageError::Redb("append_events_batch returned empty seq".to_string()))
+    }
+
+    /// Appends a batch of immutable L2 episodic events in a single ACID write transaction,
+    /// maintaining materialized views and search index atomically.
+    pub fn append_events_batch(
+        &self,
+        events: &[EpisodicEventRecord],
+    ) -> Result<Vec<u64>, StorageError> {
+        if events.is_empty() {
+            return Ok(Vec::new());
+        }
         let _guard = self.lock_writer();
         let write_txn = self
             .db
             .begin_write()
             .map_err(|err| StorageError::Redb(err.to_string()))?;
-        let assigned_seq = {
+        let mut assigned = Vec::with_capacity(events.len());
+        {
             let mut table = write_txn
                 .open_table(TABLE_EVENTS)
                 .map_err(|err| StorageError::Redb(err.to_string()))?;
-            let start = (event.session_id, 0u64);
-            let end = (event.session_id, u64::MAX);
-            let next_seq = table
-                .range(start..=end)
-                .map_err(|err| StorageError::Redb(err.to_string()))?
-                .next_back()
-                .transpose()
-                .map_err(|err| StorageError::Redb(err.to_string()))?
-                .map_or(1, |(k, _)| k.value().1.saturating_add(1));
-
-            event.seq = next_seq;
-            let bytes = encode_envelope(&event)?;
-            table
-                .insert((event.session_id, next_seq), bytes.as_slice())
+            let mut views = write_txn
+                .open_table(TABLE_MESSAGE_VIEWS)
                 .map_err(|err| StorageError::Redb(err.to_string()))?;
-            next_seq
-        };
+            let mut search_idx = write_txn
+                .open_multimap_table(IDX_EVENT_SEARCH)
+                .map_err(|err| StorageError::Redb(err.to_string()))?;
+
+            let mut seq_cache: std::collections::BTreeMap<IdBytes, u64> =
+                std::collections::BTreeMap::new();
+
+            for original in events {
+                let mut event = original.clone();
+                let next_seq = if let Some(last) = seq_cache.get_mut(&event.session_id) {
+                    *last = last.saturating_add(1);
+                    *last
+                } else {
+                    let start = (event.session_id, 0u64);
+                    let end = (event.session_id, u64::MAX);
+                    let found = table
+                        .range(start..=end)
+                        .map_err(|err| StorageError::Redb(err.to_string()))?
+                        .next_back()
+                        .transpose()
+                        .map_err(|err| StorageError::Redb(err.to_string()))?
+                        .map_or(1, |(k, _)| k.value().1.saturating_add(1));
+                    seq_cache.insert(event.session_id, found);
+                    found
+                };
+
+                event.seq = next_seq;
+                let bytes = encode_envelope(&event)?;
+                table
+                    .insert((event.session_id, next_seq), bytes.as_slice())
+                    .map_err(|err| StorageError::Redb(err.to_string()))?;
+
+                if let Some((role, text)) = extract_view_fields(&event) {
+                    let view = MaterializedMessageView {
+                        session_id: event.session_id,
+                        seq: next_seq,
+                        role: role.to_string(),
+                        text: text.clone(),
+                        timestamp_ms: event.timestamp_ms,
+                    };
+                    let view_bytes = encode_envelope(&view)?;
+                    views
+                        .insert((event.session_id, next_seq), view_bytes.as_slice())
+                        .map_err(|err| StorageError::Redb(err.to_string()))?;
+
+                    for tok in tokenize_search_text(&text) {
+                        search_idx
+                            .insert(tok.as_str(), (event.session_id, next_seq))
+                            .map_err(|err| StorageError::Redb(err.to_string()))?;
+                    }
+                }
+
+                assigned.push(next_seq);
+            }
+        }
         write_txn
             .commit()
             .map_err(|err| StorageError::Redb(err.to_string()))?;
-        Ok(assigned_seq)
+        Ok(assigned)
+    }
+
+    /// Reads materialized message views for `session_id` in chronological sequence order.
+    pub fn list_message_views(
+        &self,
+        session_id: IdBytes,
+    ) -> Result<Vec<MaterializedMessageView>, StorageError> {
+        let read_txn = self
+            .db
+            .begin_read()
+            .map_err(|err| StorageError::Redb(err.to_string()))?;
+        let table = read_txn
+            .open_table(TABLE_MESSAGE_VIEWS)
+            .map_err(|err| StorageError::Redb(err.to_string()))?;
+        let mut out = Vec::new();
+        for entry in table
+            .range((session_id, 0u64)..=(session_id, u64::MAX))
+            .map_err(|err| StorageError::Redb(err.to_string()))?
+        {
+            let (_, val) = entry.map_err(|err| StorageError::Redb(err.to_string()))?;
+            out.push(decode_envelope::<MaterializedMessageView>(val.value())?.payload);
+        }
+        Ok(out)
+    }
+
+    /// Rebuilds materialized views for `session_id` from `TABLE_EVENTS`, quarantining any corrupt
+    /// log segment instead of crashing and surfacing a structured [`RecoveryReport`] (REQ-003-02).
+    pub fn rebuild_session_views_with_quarantine(
+        &self,
+        session_id: IdBytes,
+    ) -> Result<RecoveryReport, StorageError> {
+        let _guard = self.lock_writer();
+        let mut intact_events = Vec::new();
+        let mut quarantined_segments = Vec::new();
+
+        {
+            let read_txn = self
+                .db
+                .begin_read()
+                .map_err(|err| StorageError::Redb(err.to_string()))?;
+            let table = read_txn
+                .open_table(TABLE_EVENTS)
+                .map_err(|err| StorageError::Redb(err.to_string()))?;
+            for entry in table
+                .range((session_id, 0u64)..=(session_id, u64::MAX))
+                .map_err(|err| StorageError::Redb(err.to_string()))?
+            {
+                let (key, val) = entry.map_err(|err| StorageError::Redb(err.to_string()))?;
+                let seq = key.value().1;
+                let raw = val.value();
+                match decode_envelope::<EpisodicEventRecord>(raw) {
+                    Ok(env) => intact_events.push(env.payload),
+                    Err(err) => quarantined_segments.push(QuarantinedSegment {
+                        session_id,
+                        seq,
+                        error_code: err.code().to_string(),
+                        reason: err.to_string(),
+                        raw_len: raw.len(),
+                    }),
+                }
+            }
+        }
+
+        let write_txn = self
+            .db
+            .begin_write()
+            .map_err(|err| StorageError::Redb(err.to_string()))?;
+        let mut rebuilt_views = 0usize;
+        {
+            let mut views = write_txn
+                .open_table(TABLE_MESSAGE_VIEWS)
+                .map_err(|err| StorageError::Redb(err.to_string()))?;
+            // Remove previous view entries for this session before rebuilding cleanly.
+            let old_keys: Vec<(IdBytes, u64)> = views
+                .range((session_id, 0u64)..=(session_id, u64::MAX))
+                .map_err(|err| StorageError::Redb(err.to_string()))?
+                .map(|r| {
+                    r.map(|(k, _)| k.value())
+                        .map_err(|err| StorageError::Redb(err.to_string()))
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            for k in old_keys {
+                let _ = views.remove(k);
+            }
+
+            let mut search_idx = write_txn
+                .open_multimap_table(IDX_EVENT_SEARCH)
+                .map_err(|err| StorageError::Redb(err.to_string()))?;
+            for event in &intact_events {
+                if let Some((role, text)) = extract_view_fields(event) {
+                    let view = MaterializedMessageView {
+                        session_id: event.session_id,
+                        seq: event.seq,
+                        role: role.to_string(),
+                        text: text.clone(),
+                        timestamp_ms: event.timestamp_ms,
+                    };
+                    let bytes = encode_envelope(&view)?;
+                    views
+                        .insert((event.session_id, event.seq), bytes.as_slice())
+                        .map_err(|err| StorageError::Redb(err.to_string()))?;
+                    for tok in tokenize_search_text(&text) {
+                        search_idx
+                            .insert(tok.as_str(), (event.session_id, event.seq))
+                            .map_err(|err| StorageError::Redb(err.to_string()))?;
+                    }
+                    rebuilt_views += 1;
+                }
+            }
+        }
+        write_txn
+            .commit()
+            .map_err(|err| StorageError::Redb(err.to_string()))?;
+
+        Ok(RecoveryReport {
+            session_id,
+            intact_events: intact_events.len(),
+            rebuilt_views,
+            quarantined_segments,
+        })
+    }
+
+    /// Searches messages across all sessions via `IDX_EVENT_SEARCH` (target `< 200 ms` at 100k
+    /// messages, REQ-003-04), automatically falling back to linear scan with a warning if the
+    /// index is empty while events exist.
+    pub fn search_messages(
+        &self,
+        query: &str,
+        limit: usize,
+    ) -> Result<SearchOutcome, StorageError> {
+        let tokens: Vec<String> = tokenize_search_text(query).into_iter().collect();
+        if tokens.is_empty() || limit == 0 {
+            return Ok(SearchOutcome {
+                hits: Vec::new(),
+                used_linear_fallback: false,
+                warning: None,
+            });
+        }
+
+        let read_txn = self
+            .db
+            .begin_read()
+            .map_err(|err| StorageError::Redb(err.to_string()))?;
+        let search_idx = read_txn
+            .open_multimap_table(IDX_EVENT_SEARCH)
+            .map_err(|err| StorageError::Redb(err.to_string()))?;
+        let views = read_txn
+            .open_table(TABLE_MESSAGE_VIEWS)
+            .map_err(|err| StorageError::Redb(err.to_string()))?;
+
+        let idx_empty = search_idx
+            .is_empty()
+            .map_err(|err| StorageError::Redb(err.to_string()))?;
+        let views_empty = views
+            .is_empty()
+            .map_err(|err| StorageError::Redb(err.to_string()))?;
+
+        if idx_empty && !views_empty {
+            // REQ-003-04 blocked path: stale/empty index falls back to linear scan with warning.
+            let mut hits = Vec::new();
+            for entry in views
+                .iter()
+                .map_err(|err| StorageError::Redb(err.to_string()))?
+            {
+                let (_, val) = entry.map_err(|err| StorageError::Redb(err.to_string()))?;
+                if let Ok(env) = decode_envelope::<MaterializedMessageView>(val.value()) {
+                    let lower = env.payload.text.to_ascii_lowercase();
+                    if tokens.iter().all(|t| lower.contains(t.as_str())) {
+                        hits.push(env.payload);
+                        if hits.len() >= limit {
+                            break;
+                        }
+                    }
+                }
+            }
+            return Ok(SearchOutcome {
+                hits,
+                used_linear_fallback: true,
+                warning: Some(
+                    "search index empty/stale; served via linear scan fallback (rebuild recommended)"
+                        .to_string(),
+                ),
+            });
+        }
+
+        // Load posting sets for each query token and intersect from smallest to largest.
+        let mut posting_sets: Vec<BTreeSet<(IdBytes, u64)>> = Vec::with_capacity(tokens.len());
+        for tok in &tokens {
+            let mut set = BTreeSet::new();
+            for item in search_idx
+                .get(tok.as_str())
+                .map_err(|err| StorageError::Redb(err.to_string()))?
+            {
+                let key = item
+                    .map_err(|err| StorageError::Redb(err.to_string()))?
+                    .value();
+                set.insert(key);
+            }
+            if set.is_empty() {
+                return Ok(SearchOutcome {
+                    hits: Vec::new(),
+                    used_linear_fallback: false,
+                    warning: None,
+                });
+            }
+            posting_sets.push(set);
+        }
+
+        posting_sets.sort_by_key(BTreeSet::len);
+        let mut iter = posting_sets.into_iter();
+        let mut candidate_keys = iter.next().unwrap_or_default();
+        for next_set in iter {
+            candidate_keys.retain(|k| next_set.contains(k));
+            if candidate_keys.is_empty() {
+                break;
+            }
+        }
+
+        let mut hits = Vec::with_capacity(candidate_keys.len().min(limit));
+        for key in candidate_keys.into_iter().take(limit) {
+            if let Some(guard) = views
+                .get(key)
+                .map_err(|err| StorageError::Redb(err.to_string()))?
+            {
+                hits.push(decode_envelope::<MaterializedMessageView>(guard.value())?.payload);
+            }
+        }
+
+        Ok(SearchOutcome {
+            hits,
+            used_linear_fallback: false,
+            warning: None,
+        })
+    }
+
+    /// Stores a content-addressed artifact blob on disk under `artifacts_dir` indexed in `redb`.
+    /// Identical byte payloads deduplicate cleanly onto the same `<blake3>.blob` file (REQ-003-03).
+    pub fn put_artifact(
+        &self,
+        artifacts_dir: &Path,
+        bytes: &[u8],
+        mime_type: &str,
+    ) -> Result<ArtifactIndexRecord, StorageError> {
+        let digest = blake3::hash(bytes);
+        let hash: Hash32 = *digest.as_bytes();
+        let hash_hex = digest.to_hex().to_string();
+        let relative_path = format!("{hash_hex}.blob");
+        let full_path = artifacts_dir.join(&relative_path);
+
+        std::fs::create_dir_all(artifacts_dir)
+            .map_err(|err| StorageError::Open(format!("{}: {err}", artifacts_dir.display())))?;
+        if !full_path.is_file() {
+            std::fs::write(&full_path, bytes)
+                .map_err(|err| StorageError::Open(format!("{}: {err}", full_path.display())))?;
+        }
+
+        let record = ArtifactIndexRecord {
+            hash,
+            hash_hex,
+            relative_path,
+            byte_len: u64::try_from(bytes.len()).unwrap_or(u64::MAX),
+            mime_type: mime_type.to_string(),
+            created_at_ms: now_ms(),
+        };
+
+        let _guard = self.lock_writer();
+        let encoded = encode_envelope(&record)?;
+        let write_txn = self
+            .db
+            .begin_write()
+            .map_err(|err| StorageError::Redb(err.to_string()))?;
+        {
+            let mut table = write_txn
+                .open_table(TABLE_ARTIFACT_INDEX)
+                .map_err(|err| StorageError::Redb(err.to_string()))?;
+            if table
+                .get(hash)
+                .map_err(|err| StorageError::Redb(err.to_string()))?
+                .is_none()
+            {
+                table
+                    .insert(hash, encoded.as_slice())
+                    .map_err(|err| StorageError::Redb(err.to_string()))?;
+            }
+        }
+        write_txn
+            .commit()
+            .map_err(|err| StorageError::Redb(err.to_string()))?;
+        Ok(record)
+    }
+
+    /// Reads an indexed artifact record and verifies its content-addressed blob bytes on disk.
+    pub fn get_artifact_bytes(
+        &self,
+        artifacts_dir: &Path,
+        hash: Hash32,
+    ) -> Result<Option<(ArtifactIndexRecord, Vec<u8>)>, StorageError> {
+        let read_txn = self
+            .db
+            .begin_read()
+            .map_err(|err| StorageError::Redb(err.to_string()))?;
+        let table = read_txn
+            .open_table(TABLE_ARTIFACT_INDEX)
+            .map_err(|err| StorageError::Redb(err.to_string()))?;
+        let Some(guard) = table
+            .get(hash)
+            .map_err(|err| StorageError::Redb(err.to_string()))?
+        else {
+            return Ok(None);
+        };
+        let record = decode_envelope::<ArtifactIndexRecord>(guard.value())?.payload;
+        let full_path = artifacts_dir.join(&record.relative_path);
+        let bytes = std::fs::read(&full_path)
+            .map_err(|err| StorageError::Corrupt(format!("artifact blob missing: {err}")))?;
+        if *blake3::hash(&bytes).as_bytes() != hash {
+            return Err(StorageError::Corrupt(
+                "content-addressed artifact blake3 digest mismatch".to_string(),
+            ));
+        }
+        Ok(Some((record, bytes)))
+    }
+
+    /// Exports a session and its complete append-only event log as documented versioned JSON (REQ-003-05).
+    pub fn export_session_json(&self, session_id: IdBytes) -> Result<String, StorageError> {
+        let Some(session) = self.get_session(session_id)? else {
+            return Err(StorageError::Corrupt(format!(
+                "cannot export missing session {session_id:x?}"
+            )));
+        };
+        let events = self.list_events(session_id, 0, usize::MAX)?;
+        let doc = SessionExportDocument {
+            format: "axion-session-export/1".to_string(),
+            schema_version: CURRENT_SCHEMA_VERSION,
+            encrypted: false,
+            exported_at_ms: now_ms(),
+            session,
+            events,
+        };
+        serde_json::to_string_pretty(&doc).map_err(|err| StorageError::Codec(err.to_string()))
+    }
+
+    /// Imports a documented versioned JSON session export into this store (REQ-003-05).
+    /// Refuses lossy imports from unsupported newer schema versions unless migrated.
+    pub fn import_session_json(&self, json: &str) -> Result<IdBytes, StorageError> {
+        let doc: SessionExportDocument =
+            serde_json::from_str(json).map_err(|err| StorageError::Codec(err.to_string()))?;
+        if doc.format != "axion-session-export/1" {
+            return Err(StorageError::Migration(format!(
+                "unsupported session export format: {}",
+                doc.format
+            )));
+        }
+        if doc.schema_version > CURRENT_SCHEMA_VERSION {
+            return Err(StorageError::Migration(format!(
+                "refusing lossy import: export schema v{} exceeds supported v{}",
+                doc.schema_version, CURRENT_SCHEMA_VERSION
+            )));
+        }
+        self.upsert_session(&doc.session)?;
+        if !doc.events.is_empty() {
+            self.append_events_batch(&doc.events)?;
+        }
+        Ok(doc.session.session_id)
     }
 
     /// Reads L2 episodic events for a session starting at `from_seq` (inclusive).

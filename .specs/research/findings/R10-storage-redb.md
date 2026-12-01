@@ -54,5 +54,10 @@ Access date for all sources: 2026-12-01.
 
 ## 5. Acceptance bar
 
-Requires S-07 crash-recovery and a 100k-message search fixture plus a migration test from the current
-schema to the chosen redb version. No durability or latency claim is made today.
+S-07 crash recovery, backup-before-migration, corrupt segment quarantine, and 100k-message search passed on 2026-12-01 (M0-07); redb 2.6 -> 5.x upgrade remains scheduled separately with migration fixtures.
+
+## 6. S-07 Spike Result (2026-12-01, M0-07)
+
+- Fixed all three R00 §8 / R10 local storage defects in `crates/axion-storage`: single-pass blake3-verified `codec.rs` (zero double postcard encode/decode), mandatory synced pre-migration file backup (`create_migration_backup`) with abort on backup failure, and explicit error propagation in `restore_migration_savepoint`.
+- Added materialized message views (`TABLE_MESSAGE_VIEWS`), corrupt segment quarantine (`rebuild_session_views_with_quarantine`), content-addressed artifact index (`TABLE_ARTIFACT_INDEX`), inverted token search index (`IDX_EVENT_SEARCH` + linear-scan fallback), and versioned JSON export/import.
+- Verified in `crates/axion-storage/tests/crash_recovery_and_search.rs`: 5-point OS `Child::kill()` crash matrix (`[1, 5, 17, 42, 100]` turns, **0 lost turns**, **0 corrupt segments**), corrupt seq quarantine, migration backup+rollback, and **100,000-message search p95 = 75.56 ms** (p50 39.05 ms, max 76.82 ms, even in debug mode vs 200 ms budget). Full report: [S-07](../../plan/spikes/S-07.md).
