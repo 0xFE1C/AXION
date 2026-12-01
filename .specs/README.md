@@ -38,7 +38,7 @@ Spikes → G4 Tasks → G5 per Milestone → G6 Release. See
 
 | Gate | State | Evidence |
 | --- | --- | --- |
-| G0 Research | **In progress** | `research/findings/` (R00 done, R05 in progress, others pending) |
+| G0 Research | **Draft report submitted for owner approval** | Findings R00–R14; [G0 report](quality/g0-report.md); test baseline pending |
 | G1 Spec | Draft — every feature has a `spec.md`; scope answers are recorded | `features/*/spec.md` |
 | G2 Clarify | Draft — open questions marked `[NEEDS CLARIFICATION]` | `features/*/spec.md` §12 |
 | G3 Plan | Draft — architecture and delivery plan ready for review | `plan/`, `decisions/` |
