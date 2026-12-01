@@ -150,11 +150,13 @@ fn workbench_split_pane_updates_context_health_hitl_and_savepoint_rollback()
     ui.set_wb_approval_risk(SharedString::from(approval.risk_summary.as_str()));
     ui.set_wb_timeline(ModelRc::new(VecModel::from(vec![TimelineEntryModel {
         entry_id: SharedString::from("patch-1"),
+        entry_kind: SharedString::from("diff"),
         author_role: SharedString::from("implementer"),
         title: SharedString::from("Patch Card"),
         body: SharedString::from("Applied diff with pre-node savepoint"),
         status: SharedString::from("done"),
         savepoint_id: SharedString::from("sp-1"),
+        expanded: false,
     }])));
 
     assert_eq!(ui.get_wb_compaction_gen(), 1);

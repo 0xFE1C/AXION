@@ -290,6 +290,67 @@ pub struct ProjectScript {
     pub cwd_relative: Option<String>,
 }
 
+/// Per-session UI dock & transcript scroll state persisted across restarts
+/// (`REQ-009-03`, `AC-009-03`, `AC-009-05`, `NFR-009-03`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SessionUiStateRecord {
+    pub session_id: IdBytes,
+    /// Canonical dock tab id: `"files" | "changes" | "terminal" | "browser" | "emulator" | "tasks" | "artifacts"`.
+    pub active_dock_tab: String,
+    /// Right dock width in logical pixels (clamped `280..=720`).
+    pub dock_width_px: u32,
+    pub dock_open: bool,
+    /// Whether live streaming auto-scrolls to the bottom (`NFR-009-04`).
+    pub scroll_at_bottom: bool,
+    pub scroll_offset_px: i32,
+    pub updated_at_ms: TimestampMs,
+}
+
+impl SessionUiStateRecord {
+    /// Canonical list of the 7 right-dock tab IDs required by `REQ-009-03` / `AC-009-03`.
+    pub const DOCK_TABS: [&'static str; 7] = [
+        "files",
+        "changes",
+        "terminal",
+        "browser",
+        "emulator",
+        "tasks",
+        "artifacts",
+    ];
+
+    /// Minimum persisted dock width in logical pixels.
+    pub const MIN_DOCK_WIDTH_PX: u32 = 280;
+
+    /// Maximum persisted dock width in logical pixels.
+    pub const MAX_DOCK_WIDTH_PX: u32 = 720;
+
+    /// Constructs default UI state for `session_id`.
+    #[must_use]
+    pub fn default_for(session_id: IdBytes, updated_at_ms: TimestampMs) -> Self {
+        Self {
+            session_id,
+            active_dock_tab: "files".to_string(),
+            dock_width_px: 440,
+            dock_open: true,
+            scroll_at_bottom: true,
+            scroll_offset_px: 0,
+            updated_at_ms,
+        }
+    }
+
+    /// Clamps `dock_width_px` and normalizes `active_dock_tab` onto the 7 supported dock tabs.
+    #[must_use]
+    pub fn normalized(mut self) -> Self {
+        self.dock_width_px = self
+            .dock_width_px
+            .clamp(Self::MIN_DOCK_WIDTH_PX, Self::MAX_DOCK_WIDTH_PX);
+        if !Self::DOCK_TABS.contains(&self.active_dock_tab.as_str()) {
+            self.active_dock_tab = "files".to_string();
+        }
+        self
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SessionRecord {
     pub session_id: IdBytes,

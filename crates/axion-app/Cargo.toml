@@ -26,4 +26,5 @@ tracing-subscriber.workspace = true
 [dev-dependencies]
 blake3.workspace = true
 image.workspace = true
+serde_json.workspace = true
 tempfile.workspace = true

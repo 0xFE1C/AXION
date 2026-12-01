@@ -16,10 +16,10 @@ use crate::schema::{
     IDX_EVENT_SEARCH, IDX_MEMORY_BY_TAG, IDX_MEMORY_BY_WORKSPACE, IDX_SESSIONS_BY_WORKSPACE,
     IdBytes, MailboxMessageRecord, MaterializedMessageView, MigrationStep, ModelRecord,
     OnboardingStateRecord, PermissionTier, ProviderRecord, RoleRouteRecord, RuntimeDeviceRecord,
-    SemanticMemoryRecord, SessionRecord, StateCheckpointRecord, TABLE_AGENT_MAILBOX,
-    TABLE_APPROVAL_QUEUE, TABLE_ARTIFACT_INDEX, TABLE_AUDIT_LOG, TABLE_AUTOMATION_RUNS,
-    TABLE_AUTOMATIONS, TABLE_BLACKBOARD, TABLE_DAG_EDGES, TABLE_DAG_NODES, TABLE_DAG_RUNS,
-    TABLE_EVENTS, TABLE_MESSAGE_VIEWS, TABLE_META, TABLE_MODELS, TABLE_PROVIDERS,
+    SemanticMemoryRecord, SessionRecord, SessionUiStateRecord, StateCheckpointRecord,
+    TABLE_AGENT_MAILBOX, TABLE_APPROVAL_QUEUE, TABLE_ARTIFACT_INDEX, TABLE_AUDIT_LOG,
+    TABLE_AUTOMATION_RUNS, TABLE_AUTOMATIONS, TABLE_BLACKBOARD, TABLE_DAG_EDGES, TABLE_DAG_NODES,
+    TABLE_DAG_RUNS, TABLE_EVENTS, TABLE_MESSAGE_VIEWS, TABLE_META, TABLE_MODELS, TABLE_PROVIDERS,
     TABLE_ROLE_ROUTING, TABLE_RUNTIME_DEVICES, TABLE_SEMANTIC_MEMORY, TABLE_SESSIONS,
     TABLE_SKILLS_AND_PROCEDURES, TABLE_STATE_CHECKPOINTS, TABLE_TEAM_RUNS, TABLE_WORKSPACES,
     TeamRunRecord, TimestampMs, WorkspaceRecord,
@@ -1672,5 +1672,36 @@ impl AxionStore {
             out.push(decode_envelope::<AuditLogRecord>(val.value())?.payload);
         }
         Ok(out)
+    }
+
+    // ------------------------------------------------------------------------
+    // Per-Session UI State (Right Dock Tab, Dock Width, Scroll Anchor — AC-009-03/05)
+    // ------------------------------------------------------------------------
+
+    fn session_ui_state_key(session_id: IdBytes) -> String {
+        let mut hex = String::with_capacity(32);
+        for b in session_id {
+            use std::fmt::Write as _;
+            let _ = write!(&mut hex, "{b:02x}");
+        }
+        format!("session_ui_state:{hex}")
+    }
+
+    /// Persists normalized right-dock & scroll state for `state.session_id` in `TABLE_META`.
+    pub fn save_session_ui_state(&self, state: &SessionUiStateRecord) -> Result<(), StorageError> {
+        let normalized = state.clone().normalized();
+        let key = Self::session_ui_state_key(normalized.session_id);
+        self.put_meta(&key, &normalized)
+    }
+
+    /// Loads persisted right-dock & scroll state for `session_id`, or `None` if never saved.
+    pub fn get_session_ui_state(
+        &self,
+        session_id: IdBytes,
+    ) -> Result<Option<SessionUiStateRecord>, StorageError> {
+        let key = Self::session_ui_state_key(session_id);
+        Ok(self
+            .get_meta::<SessionUiStateRecord>(&key)?
+            .map(SessionUiStateRecord::normalized))
     }
 }

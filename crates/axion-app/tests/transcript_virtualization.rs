@@ -52,9 +52,10 @@ fn read_rss_mb() -> Option<f64> {
 }
 
 fn build_synthetic_entry(idx: usize) -> TimelineEntryModel {
-    match idx % 5 {
+    match idx % 7 {
         0 => TimelineEntryModel {
             entry_id: SharedString::from(format!("msg-{idx:05}")),
+            entry_kind: SharedString::from("text"),
             author_role: SharedString::from("user"),
             title: SharedString::from(format!("Turn #{idx}")),
             body: SharedString::from(format!(
@@ -62,19 +63,33 @@ fn build_synthetic_entry(idx: usize) -> TimelineEntryModel {
             )),
             status: SharedString::from("done"),
             savepoint_id: SharedString::from(""),
+            expanded: false,
         },
         1 => TimelineEntryModel {
             entry_id: SharedString::from(format!("msg-{idx:05}")),
+            entry_kind: SharedString::from("reasoning"),
             author_role: SharedString::from("architect"),
-            title: SharedString::from(format!("Plan Step #{idx}")),
+            title: SharedString::from(format!("Reasoning Step #{idx}")),
             body: SharedString::from(format!(
                 "Decomposing task #{idx} into isolated verification units with explicit rollback points."
             )),
             status: SharedString::from("done"),
             savepoint_id: SharedString::from(""),
+            expanded: false,
         },
         2 => TimelineEntryModel {
             entry_id: SharedString::from(format!("msg-{idx:05}")),
+            entry_kind: SharedString::from("tool_call"),
+            author_role: SharedString::from("implementer"),
+            title: SharedString::from(format!("read_file #{idx}")),
+            body: SharedString::from(format!("{{\"path\":\"crates/mod_{idx}.rs\"}}")),
+            status: SharedString::from("done"),
+            savepoint_id: SharedString::from(""),
+            expanded: false,
+        },
+        3 => TimelineEntryModel {
+            entry_id: SharedString::from(format!("msg-{idx:05}")),
+            entry_kind: SharedString::from("diff"),
             author_role: SharedString::from("implementer"),
             title: SharedString::from(format!("Patch Diff #{idx}")),
             body: SharedString::from(format!(
@@ -82,19 +97,31 @@ fn build_synthetic_entry(idx: usize) -> TimelineEntryModel {
             )),
             status: SharedString::from("done"),
             savepoint_id: SharedString::from(format!("sp-{idx:05}")),
+            expanded: false,
         },
-        3 => TimelineEntryModel {
+        4 => TimelineEntryModel {
             entry_id: SharedString::from(format!("msg-{idx:05}")),
+            entry_kind: SharedString::from("approval"),
             author_role: SharedString::from("qa_verifier"),
-            title: SharedString::from(format!("Verification #{idx}")),
-            body: SharedString::from(format!(
-                "All contract assertions passed for revision #{idx}."
-            )),
+            title: SharedString::from(format!("Approval Gate #{idx}")),
+            body: SharedString::from(format!("Requesting workspace write confirmation #{idx}.")),
+            status: SharedString::from("warning"),
+            savepoint_id: SharedString::from(""),
+            expanded: false,
+        },
+        5 => TimelineEntryModel {
+            entry_id: SharedString::from(format!("msg-{idx:05}")),
+            entry_kind: SharedString::from("artifact"),
+            author_role: SharedString::from("office_specialist"),
+            title: SharedString::from(format!("Report Artifact #{idx}.json")),
+            body: SharedString::from(format!("sha256/blake3 artifact snapshot #{idx}")),
             status: SharedString::from("done"),
             savepoint_id: SharedString::from(""),
+            expanded: false,
         },
         _ => TimelineEntryModel {
             entry_id: SharedString::from(format!("msg-{idx:05}")),
+            entry_kind: SharedString::from("error"),
             author_role: SharedString::from("researcher"),
             title: SharedString::from(format!("Tool Error #{idx}")),
             body: SharedString::from(format!(
@@ -102,6 +129,7 @@ fn build_synthetic_entry(idx: usize) -> TimelineEntryModel {
             )),
             status: SharedString::from("error"),
             savepoint_id: SharedString::from(""),
+            expanded: false,
         },
     }
 }

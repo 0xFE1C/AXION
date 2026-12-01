@@ -1,0 +1,37 @@
+   Compiling axion-ui v1.0.0 (/home/felix/MyProject/AXION/crates/axion-ui)
+   Compiling axion-app v1.0.0 (/home/felix/MyProject/AXION/crates/axion-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 00s
+     Running tests/responsive_layout.rs (target/debug/build/axion-app/7fc5c151c9b73ffd/out/responsive_layout-7fc5c151c9b73ffd)
+
+running 1 test
+test responsive_screens_render_cleanly_across_compact_standard_and_wide_sizes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.21s
+
+     Running tests/session_workspace_acceptance.rs (target/debug/build/axion-app/4a640583c7835f93/out/session_workspace_acceptance-4a640583c7835f93)
+
+running 5 tests
+test tst_009_05_session_restart_restores_dock_tab_size_and_transcript ... ok
+NFR-009-02 composer input+paint latency: 51 ms (budget < 100 ms)
+test tst_009_02_composer_mentions_commands_attachments_voice_and_capability_chips ... ok
+test tst_m1_exit_three_provider_chat_and_restart_persistence ... ok
+test tst_009_03_right_dock_seven_tabs_resize_empty_states_and_per_session_persistence ... ok
+test tst_009_04_rapid_10k_scroll_and_streaming_preserves_scroll_anchor ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.44s
+
+     Running tests/transcript_virtualization.rs (target/debug/build/axion-app/7c08f73b58d07fc0/out/transcript_virtualization-7c08f73b58d07fc0)
+
+running 1 test
+TST-009-01: first_paint=173ms scroll_ms=[63, 95, 91, 92, 90] rss_before=Some(24.00390625)MB rss_after=Some(88.23046875)MB
+test tst_009_01_virtualized_10k_transcript_scroll_and_memory ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.31s
+
+     Running tests/workbench_split_pane.rs (target/debug/build/axion-app/1eeea787d47d8c57/out/workbench_split_pane-1eeea787d47d8c57)
+
+running 1 test
+test workbench_split_pane_updates_context_health_hitl_and_savepoint_rollback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.50s
+

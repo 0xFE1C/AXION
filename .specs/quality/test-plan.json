@@ -668,40 +668,40 @@
       "feature": "009",
       "ac": "AC-009-02",
       "tier": "ui",
-      "planned_path": "tests/features/009-session-workspace-ui/TST-009-02.rs",
-      "fixture": "UI snapshot + virtualization test",
+      "planned_path": "crates/axion-app/tests/session_workspace_acceptance.rs",
+      "fixture": "composer @ mentions, / commands, attachments, drag-drop, voice fallback, capability chips, NFR-009-02 (< 100 ms)",
       "command": "cargo test --workspace tst_009_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-009-03",
       "feature": "009",
       "ac": "AC-009-03",
       "tier": "ui",
-      "planned_path": "tests/features/009-session-workspace-ui/TST-009-03.rs",
-      "fixture": "UI snapshot + virtualization test",
+      "planned_path": "crates/axion-app/tests/session_workspace_acceptance.rs",
+      "fixture": "7-tab resizable right dock, empty states, and independent per-session redb persistence",
       "command": "cargo test --workspace tst_009_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-009-04",
       "feature": "009",
       "ac": "AC-009-04",
       "tier": "performance",
-      "planned_path": "tests/features/009-session-workspace-ui/TST-009-04.rs",
-      "fixture": "virtualization performance test",
+      "planned_path": "crates/axion-app/tests/session_workspace_acceptance.rs",
+      "fixture": "10k rapid scroll across 7 event types + streaming preserves scrolled-up anchor (NFR-009-04)",
       "command": "cargo test --workspace tst_009_04",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-009-05",
       "feature": "009",
       "ac": "AC-009-05",
       "tier": "integration",
-      "planned_path": "tests/features/009-session-workspace-ui/TST-009-05.rs",
-      "fixture": "session persistence test",
+      "planned_path": "crates/axion-app/tests/session_workspace_acceptance.rs",
+      "fixture": "full session restart restores dock tab, dock width, and event-sourced transcript",
       "command": "cargo test --workspace tst_009_05",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-010-01",

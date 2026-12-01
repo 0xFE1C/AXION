@@ -12,11 +12,13 @@ import { ActionArea } from "components/action_area.slint";
 
 export struct TimelineEntryModel {
     entry-id: string,
+    entry-kind: string, // "text" | "reasoning" | "tool_call" | "diff" | "approval" | "artifact" | "error"
     author-role: string, // "user" | "architect" | "implementer" | "spec_auditor" | "qa_verifier" | "office_specialist" | "researcher"
     title: string,
     body: string,
     status: string, // "done" | "running" | "warning" | "error"
     savepoint-id: string,
+    expanded: bool,
 }
 
 component WorkbenchTab inherits Rectangle {
@@ -98,7 +100,10 @@ export component WorkbenchView inherits Rectangle {
     private property <bool> compact-panes: root.width < 800px;
     private property <bool> preview-selected: false;
     private property <bool> compact-preview: root.compact-panes && root.right-pane-open && root.preview-selected;
-    private property <length> right-pane-w: root.compact-panes ? root.width : max(320px, min(720px, root.width * 0.42));
+    in-out property <length> dock-width: 440px;
+    private property <length> right-pane-w: root.compact-panes
+        ? root.width
+        : max(280px, min(min(720px, root.width - 360px), root.dock-width));
     private property <length> chat-pane-w: root.right-pane-open && !root.compact-panes ? root.width - root.right-pane-w : root.width;
     private property <length> chat-gutter: root.chat-pane-w < 540px ? 16px : 24px;
     private property <length> reading-width: min(800px, max(0px, root.chat-pane-w - 2 * root.chat-gutter));
@@ -106,20 +111,44 @@ export component WorkbenchView inherits Rectangle {
     // UI States: "loading" | "empty" | "populated" | "streaming" | "error" | "offline" | "awaiting-approval"
     in-out property <string> ui-state: "populated";
     in-out property <string> session-title: "Active Session";
+    in-out property <string> usage-meter-label: "";
     in-out property <int> l1-usage-percent: 38;
     in-out property <int> compaction-generation: 0;
     in-out property <bool> compacting-in-background: false;
     in-out property <bool> right-pane-open: true;
-    // Right viewport tabs: "browser" | "mobile" | "desktop" | "document" | "quick_context"
-    in-out property <string> active-viewport-tab: "browser";
+    // Right dock tabs (`REQ-009-03`): "files" | "changes" | "terminal" | "browser" | "emulator" | "tasks" | "artifacts"
+    in-out property <string> active-viewport-tab: "files";
 
     // Continuous Thread & DAG Timeline (virtualized via Slint ListView for 10k+ rows; S-01 / AC-009-01)
     in-out property <[TimelineEntryModel]> timeline-entries: [];
     in-out property <length> transcript-viewport-y <=> thread-list.content-y;
     out property <length> transcript-viewport-height: thread-list.content-height;
     out property <length> transcript-visible-height: thread-list.visible-height;
+    in-out property <bool> transcript-pinned-to-bottom: true;
+    in-out property <bool> virtualization-fallback-paged: false;
     in-out property <string> streaming-buffer: "";
     in-out property <bool> streaming: false;
+
+    // Composer bindings (`REQ-009-02`, `AC-009-02`)
+    in-out property <string> composer-prompt-text: "";
+    in-out property <string> composer-execution-mode: "Standard";
+    in-out property <string> composer-permission-tier: "workspace_write";
+    in-out property <string> composer-model-label: "claude-sonnet-4-5 · High";
+    in-out property <[string]> composer-model-badges: ["200k", "Tools", "Vision"];
+    in-out property <string> composer-model-warning: "";
+    in-out property <[string]> composer-attachments: [];
+    in-out property <[string]> composer-suggestions: [];
+    in-out property <string> composer-suggestion-kind: "";
+    in-out property <bool> composer-voice-available: false;
+    in-out property <string> composer-voice-status-reason: "Voice input installs in M10 (keyboard shortcut Alt+V)";
+    in-out property <bool> composer-drag-drop-active: false;
+
+    // Dock data summaries & empty-state flags (`REQ-009-03`)
+    in-out property <[string]> dock-files-list: [];
+    in-out property <string> dock-changes-summary: "";
+    in-out property <string> dock-terminal-output: "";
+    in-out property <[string]> dock-tasks-list: [];
+    in-out property <[string]> dock-artifacts-list: [];
 
     // Inline HITL Approval Banner (awaiting-approval state)
     in-out property <bool> has-pending-approval: false;
@@ -140,13 +169,30 @@ export component WorkbenchView inherits Rectangle {
 
     callback compact-now();
     callback submit-prompt(string);
+    callback prompt-edited(string);
+    callback apply-suggestion(string);
+    callback remove-attachment(int);
+    callback files-dropped(string);
+    callback trigger-attach();
+    callback trigger-voice();
+    callback cycle-mode();
+    callback cycle-permission();
+    callback select-model();
     callback cancel-stream();
+    callback load-more-messages();
+    callback toggle-entry-expanded(string);
+    callback dock-state-changed(string, length, bool);
+    callback setup-dock-backend(string);
     callback rollback-savepoint(string);
     callback approve-hitl(string, bool);
     callback reject-hitl(string);
     callback toggle-browser-picker();
     callback navigate-browser(string);
     callback trigger-kill-switch();
+
+    public function scroll-to-row(row: int) {
+        thread-list.ensure-row-visible(row, ScrollBehavior.instant);
+    }
 
     changed has-pending-approval => {
         if self.has-pending-approval {
@@ -233,6 +279,14 @@ export component WorkbenchView inherits Rectangle {
                             vertical-alignment: center;
                         }
 
+                        if root.usage-meter-label != "" : Text {
+                            text: root.usage-meter-label;
+                            color: Theme.text-muted;
+                            font-family: Theme.font-mono;
+                            font-size: 11px;
+                            vertical-alignment: center;
+                        }
+
                         VerticalLayout {
                             alignment: center;
                             horizontal-stretch: 0;
@@ -246,12 +300,14 @@ export component WorkbenchView inherits Rectangle {
                     }
                 }
 
-                // Clean empty-thread state when no entries exist yet
-                if root.timeline-entries.length == 0 && !root.streaming : Rectangle {
+                // Transcript viewport fills all remaining vertical space cleanly between header and composer.
+                Rectangle {
                     vertical-stretch: 1;
                     background: transparent;
+                    clip: true;
 
-                    VerticalLayout {
+                    // Clean empty-thread state when no entries exist yet
+                    if root.timeline-entries.length == 0 && !root.streaming : VerticalLayout {
                         x: (parent.width - self.width) / 2;
                         y: 0px;
                         width: root.reading-width;
@@ -302,13 +358,14 @@ export component WorkbenchView inherits Rectangle {
                             }
                         }
                     }
-                }
 
-                // Virtualized Editorial Conversation & DAG Execution Timeline (S-01 / AC-009-01)
-                thread-list := ListView {
-                    vertical-stretch: root.timeline-entries.length > 0 ? 1 : 0;
-                    height: root.timeline-entries.length > 0 ? self.preferred-height : 0px;
-                    visible: root.timeline-entries.length > 0;
+                    // Virtualized Editorial Conversation & DAG Execution Timeline (S-01 / AC-009-01)
+                    thread-list := ListView {
+                        x: 0px;
+                        y: 0px;
+                        width: 100%;
+                        height: 100%;
+                        visible: root.timeline-entries.length > 0;
 
                     for entry in root.timeline-entries : Rectangle {
                         background: transparent;
@@ -321,9 +378,204 @@ export component WorkbenchView inherits Rectangle {
                             alignment: start;
 
                             // -----------------------------------------------------
-                            // User Turn: Crisp Right-Indented Elevated Message Bubble
+                            // Event Type 1: Collapsed Reasoning Card (`REQ-009-01`)
                             // -----------------------------------------------------
-                            if entry.author-role == "user" : HorizontalLayout {
+                            if entry.entry-kind == "reasoning" : Rectangle {
+                                border-radius: Theme.radius-md;
+                                border-width: 1px;
+                                border-color: Theme.border-subtle;
+                                background: Theme.bg-surface-deep;
+
+                                VerticalLayout {
+                                    padding: 12px;
+                                    spacing: 8px;
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        spacing: 8px;
+
+                                        Text {
+                                            text: entry.expanded ? @tr("Reasoning · {}", entry.title) : @tr("Reasoning (collapsed) · {}", entry.title);
+                                            color: Theme.text-secondary;
+                                            font-family: Theme.font-mono;
+                                            font-size: 11px;
+                                            font-weight: 600;
+                                            vertical-alignment: center;
+                                            overflow: elide;
+                                            horizontal-stretch: 1;
+                                        }
+
+                                        AxionPill {
+                                            height: 26px;
+                                            text: entry.expanded ? @tr("Hide") : @tr("Expand");
+                                            clicked => { root.toggle-entry-expanded(entry.entry-id); }
+                                        }
+                                    }
+
+                                    if entry.expanded : Text {
+                                        text: entry.body;
+                                        color: Theme.text-muted;
+                                        font-family: Theme.font-mono;
+                                        font-size: 12px;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+
+                            // -----------------------------------------------------
+                            // Event Type 2: Tool-Call Card (`REQ-009-01`)
+                            // -----------------------------------------------------
+                            if entry.entry-kind == "tool_call" : Rectangle {
+                                border-radius: Theme.radius-md;
+                                border-width: 1px;
+                                border-color: Theme.border-active.with-alpha(0.45);
+                                background: Theme.bg-surface;
+
+                                VerticalLayout {
+                                    padding: 12px;
+                                    spacing: 8px;
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        spacing: 8px;
+                                        Text {
+                                            text: @tr("Tool · {}", entry.title);
+                                            color: Theme.accent-cyan;
+                                            font-family: Theme.font-mono;
+                                            font-size: 12px;
+                                            font-weight: 700;
+                                            vertical-alignment: center;
+                                            horizontal-stretch: 1;
+                                            overflow: elide;
+                                        }
+                                        StatusBadge {
+                                            status: entry.status == "" ? "done" : entry.status;
+                                            label: entry.status == "running" ? @tr("Running")
+                                                : entry.status == "error" ? @tr("Failed") : @tr("Done");
+                                        }
+                                    }
+
+                                    Text {
+                                        text: entry.body;
+                                        color: Theme.text-secondary;
+                                        font-family: Theme.font-mono;
+                                        font-size: 12px;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+
+                            // -----------------------------------------------------
+                            // Event Type 3: Unified Diff Card (`REQ-009-01`)
+                            // -----------------------------------------------------
+                            if entry.entry-kind == "diff" : Rectangle {
+                                border-radius: Theme.radius-md;
+                                border-width: 1px;
+                                border-color: Theme.border-subtle;
+                                background: Theme.bg-surface-deep;
+
+                                VerticalLayout {
+                                    padding: 12px;
+                                    spacing: 8px;
+
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        Image { source: Icons.git-branch; width: 14px; height: 14px; colorize: Theme.accent-cyan; }
+                                        Text {
+                                            text: @tr("Diff · {}", entry.title);
+                                            color: Theme.text-primary;
+                                            font-family: Theme.font-mono;
+                                            font-size: 12px;
+                                            font-weight: 650;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+
+                                    Text {
+                                        text: entry.body;
+                                        color: Theme.text-primary;
+                                        font-family: Theme.font-mono;
+                                        font-size: 12px;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+
+                            // -----------------------------------------------------
+                            // Event Type 4: Inline Transcript Approval Card (`REQ-009-01`)
+                            // -----------------------------------------------------
+                            if entry.entry-kind == "approval" : Rectangle {
+                                border-radius: Theme.radius-md;
+                                border-width: 1px;
+                                border-color: Theme.status-warning;
+                                background: Theme.tint-warning;
+
+                                VerticalLayout {
+                                    padding: 12px;
+                                    spacing: 6px;
+                                    Text {
+                                        text: @tr("Approval · {}", entry.title);
+                                        color: Theme.text-primary;
+                                        font-family: Theme.font-ui;
+                                        font-size: 13px;
+                                        font-weight: 700;
+                                    }
+                                    Text {
+                                        text: entry.body;
+                                        color: Theme.text-secondary;
+                                        font-family: Theme.font-mono;
+                                        font-size: 12px;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+
+                            // -----------------------------------------------------
+                            // Event Type 5: Content-Addressed Artifact Card (`REQ-009-01`)
+                            // -----------------------------------------------------
+                            if entry.entry-kind == "artifact" : Rectangle {
+                                border-radius: Theme.radius-md;
+                                border-width: 1px;
+                                border-color: Theme.border-subtle;
+                                background: Theme.bg-surface;
+
+                                HorizontalLayout {
+                                    padding: 12px;
+                                    spacing: 10px;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Image { source: Icons.rt-office-doc; width: 16px; height: 16px; colorize: Theme.accent-cyan; }
+                                    }
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        spacing: 3px;
+                                        Text {
+                                            text: @tr("Artifact · {}", entry.title);
+                                            color: Theme.text-primary;
+                                            font-family: Theme.font-ui;
+                                            font-size: 13px;
+                                            font-weight: 650;
+                                        }
+                                        Text {
+                                            text: entry.body;
+                                            color: Theme.text-secondary;
+                                            font-family: Theme.font-mono;
+                                            font-size: 11px;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                }
+                            }
+
+                            // -----------------------------------------------------
+                            // Event Type 6 & 7: User & Specialist Text / Error Turns
+                            // -----------------------------------------------------
+                            if entry.entry-kind != "reasoning"
+                                && entry.entry-kind != "tool_call"
+                                && entry.entry-kind != "diff"
+                                && entry.entry-kind != "approval"
+                                && entry.entry-kind != "artifact"
+                                && entry.author-role == "user" : HorizontalLayout {
                                 padding-left: root.chat-pane-w < 540px ? 28px : 72px;
                                 alignment: end;
 
@@ -362,7 +614,12 @@ export component WorkbenchView inherits Rectangle {
                             // -----------------------------------------------------
                             // Specialist Agent Turn: Flows Directly on Canvas
                             // -----------------------------------------------------
-                            if entry.author-role != "user" : VerticalLayout {
+                            if entry.entry-kind != "reasoning"
+                                && entry.entry-kind != "tool_call"
+                                && entry.entry-kind != "diff"
+                                && entry.entry-kind != "approval"
+                                && entry.entry-kind != "artifact"
+                                && entry.author-role != "user" : VerticalLayout {
                                 alignment: start;
                                 spacing: 12px;
 
@@ -455,7 +712,7 @@ export component WorkbenchView inherits Rectangle {
                                     }
                                 }
 
-                                if entry.status == "error" : Rectangle {
+                                if entry.entry-kind == "error" || entry.status == "error" : Rectangle {
                                     border-radius: Theme.radius-md;
                                     border-width: 1px;
                                     border-color: Theme.status-danger.with-alpha(0.5);
@@ -478,7 +735,7 @@ export component WorkbenchView inherits Rectangle {
                                     }
                                 }
 
-                                if !(entry.author-role == "qa_verifier" && entry.status == "done") && entry.status != "error" : VerticalLayout {
+                                if !(entry.author-role == "qa_verifier" && entry.status == "done") && entry.entry-kind != "error" && entry.status != "error" : VerticalLayout {
                                     padding-left: 44px;
                                     Text {
                                         text: entry.body;
@@ -544,6 +801,29 @@ export component WorkbenchView inherits Rectangle {
                                 }
                             }
                         }
+                    }
+                    }
+                }
+
+                // Optional paginated fallback strip when virtualization is disabled (`REQ-009-01` §8)
+                if root.virtualization-fallback-paged : HorizontalLayout {
+                    padding-left: max(root.chat-gutter, (root.chat-pane-w - root.reading-width) / 2);
+                    padding-right: max(root.chat-gutter, (root.chat-pane-w - root.reading-width) / 2);
+                    padding-top: 6px;
+                    spacing: 10px;
+                    alignment: space-between;
+
+                    Text {
+                        text: @tr("Paged transcript fallback active (virtualization unavailable).");
+                        color: Theme.text-muted;
+                        font-family: Theme.font-mono;
+                        font-size: 11px;
+                        vertical-alignment: center;
+                    }
+                    AxionButton {
+                        label: @tr("Load more");
+                        variant: "secondary";
+                        clicked => { root.load-more-messages(); }
                     }
                 }
 
@@ -671,15 +951,36 @@ export component WorkbenchView inherits Rectangle {
 
                     UnifiedComposer {
                         compact: true;
+                        prompt-text <=> root.composer-prompt-text;
+                        execution-mode: root.composer-execution-mode;
+                        permission-tier: root.composer-permission-tier;
+                        active-model-label: root.composer-model-label;
+                        model-capability-badges: root.composer-model-badges;
+                        model-capability-warning: root.composer-model-warning;
+                        attachments: root.composer-attachments;
+                        suggestion-items: root.composer-suggestions;
+                        suggestion-kind: root.composer-suggestion-kind;
+                        voice-available: root.composer-voice-available;
+                        voice-status-reason: root.composer-voice-status-reason;
+                        drag-drop-active: root.composer-drag-drop-active;
                         streaming: root.streaming;
                         attached-context-pill: root.picked-source-badge;
                         submit(txt) => { root.submit-prompt(txt); }
+                        prompt-edited(txt) => { root.prompt-edited(txt); }
+                        apply-suggestion(s) => { root.apply-suggestion(s); }
+                        remove-attachment(i) => { root.remove-attachment(i); }
+                        files-dropped(p) => { root.files-dropped(p); }
+                        trigger-attach => { root.trigger-attach(); }
+                        trigger-voice => { root.trigger-voice(); }
+                        cycle-mode => { root.cycle-mode(); }
+                        cycle-permission => { root.cycle-permission(); }
+                        select-model => { root.select-model(); }
                         cancel-stream => { root.cancel-stream(); }
                     }
                 }
             }
 
-            // Runtime surfaces stay mounted while the compact selector changes panes.
+            // Resizable 7-Tab Right Dock (`REQ-009-03`, `AC-009-03`, `AC-009-05`).
             Rectangle {
                 x: root.compact-panes ? 0px : root.chat-pane-w;
                 y: 0px;
@@ -689,15 +990,43 @@ export component WorkbenchView inherits Rectangle {
                 background: Theme.bg-surface;
                 animate background { duration: 320ms; easing: ease-in-out; }
 
+                // Interactive left-edge resize splitter handle (`280px..=720px`)
                 if !root.compact-panes : Rectangle {
                     x: 0px;
                     y: 0px;
-                    width: 1px;
+                    width: 6px;
                     height: 100%;
-                    background: Theme.border-subtle;
+                    background: dock-resize.has-hover || dock-resize.pressed ? Theme.accent-cyan.with-alpha(0.35) : transparent;
+
+                    Rectangle {
+                        x: 0px;
+                        y: 0px;
+                        width: 1px;
+                        height: 100%;
+                        background: Theme.border-subtle;
+                    }
+
+                    dock-resize := TouchArea {
+                        property <length> drag-start-width: 440px;
+                        mouse-cursor: ew-resize;
+                        pointer-event(ev) => {
+                            if ev.kind == PointerEventKind.down {
+                                self.drag-start-width = root.dock-width;
+                            } else if ev.kind == PointerEventKind.up {
+                                root.dock-state-changed(root.active-viewport-tab, root.dock-width, root.right-pane-open);
+                            }
+                        }
+                        moved => {
+                            if self.pressed {
+                                root.dock-width = max(280px, min(720px, self.drag-start-width - (self.mouse-x - self.pressed-x)));
+                            }
+                        }
+                    }
                 }
 
                 VerticalLayout {
+                    padding-left: root.compact-panes ? 0px : 6px;
+
                     Rectangle {
                         height: 64px;
                         background: Theme.bg-surface;
@@ -712,24 +1041,201 @@ export component WorkbenchView inherits Rectangle {
                         }
 
                         HorizontalLayout {
-                            padding-left: 12px;
-                            padding-right: 12px;
+                            padding-left: 8px;
+                            padding-right: 8px;
                             padding-top: 10px;
                             padding-bottom: 10px;
-                            spacing: 4px;
+                            spacing: 2px;
 
                             for tab in [
+                                { id: "files", label: @tr("Files"), icon: Icons.nav-workspace },
+                                { id: "changes", label: @tr("Changes"), icon: Icons.git-branch },
+                                { id: "terminal", label: @tr("Terminal"), icon: Icons.rt-codegraph },
                                 { id: "browser", label: @tr("Browser"), icon: Icons.rt-browser },
-                                { id: "mobile", label: @tr("Mobile"), icon: Icons.rt-android },
-                                { id: "desktop", label: @tr("Desktop"), icon: Icons.rt-desktop-a11y },
-                                { id: "document", label: @tr("Docs"), icon: Icons.rt-office-doc },
-                                { id: "quick_context", label: @tr("Context"), icon: Icons.git-branch },
+                                { id: "emulator", label: @tr("Emulator"), icon: Icons.rt-android },
+                                { id: "tasks", label: @tr("Tasks"), icon: Icons.nav-teams },
+                                { id: "artifacts", label: @tr("Artifacts"), icon: Icons.rt-office-doc },
                             ] : WorkbenchTab {
                                 label: tab.label;
                                 icon: tab.icon;
                                 selected: root.active-viewport-tab == tab.id;
-                                stacked: root.right-pane-w < 540px;
-                                selected-tab => { root.active-viewport-tab = tab.id; }
+                                stacked: root.right-pane-w < 680px;
+                                selected-tab => {
+                                    root.active-viewport-tab = tab.id;
+                                    root.dock-state-changed(tab.id, root.dock-width, root.right-pane-open);
+                                }
+                            }
+                        }
+                    }
+
+                    // -------------------------------------------------------------
+                    // Tab 1: Files (`REQ-009-03`)
+                    // -------------------------------------------------------------
+                    if root.active-viewport-tab == "files" : VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        vertical-stretch: 1;
+
+                        HorizontalLayout {
+                            alignment: space-between;
+                            Text {
+                                text: @tr("Workspace Files");
+                                color: Theme.text-primary;
+                                font-size: 14px;
+                                font-weight: 650;
+                                vertical-alignment: center;
+                            }
+                            AxionPill {
+                                height: 30px;
+                                text: @tr("Open Folder");
+                                icon: Icons.nav-workspace;
+                                has-icon: true;
+                                clicked => { root.setup-dock-backend("files"); }
+                            }
+                        }
+
+                        Rectangle {
+                            vertical-stretch: 1;
+                            border-radius: Theme.radius-md;
+                            border-width: 1px;
+                            border-color: Theme.border-subtle;
+                            background: Theme.bg-canvas;
+
+                            if root.dock-files-list.length == 0 : VerticalLayout {
+                                padding: 20px;
+                                alignment: center;
+                                spacing: 10px;
+                                Text {
+                                    text: @tr("No workspace folder attached yet");
+                                    color: Theme.text-primary;
+                                    font-size: 14px;
+                                    font-weight: 600;
+                                    horizontal-alignment: center;
+                                }
+                                Text {
+                                    text: @tr("Attach a local folder to browse files and reference them with @file in the composer.");
+                                    color: Theme.text-secondary;
+                                    font-size: 12px;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+                                HorizontalLayout {
+                                    alignment: center;
+                                    AxionButton {
+                                        label: @tr("Attach Workspace");
+                                        variant: "secondary";
+                                        clicked => { root.setup-dock-backend("files"); }
+                                    }
+                                }
+                            }
+
+                            if root.dock-files-list.length > 0 : VerticalLayout {
+                                padding: 12px;
+                                spacing: 6px;
+                                alignment: start;
+                                for f in root.dock-files-list : Text {
+                                    text: f;
+                                    color: Theme.text-primary;
+                                    font-family: Theme.font-mono;
+                                    font-size: 12px;
+                                    overflow: elide;
+                                }
+                            }
+                        }
+                    }
+
+                    // -------------------------------------------------------------
+                    // Tab 2: Changes & Git Savepoints (`REQ-009-03`)
+                    // -------------------------------------------------------------
+                    if root.active-viewport-tab == "changes" : VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        vertical-stretch: 1;
+
+                        Rectangle {
+                            border-radius: Theme.radius-md;
+                            border-width: 1px;
+                            border-color: Theme.border-subtle;
+                            background: Theme.bg-surface-deep;
+
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 8px;
+                                Text {
+                                    text: @tr("Changes, Diffs & Savepoints");
+                                    color: Theme.text-primary;
+                                    font-size: 14px;
+                                    font-weight: 650;
+                                }
+                                Text {
+                                    text: root.dock-changes-summary != ""
+                                        ? root.dock-changes-summary
+                                        : @tr("No pending file changes in this session. Mutating steps record an ACID redb::Savepoint before execution.");
+                                    color: Theme.text-secondary;
+                                    font-family: Theme.font-mono;
+                                    font-size: 12px;
+                                    wrap: word-wrap;
+                                }
+                                HorizontalLayout {
+                                    alignment: space-between;
+                                    StatusBadge { status: "done"; label: @tr("Savepoint Guard Active"); }
+                                    AxionPill {
+                                        height: 28px;
+                                        text: @tr("Refresh Diff");
+                                        icon: Icons.action-refresh;
+                                        has-icon: true;
+                                        clicked => { root.setup-dock-backend("changes"); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // -------------------------------------------------------------
+                    // Tab 3: Scoped Terminal (`REQ-009-03`)
+                    // -------------------------------------------------------------
+                    if root.active-viewport-tab == "terminal" : VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        vertical-stretch: 1;
+
+                        HorizontalLayout {
+                            alignment: space-between;
+                            Text {
+                                text: @tr("Scoped Terminal");
+                                color: Theme.text-primary;
+                                font-size: 14px;
+                                font-weight: 650;
+                                vertical-alignment: center;
+                            }
+                            AxionPill {
+                                height: 30px;
+                                text: @tr("Configure Shell");
+                                clicked => { root.setup-dock-backend("terminal"); }
+                            }
+                        }
+
+                        Rectangle {
+                            vertical-stretch: 1;
+                            border-radius: Theme.radius-md;
+                            border-width: 1px;
+                            border-color: Theme.border-subtle;
+                            background: Theme.bg-canvas;
+
+                            VerticalLayout {
+                                padding: 16px;
+                                alignment: root.dock-terminal-output == "" ? center : start;
+                                spacing: 8px;
+                                Text {
+                                    text: root.dock-terminal-output != ""
+                                        ? root.dock-terminal-output
+                                        : @tr("No terminal process running in this session. Shell tools activate in M2 with permission checks.");
+                                    color: Theme.text-secondary;
+                                    font-family: Theme.font-mono;
+                                    font-size: 12px;
+                                    horizontal-alignment: root.dock-terminal-output == "" ? center : left;
+                                    wrap: word-wrap;
+                                }
                             }
                         }
                     }
@@ -901,9 +1407,9 @@ export component WorkbenchView inherits Rectangle {
                     }
 
                     // -------------------------------------------------------------
-                    // Tab 2: Mobile AVD / iOS Stream
+                    // Tab 5: Emulator (Android AVD / iOS Stream — `REQ-009-03`)
                     // -------------------------------------------------------------
-                    if root.active-viewport-tab == "mobile" : VerticalLayout {
+                    if root.active-viewport-tab == "emulator" : VerticalLayout {
                         padding: 16px;
                         spacing: 12px;
                         vertical-stretch: 1;
@@ -911,12 +1417,17 @@ export component WorkbenchView inherits Rectangle {
                         HorizontalLayout {
                             alignment: space-between;
                             Text {
-                                text: @tr("Android AVD & Cross-Platform iOS Stream");
+                                text: @tr("Android AVD & Cross-Platform iOS Emulator");
                                 color: Theme.text-primary;
                                 font-size: 14px;
                                 font-weight: 600;
                                 vertical-alignment: center;
                                 wrap: word-wrap;
+                            }
+                            AxionPill {
+                                height: 30px;
+                                text: @tr("Setup Runtime");
+                                clicked => { root.setup-dock-backend("emulator"); }
                             }
                         }
 
@@ -928,6 +1439,26 @@ export component WorkbenchView inherits Rectangle {
                             background: Theme.bg-canvas;
                             clip: true;
 
+                            VerticalLayout {
+                                padding: 20px;
+                                alignment: center;
+                                spacing: 8px;
+                                Text {
+                                    text: @tr("No emulator connected");
+                                    color: Theme.text-primary;
+                                    font-size: 14px;
+                                    font-weight: 600;
+                                    horizontal-alignment: center;
+                                }
+                                Text {
+                                    text: @tr("Android AVD & iOS device streams activate in M6/M7. Click Setup Runtime to inspect prerequisites.");
+                                    color: Theme.text-secondary;
+                                    font-size: 12px;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+                            }
+
                             Image {
                                 source: root.live-viewport-frame;
                                 width: 100%;
@@ -938,9 +1469,9 @@ export component WorkbenchView inherits Rectangle {
                     }
 
                     // -------------------------------------------------------------
-                    // Tab 3: Desktop Inspector + Hardware Kill-Switch
+                    // Tab 6: Tasks & Hardware Kill-Switch Guard (`REQ-009-03`)
                     // -------------------------------------------------------------
-                    if root.active-viewport-tab == "desktop" : VerticalLayout {
+                    if root.active-viewport-tab == "tasks" : VerticalLayout {
                         padding: 16px;
                         spacing: 12px;
                         vertical-stretch: 1;
@@ -981,24 +1512,35 @@ export component WorkbenchView inherits Rectangle {
                             border-color: Theme.border-subtle;
                             background: Theme.bg-canvas;
 
-                            VerticalLayout {
+                            if root.dock-tasks-list.length == 0 : VerticalLayout {
                                 padding: 20px;
                                 alignment: center;
-                                spacing: 6px;
+                                spacing: 8px;
                                 Text {
-                                    text: @tr("Scoped Desktop Accessibility Inspector");
+                                    text: @tr("No active session tasks");
                                     color: Theme.text-primary;
-                                    font-size: 13px;
+                                    font-size: 14px;
                                     font-weight: 600;
+                                    horizontal-alignment: center;
+                                }
+                                Text {
+                                    text: @tr("Background DAG steps, approvals, and verification tasks appear here as the agent works.");
+                                    color: Theme.text-secondary;
+                                    font-size: 12px;
                                     horizontal-alignment: center;
                                     wrap: word-wrap;
                                 }
-                                Text {
-                                    text: @tr("Windows UIA · macOS AXUIElement · Linux AT-SPI2 + VLM Grounding Fallback");
-                                    color: Theme.text-secondary;
+                            }
+
+                            if root.dock-tasks-list.length > 0 : VerticalLayout {
+                                padding: 12px;
+                                spacing: 6px;
+                                alignment: start;
+                                for t in root.dock-tasks-list : Text {
+                                    text: "• " + t;
+                                    color: Theme.text-primary;
                                     font-family: Theme.font-mono;
-                                    font-size: 11px;
-                                    horizontal-alignment: center;
+                                    font-size: 12px;
                                     wrap: word-wrap;
                                 }
                             }
@@ -1006,28 +1548,25 @@ export component WorkbenchView inherits Rectangle {
                     }
 
                     // -------------------------------------------------------------
-                    // Tab 4: Document & Academic PDF Visual Critique Preview
+                    // Tab 7: Artifacts & Document Visual Critique (`REQ-009-03`)
                     // -------------------------------------------------------------
-                    if root.active-viewport-tab == "document" : VerticalLayout {
+                    if root.active-viewport-tab == "artifacts" : VerticalLayout {
                         padding: 16px;
                         spacing: 12px;
                         vertical-stretch: 1;
 
-                        VerticalLayout {
-                            spacing: 8px;
+                        HorizontalLayout {
+                            alignment: space-between;
                             Text {
-                                text: @tr("Document & Academic Preview");
+                                text: @tr("Session Artifacts & Documents");
                                 color: Theme.text-primary;
                                 font-size: 14px;
-                                font-weight: 600;
-                                wrap: word-wrap;
+                                font-weight: 650;
+                                vertical-alignment: center;
                             }
-                            HorizontalLayout {
-                                alignment: start;
-                                StatusBadge {
-                                    status: "done";
-                                    label: root.document-critique-summary;
-                                }
+                            StatusBadge {
+                                status: "done";
+                                label: root.document-critique-summary;
                             }
                         }
 
@@ -1038,61 +1577,44 @@ export component WorkbenchView inherits Rectangle {
                             border-color: Theme.border-subtle;
                             background: Theme.bg-canvas;
 
-                            VerticalLayout {
+                            if root.dock-artifacts-list.length == 0 : VerticalLayout {
                                 padding: 20px;
                                 alignment: center;
-                                spacing: 6px;
-                                Text {
-                                    text: @tr("Multi-Page Visual Critique Canvas");
-                                    color: Theme.text-primary;
-                                    font-size: 13px;
-                                    font-weight: 600;
-                                    horizontal-alignment: center;
-                                }
-                                Text {
-                                    text: @tr("Rendered .xlsx formula audit, .pptx, .docx, HTML-PDF, and LaTeX / Typst manuscripts");
-                                    color: Theme.text-secondary;
-                                    font-size: 12px;
-                                    horizontal-alignment: center;
-                                    wrap: word-wrap;
-                                }
-                            }
-                        }
-                    }
-
-                    // -------------------------------------------------------------
-                    // Tab 5: Quick-Context Git Worktrees & Savepoints
-                    // -------------------------------------------------------------
-                    if root.active-viewport-tab == "quick_context" : VerticalLayout {
-                        padding: 16px;
-                        spacing: 12px;
-                        vertical-stretch: 1;
-
-                        Rectangle {
-                            border-radius: Theme.radius-md;
-                            border-width: 1px;
-                            border-color: Theme.border-subtle;
-                            background: Theme.bg-surface-deep;
-
-                            VerticalLayout {
-                                padding: 14px;
                                 spacing: 8px;
                                 Text {
-                                    text: @tr("Git Worktrees & Persistent Savepoints");
+                                    text: @tr("No artifacts generated yet");
                                     color: Theme.text-primary;
-                                    font-size: 15px;
+                                    font-size: 14px;
                                     font-weight: 600;
-                                    wrap: word-wrap;
+                                    horizontal-alignment: center;
                                 }
                                 Text {
-                                    text: @tr("Every mutating DAG node records an ACID redb::Savepoint and Git worktree snapshot before execution (INV-004).");
+                                    text: @tr("Content-addressed screenshots, exports, XLSX/PPTX/PDF reports, and manuscripts appear here.");
                                     color: Theme.text-secondary;
                                     font-size: 12px;
+                                    horizontal-alignment: center;
                                     wrap: word-wrap;
                                 }
-                                StatusBadge {
-                                    status: "done";
-                                    label: @tr("Savepoint Guard Active");
+                                HorizontalLayout {
+                                    alignment: center;
+                                    AxionButton {
+                                        label: @tr("Export Session JSON");
+                                        variant: "secondary";
+                                        clicked => { root.setup-dock-backend("artifacts"); }
+                                    }
+                                }
+                            }
+
+                            if root.dock-artifacts-list.length > 0 : VerticalLayout {
+                                padding: 12px;
+                                spacing: 6px;
+                                alignment: start;
+                                for a in root.dock-artifacts-list : Text {
+                                    text: a;
+                                    color: Theme.text-primary;
+                                    font-family: Theme.font-mono;
+                                    font-size: 12px;
+                                    overflow: elide;
                                 }
                             }
                         }

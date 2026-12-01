@@ -192,13 +192,28 @@ export component AppWindow inherits Window {
     in-out property <string> home-permission-tier: "workspace_write";
     in-out property <string> home-prompt-text: "";
 
-    // Workbench bindings (`T016`)
+    // Workbench bindings (`T016`, Feature 009)
     in-out property <string> wb-session-title: "Active Session";
+    in-out property <string> wb-usage-meter: "";
     in-out property <int> wb-l1-usage: 32;
     in-out property <int> wb-compaction-gen: 0;
     in-out property <bool> wb-compacting: false;
     in-out property <[TimelineEntryModel]> wb-timeline: [];
     in-out property <length> wb-viewport-y: 0px;
+    in-out property <bool> wb-scroll-pinned: true;
+    in-out property <bool> wb-streaming: false;
+    in-out property <string> wb-streaming-buffer: "";
+    in-out property <string> wb-dock-tab: "files";
+    in-out property <length> wb-dock-width: 440px;
+    in-out property <string> wb-prompt-text: "";
+    in-out property <string> wb-model-label: "claude-sonnet-4-5 · High";
+    in-out property <[string]> wb-model-badges: ["200k", "Tools", "Vision"];
+    in-out property <string> wb-model-warning: "";
+    in-out property <[string]> wb-attachments: [];
+    in-out property <[string]> wb-suggestions: [];
+    in-out property <string> wb-suggestion-kind: "";
+    in-out property <bool> wb-voice-available: false;
+    in-out property <string> wb-voice-status: "Voice input installs in M10 (keyboard shortcut Alt+V)";
     in-out property <bool> wb-has-approval: false;
     in-out property <string> wb-approval-id: "";
     in-out property <string> wb-approval-title: "";
@@ -215,6 +230,13 @@ export component AppWindow inherits Window {
     callback theme-selected(string);
     callback new-session();
     callback submit-home-prompt(string);
+    callback submit-workbench-prompt(string);
+    callback workbench-prompt-edited(string);
+    callback workbench-suggestion-applied(string);
+    callback workbench-attachment-removed(int);
+    callback workbench-files-dropped(string);
+    callback workbench-dock-changed(string, length, bool);
+    callback workbench-toggle-entry(string);
     callback modal-visibility-changed(bool);
     callback workbench-rollback(string);
     callback approval-decided(string, bool);
@@ -371,18 +393,62 @@ export component AppWindow inherits Window {
                 if root.active-route == "workbench" : WorkbenchView {
                     horizontal-stretch: 1;
                     session-title: root.wb-session-title;
+                    usage-meter-label: root.wb-usage-meter;
                     l1-usage-percent: root.wb-l1-usage;
                     compaction-generation: root.wb-compaction-gen;
                     compacting-in-background: root.wb-compacting;
                     right-pane-open: root.right-pane-open;
+                    active-viewport-tab <=> root.wb-dock-tab;
+                    dock-width <=> root.wb-dock-width;
                     timeline-entries: root.wb-timeline;
                     transcript-viewport-y <=> root.wb-viewport-y;
+                    transcript-pinned-to-bottom <=> root.wb-scroll-pinned;
+                    streaming: root.wb-streaming;
+                    streaming-buffer: root.wb-streaming-buffer;
+                    composer-prompt-text <=> root.wb-prompt-text;
+                    composer-execution-mode: root.home-execution-mode;
+                    composer-permission-tier: root.home-permission-tier;
+                    composer-model-label: root.wb-model-label;
+                    composer-model-badges: root.wb-model-badges;
+                    composer-model-warning: root.wb-model-warning;
+                    composer-attachments: root.wb-attachments;
+                    composer-suggestions: root.wb-suggestions;
+                    composer-suggestion-kind: root.wb-suggestion-kind;
+                    composer-voice-available: root.wb-voice-available;
+                    composer-voice-status-reason: root.wb-voice-status;
                     has-pending-approval: root.wb-has-approval;
                     pending-approval-id: root.wb-approval-id;
                     pending-approval-title: root.wb-approval-title;
                     pending-approval-risk: root.wb-approval-risk;
                     browser-picker-active: root.wb-picker-active;
                     picked-source-badge: root.wb-picked-badge;
+                    submit-prompt(txt) => { root.submit-workbench-prompt(txt); }
+                    prompt-edited(txt) => { root.workbench-prompt-edited(txt); }
+                    apply-suggestion(s) => { root.workbench-suggestion-applied(s); }
+                    remove-attachment(i) => { root.workbench-attachment-removed(i); }
+                    files-dropped(p) => { root.workbench-files-dropped(p); }
+                    dock-state-changed(tab, w, open) => { root.workbench-dock-changed(tab, w, open); }
+                    toggle-entry-expanded(id) => { root.workbench-toggle-entry(id); }
+                    cycle-mode => {
+                        if root.home-execution-mode == "Standard" {
+                            root.home-execution-mode = "Agent Team";
+                        } else if root.home-execution-mode == "Agent Team" {
+                            root.home-execution-mode = "Autonomous";
+                        } else {
+                            root.home-execution-mode = "Standard";
+                        }
+                    }
+                    cycle-permission => {
+                        if root.home-permission-tier == "workspace_write" {
+                            root.home-permission-tier = "scoped_runtime";
+                        } else if root.home-permission-tier == "scoped_runtime" {
+                            root.home-permission-tier = "full_access_autonomous";
+                        } else if root.home-permission-tier == "full_access_autonomous" {
+                            root.home-permission-tier = "read_only";
+                        } else {
+                            root.home-permission-tier = "workspace_write";
+                        }
+                    }
                     toggle-browser-picker => { root.wb-picker-active = !root.wb-picker-active; }
                     rollback-savepoint(sp) => { root.workbench-rollback(sp); }
                     approve-hitl(id, _session) => { root.approval-decided(id, true); }

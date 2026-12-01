@@ -17,9 +17,17 @@ use axion_app::{
     WorkspaceTreeItemModel,
 };
 use axion_core::AppRoute;
+use axion_core::composer::{
+    attachment_from_path, suggest_context_mentions, suggest_slash_commands,
+};
+use axion_services::chat::ChatSessionController;
+use axion_services::ipc::SessionService;
 use axion_services::onboarding::OnboardingService;
 use axion_storage::AxionStore;
-use axion_storage::schema::ApprovalStatus;
+use axion_storage::now_ms;
+use axion_storage::schema::{
+    ApprovalStatus, EpisodicEventKind, EpisodicEventRecord, ExecutionMode, IdBytes, PermissionTier,
+};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, Timer, VecModel};
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -104,6 +112,35 @@ fn hydrate_shell_from_store(main_window: &AppWindow, outcome: &BootOutcome) {
 fn wire_ui_callbacks(main_window: &AppWindow, runtime: tokio::runtime::Handle, store: AxionStore) {
     let timeline_model: Rc<VecModel<TimelineEntryModel>> = Rc::new(VecModel::default());
     main_window.set_wb_timeline(ModelRc::from(timeline_model.clone()));
+    let attachments_model: Rc<VecModel<SharedString>> = Rc::new(VecModel::default());
+    main_window.set_wb_attachments(ModelRc::from(attachments_model.clone()));
+    let active_session_id: Rc<RefCell<Option<IdBytes>>> = Rc::new(RefCell::new(None));
+
+    // Hydrate most recent session's dock state & transcript across restarts (`AC-009-05`).
+    if let Ok(sessions) = store.list_all_sessions()
+        && let Some(latest) = sessions.last()
+        && let Ok(restored) = ChatSessionController::restore_session(&store, latest.session_id)
+    {
+        *active_session_id.borrow_mut() = Some(restored.session.session_id);
+        main_window.set_wb_session_title(SharedString::from(restored.session.title.as_str()));
+        main_window.set_wb_dock_tab(SharedString::from(
+            restored.ui_state.active_dock_tab.as_str(),
+        ));
+        main_window.set_wb_dock_width(restored.ui_state.dock_width_px as f32);
+        main_window.set_right_pane_open(restored.ui_state.dock_open);
+        for row in restored.timeline_rows {
+            timeline_model.push(TimelineEntryModel {
+                entry_id: SharedString::from(row.entry_id),
+                entry_kind: SharedString::from(row.entry_kind),
+                author_role: SharedString::from(row.author_role),
+                title: SharedString::from(row.title),
+                body: SharedString::from(row.body),
+                status: SharedString::from(row.status),
+                savepoint_id: SharedString::from(row.savepoint_id),
+                expanded: row.expanded,
+            });
+        }
+    }
 
     // Real-time interface language switch across all 12 bundled catalogs (`04-uiux.md` §1.4)
     // plus off-thread redb persistence of the canonical catalog id.
@@ -131,8 +168,8 @@ fn wire_ui_callbacks(main_window: &AppWindow, runtime: tokio::runtime::Handle, s
 
     // Animated 9-palette appearance switch + off-thread redb persistence.
     let weak_theme = main_window.as_weak();
-    let rt_theme = runtime;
-    let store_theme = store;
+    let rt_theme = runtime.clone();
+    let store_theme = store.clone();
     main_window.on_theme_selected(move |theme_id| {
         let id_str = theme_id.to_string();
         let resolved_mode = if let Some(ui) = weak_theme.upgrade() {
@@ -149,32 +186,188 @@ fn wire_ui_callbacks(main_window: &AppWindow, runtime: tokio::runtime::Handle, s
         });
     });
 
-    let weak_submit = main_window.as_weak();
-    let tl_submit = timeline_model.clone();
-    main_window.on_submit_home_prompt(move |prompt| {
-        let trimmed = prompt.trim();
-        if trimmed.is_empty() {
+    // Persist right-dock tab, width, and visibility per session (`AC-009-03`, `AC-009-05`).
+    let rt_dock = runtime.clone();
+    let store_dock = store.clone();
+    let sid_dock = active_session_id.clone();
+    main_window.on_workbench_dock_changed(move |tab, width, open| {
+        let Some(session_id) = *sid_dock.borrow() else {
+            return;
+        };
+        let tab_str = tab.to_string();
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let width_px = width.max(0.0).round() as u32;
+        let store_bg = store_dock.clone();
+        rt_dock.spawn_blocking(move || {
+            let _ = ChatSessionController::save_ui_state(
+                &store_bg, session_id, &tab_str, width_px, open, true, 0,
+            );
+        });
+    });
+
+    // Composer `@` context & `/` slash-command suggestions (`AC-009-02`).
+    let weak_edit = main_window.as_weak();
+    main_window.on_workbench_prompt_edited(move |txt| {
+        let Some(ui) = weak_edit.upgrade() else {
+            return;
+        };
+        let s = txt.as_str();
+        let cmds = suggest_slash_commands(s);
+        if !cmds.is_empty() {
+            let items: Vec<SharedString> = cmds.into_iter().map(SharedString::from).collect();
+            ui.set_wb_suggestion_kind(SharedString::from("command"));
+            ui.set_wb_suggestions(ModelRc::new(VecModel::from(items)));
             return;
         }
+        let sample_files = vec![
+            "Cargo.toml".to_string(),
+            "ui/WorkbenchView.slint".to_string(),
+            "crates/axion-core/src/lib.rs".to_string(),
+        ];
+        let mentions = suggest_context_mentions(s, &sample_files);
+        if !mentions.is_empty() {
+            let items: Vec<SharedString> = mentions.into_iter().map(SharedString::from).collect();
+            ui.set_wb_suggestion_kind(SharedString::from("mention"));
+            ui.set_wb_suggestions(ModelRc::new(VecModel::from(items)));
+            return;
+        }
+        ui.set_wb_suggestion_kind(SharedString::from(""));
+        ui.set_wb_suggestions(ModelRc::new(VecModel::from(Vec::<SharedString>::new())));
+    });
+
+    let weak_apply = main_window.as_weak();
+    main_window.on_workbench_suggestion_applied(move |suggestion| {
+        if let Some(ui) = weak_apply.upgrade() {
+            let token = suggestion
+                .split(" — ")
+                .next()
+                .unwrap_or(suggestion.as_str());
+            ui.set_wb_prompt_text(SharedString::from(format!("{token} ")));
+            ui.set_wb_suggestions(ModelRc::new(VecModel::from(Vec::<SharedString>::new())));
+            ui.set_wb_suggestion_kind(SharedString::from(""));
+        }
+    });
+
+    let att_drop = attachments_model.clone();
+    main_window.on_workbench_files_dropped(move |path| {
+        let item = attachment_from_path(path.as_str());
+        if !item.display_name.is_empty() {
+            att_drop.push(SharedString::from(item.display_name));
+        }
+    });
+
+    let att_rm = attachments_model;
+    main_window.on_workbench_attachment_removed(move |idx| {
+        if let Ok(u) = usize::try_from(idx)
+            && u < att_rm.row_count()
+        {
+            att_rm.remove(u);
+        }
+    });
+
+    let tl_toggle = timeline_model.clone();
+    main_window.on_workbench_toggle_entry(move |entry_id| {
+        for i in 0..tl_toggle.row_count() {
+            if let Some(mut row) = tl_toggle.row_data(i)
+                && row.entry_id == entry_id
+            {
+                row.expanded = !row.expanded;
+                tl_toggle.set_row_data(i, row);
+                break;
+            }
+        }
+    });
+
+    let weak_submit = main_window.as_weak();
+    let tl_submit = timeline_model.clone();
+    let rt_submit = runtime.clone();
+    let store_submit = store.clone();
+    let sid_submit = active_session_id.clone();
+    let persist_user_prompt = Rc::new(move |trimmed: String| {
         let title_preview: String = trimmed.chars().take(40).collect();
         tl_submit.push(TimelineEntryModel {
             entry_id: SharedString::from(format!("user-{}", tl_submit.row_count() + 1)),
+            entry_kind: SharedString::from("text"),
             author_role: SharedString::from("user"),
             title: SharedString::from("Operator"),
-            body: SharedString::from(trimmed),
+            body: SharedString::from(trimmed.as_str()),
             status: SharedString::from("done"),
             savepoint_id: SharedString::from(""),
+            expanded: false,
         });
         if let Some(ui) = weak_submit.upgrade() {
-            ui.set_wb_session_title(SharedString::from(title_preview));
+            ui.set_wb_session_title(SharedString::from(title_preview.as_str()));
             ui.set_home_prompt_text(SharedString::from(""));
+            ui.set_wb_prompt_text(SharedString::from(""));
+        }
+        let existing_sid = *sid_submit.borrow();
+        let sid_cell = sid_submit.clone();
+        let store_bg = store_submit.clone();
+        let title_bg = title_preview;
+        if let Some(sid) = existing_sid {
+            rt_submit.spawn_blocking(move || {
+                let _ = store_bg.append_event(EpisodicEventRecord {
+                    session_id: sid,
+                    seq: 0,
+                    timestamp_ms: now_ms(),
+                    kind: EpisodicEventKind::UserMessage {
+                        text: trimmed,
+                        attachments: vec![],
+                    },
+                    token_estimate: 16,
+                    git_ref: None,
+                    artifact_path: None,
+                });
+            });
+        } else if let Ok(rec) = SessionService::create_session(
+            &store_bg,
+            None,
+            &title_bg,
+            ExecutionMode::Standard,
+            PermissionTier::WorkspaceWrite,
+            "openai",
+            "gpt-5.4",
+        ) {
+            *sid_cell.borrow_mut() = Some(rec.session_id);
+            let sid = rec.session_id;
+            rt_submit.spawn_blocking(move || {
+                let _ = store_bg.append_event(EpisodicEventRecord {
+                    session_id: sid,
+                    seq: 0,
+                    timestamp_ms: now_ms(),
+                    kind: EpisodicEventKind::UserMessage {
+                        text: trimmed,
+                        attachments: vec![],
+                    },
+                    token_estimate: 16,
+                    git_ref: None,
+                    artifact_path: None,
+                });
+            });
+        }
+    });
+
+    let submit_home = persist_user_prompt.clone();
+    main_window.on_submit_home_prompt(move |prompt| {
+        let trimmed = prompt.trim();
+        if !trimmed.is_empty() {
+            submit_home(trimmed.to_string());
+        }
+    });
+
+    main_window.on_submit_workbench_prompt(move |prompt| {
+        let trimmed = prompt.trim();
+        if !trimmed.is_empty() {
+            persist_user_prompt(trimmed.to_string());
         }
     });
 
     let weak_new = main_window.as_weak();
     let tl_new = timeline_model;
+    let sid_new = active_session_id;
     main_window.on_new_session(move || {
         tl_new.set_vec(Vec::new());
+        *sid_new.borrow_mut() = None;
         if let Some(ui) = weak_new.upgrade() {
             ui.set_wb_session_title(SharedString::from("New Session"));
             ui.set_wb_has_approval(false);

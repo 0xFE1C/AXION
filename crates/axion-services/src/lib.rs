@@ -11,6 +11,7 @@
 
 pub mod automations;
 pub mod boot;
+pub mod chat;
 pub mod context;
 pub mod dag;
 pub mod extensions;

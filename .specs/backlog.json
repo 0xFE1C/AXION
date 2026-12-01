@@ -2394,7 +2394,7 @@
         "003",
         "004"
       ],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/009-session-workspace-ui/spec.md",
       "requirements": [
         {
@@ -2496,7 +2496,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-009-01, AC-009-02, AC-009-03, AC-009-04, AC-009-05",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-009-01",
@@ -2513,7 +2513,7 @@
           "blocked_by": [
             "TASK-009-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-009-01",
@@ -2528,7 +2528,7 @@
           "blocked_by": [
             "TASK-009-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-009-01",
@@ -2544,7 +2544,7 @@
             "TASK-009-02",
             "TASK-009-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-009-01",
@@ -2561,7 +2561,7 @@
           "blocked_by": [
             "TASK-009-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-009-01",

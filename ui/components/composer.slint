@@ -5,6 +5,7 @@ import { AxionPill, CapabilityBadge, PermissionShield } from "components.slint";
 
 component ComposerIcon inherits ActionArea {
     in property <image> glyph;
+    in property <bool> dimmed: false;
 
     width: self.height;
     height: 40px;
@@ -19,11 +20,12 @@ component ComposerIcon inherits ActionArea {
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;
         source: root.glyph;
-        colorize: Theme.text-secondary;
+        colorize: root.dimmed ? Theme.text-muted : Theme.text-secondary;
     }
 }
 
-/// Shared prompt editor, context selectors and message actions.
+/// Shared prompt editor, `@` context mentions, `/` commands, attachments, drag-drop hook,
+/// voice fallback, and Mode / Permission / Model capability chips (`REQ-009-02`, `AC-009-02`).
 export component UnifiedComposer inherits Rectangle {
     in-out property <string> prompt-text: "";
     in-out property <string> workspace-label: "AXION";
@@ -31,9 +33,17 @@ export component UnifiedComposer inherits Rectangle {
     in-out property <string> execution-mode: "Standard";
     in-out property <string> permission-tier: "workspace_write";
     in-out property <string> active-model-label: "claude-sonnet-4-5 · High";
+    in-out property <[string]> model-capability-badges: ["200k", "Tools", "Vision"];
+    in-out property <string> model-capability-warning: "";
     in-out property <bool> streaming: false;
     in-out property <bool> offline: false;
     in-out property <string> attached-context-pill: "";
+    in-out property <[string]> attachments: [];
+    in-out property <[string]> suggestion-items: [];
+    in-out property <string> suggestion-kind: ""; // "" | "mention" | "command"
+    in-out property <bool> voice-available: false;
+    in-out property <string> voice-status-reason: "Voice input installs in M10 (keyboard shortcut Alt+V)";
+    in-out property <bool> drag-drop-active: false;
     in property <bool> compact: false;
     in property <bool> show-workspace: true;
 
@@ -45,6 +55,10 @@ export component UnifiedComposer inherits Rectangle {
         : @tr("What would you like to work on?");
 
     callback submit(string);
+    callback prompt-edited(string);
+    callback apply-suggestion(string);
+    callback remove-attachment(int);
+    callback files-dropped(string);
     callback cancel-stream();
     callback cycle-mode();
     callback cycle-permission();
@@ -64,8 +78,9 @@ export component UnifiedComposer inherits Rectangle {
 
     height: composer-body.preferred-height;
     border-radius: 18px;
-    border-width: 1px;
-    border-color: input.has-focus ? Theme.border-active : Theme.border-subtle;
+    border-width: root.drag-drop-active ? 2px : 1px;
+    border-color: root.drag-drop-active ? Theme.accent-cyan
+        : input.has-focus ? Theme.border-active : Theme.border-subtle;
     background: Theme.bg-surface;
     animate background, border-color { duration: 220ms; easing: ease-out; }
     clip: true;
@@ -124,6 +139,74 @@ export component UnifiedComposer inherits Rectangle {
             }
         }
 
+        // Interactive `@` mention or `/` slash-command suggestion bar (`AC-009-02`)
+        if root.suggestion-items.length > 0 : Rectangle {
+            border-radius: Theme.radius-sm;
+            border-width: 1px;
+            border-color: Theme.border-active;
+            background: Theme.bg-surface-deep;
+
+            HorizontalLayout {
+                padding: 6px;
+                spacing: 6px;
+
+                Text {
+                    text: root.suggestion-kind == "command" ? "/cmd" : "@ctx";
+                    color: Theme.accent-cyan;
+                    font-family: Theme.font-mono;
+                    font-size: 10px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+
+                for item in root.suggestion-items : AxionPill {
+                    height: 26px;
+                    text: item;
+                    mono: true;
+                    clicked => { root.apply-suggestion(item); }
+                }
+            }
+        }
+
+        // Attached files / drag-and-drop chips (`AC-009-02`)
+        if root.attachments.length > 0 : HorizontalLayout {
+            spacing: 6px;
+
+            for att[idx] in root.attachments : AxionPill {
+                height: 26px;
+                text: att + " ×";
+                icon: Icons.composer-attach;
+                has-icon: true;
+                mono: true;
+                clicked => { root.remove-attachment(idx); }
+            }
+        }
+
+        // Explicit model-capability / AC-004-10 or unknown-model warning strip
+        if root.model-capability-warning != "" : Rectangle {
+            border-radius: Theme.radius-sm;
+            border-width: 1px;
+            border-color: Theme.status-warning;
+            background: Theme.tint-warning;
+
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                padding-top: 6px;
+                padding-bottom: 6px;
+                spacing: 8px;
+
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.model-capability-warning;
+                    color: Theme.text-primary;
+                    font-family: Theme.font-mono;
+                    font-size: 11px;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
         Rectangle {
             height: root.compact ? 56px : 76px;
             background: Theme.bg-surface-deep;
@@ -153,9 +236,14 @@ export component UnifiedComposer inherits Rectangle {
                 font-size: 15px;
                 single-line: false;
                 wrap: word-wrap;
+                edited => { root.prompt-edited(self.text); }
                 key-pressed(event) => {
                     if !root.streaming && event.modifiers.control && event.text == Key.Return {
                         root.send-prompt();
+                        return accept;
+                    }
+                    if event.modifiers.alt && (event.text == "v" || event.text == "V") {
+                        root.trigger-voice();
                         return accept;
                     }
                     return reject;
@@ -197,7 +285,8 @@ export component UnifiedComposer inherits Rectangle {
                 height: root.tool-size;
                 border-radius: Theme.radius-md;
                 border-width: 1px;
-                border-color: self.has-hover || self.focus-visible ? Theme.border-active : Theme.border-subtle;
+                border-color: root.model-capability-warning != "" ? Theme.status-warning
+                    : self.has-hover || self.focus-visible ? Theme.border-active : Theme.border-subtle;
                 background: self.has-hover ? Theme.bg-surface-elevated : Theme.bg-surface-deep;
                 clicked => { root.select-model(); }
 
@@ -217,14 +306,23 @@ export component UnifiedComposer inherits Rectangle {
                         vertical-alignment: center;
                     }
 
-                    if root.width >= 665px : VerticalLayout { alignment: center; CapabilityBadge { label: "1M"; highlighted: true; } }
-                    if root.width >= 740px : VerticalLayout { alignment: center; CapabilityBadge { label: "Vision"; } }
+                    if root.width >= 640px : HorizontalLayout {
+                        spacing: 4px;
+                        for badge[bidx] in root.model-capability-badges : VerticalLayout {
+                            alignment: center;
+                            if bidx < 3 : CapabilityBadge {
+                                label: badge;
+                                highlighted: bidx == 0;
+                            }
+                        }
+                    }
                 }
             }
 
             ComposerIcon {
-                label: @tr("Voice input");
+                label: root.voice-available ? @tr("Voice input") : root.voice-status-reason;
                 glyph: Icons.composer-mic;
+                dimmed: !root.voice-available;
                 height: root.tool-size;
                 clicked => { root.trigger-voice(); }
             }

@@ -6,6 +6,7 @@
 //! `axion-ui`). It contains strictly pure domain types, deterministic policies, IPC command
 //! models, and hexagonal port traits implemented by adapters.
 
+pub mod composer;
 pub mod ipc;
 pub mod permissions;
 pub mod ports;
