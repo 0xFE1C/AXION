@@ -1,0 +1,187 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          components: rustfmt
+      - name: Check formatting
+        run: cargo fmt --check
+
+  sdd:
+    name: SDD Validator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate specs, test plan, playbooks, and evidence ledger
+        run: |
+          mkdir -p ci-artifacts
+          python3 scripts/validate_specs.py 2>&1 | tee ci-artifacts/sdd-validator.log
+      - name: Upload SDD validator log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdd-validator-log
+          path: ci-artifacts/sdd-validator.log
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config \
+            libdbus-1-dev \
+            libfontconfig1-dev \
+            libxkbcommon-dev \
+            libwayland-dev \
+            libx11-dev \
+            libxcb1-dev \
+            libxcb-render0-dev \
+            libxcb-shape0-dev \
+            libxcb-xfixes0-dev \
+            libxcursor-dev \
+            libxi-dev \
+            libgl1-mesa-dev \
+            libegl1-mesa-dev \
+            libgles2-mesa-dev
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Run clippy
+        run: |
+          mkdir -p ci-artifacts
+          set -o pipefail
+          cargo clippy --workspace --all-targets -- -D warnings 2>&1 | tee ci-artifacts/clippy.log
+      - name: Upload clippy log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clippy-log
+          path: ci-artifacts/clippy.log
+
+  test:
+    name: Test (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            label: linux
+          - os: windows-latest
+            label: windows
+          - os: macos-latest
+            label: macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux native build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config \
+            libdbus-1-dev \
+            libfontconfig1-dev \
+            libxkbcommon-dev \
+            libwayland-dev \
+            libx11-dev \
+            libxcb1-dev \
+            libxcb-render0-dev \
+            libxcb-shape0-dev \
+            libxcb-xfixes0-dev \
+            libxcursor-dev \
+            libxi-dev \
+            libgl1-mesa-dev \
+            libegl1-mesa-dev \
+            libgles2-mesa-dev
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+      - uses: Swatinem/rust-cache@v2
+      - name: Run workspace tests (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          mkdir -p ci-artifacts
+          set -o pipefail
+          cargo test --workspace --no-fail-fast 2>&1 | tee ci-artifacts/test-${{ matrix.label }}.log
+      - name: Run workspace tests (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path ci-artifacts | Out-Null
+          cargo test --workspace --no-fail-fast 2>&1 | Tee-Object -FilePath ci-artifacts/test-${{ matrix.label }}.log
+          exit $LASTEXITCODE
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-${{ matrix.label }}
+          path: ci-artifacts/test-${{ matrix.label }}.log
+
+  licenses:
+    name: Licenses & Supply Chain (cargo-deny)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+      - uses: taiki-e/install-action@cargo-deny
+      - name: Run cargo deny check
+        run: |
+          mkdir -p ci-artifacts
+          set -o pipefail
+          cargo deny check 2>&1 | tee ci-artifacts/deny.log
+      - name: Upload cargo-deny log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deny-log
+          path: ci-artifacts/deny.log
+
+  advisories:
+    name: Security Advisories (cargo-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@cargo-audit
+      - name: Run cargo audit
+        run: |
+          mkdir -p ci-artifacts
+          set -o pipefail
+          cargo audit 2>&1 | tee ci-artifacts/audit.log
+      - name: Upload cargo-audit log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-log
+          path: ci-artifacts/audit.log
