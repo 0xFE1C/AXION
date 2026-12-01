@@ -32,7 +32,7 @@
     {
       "id": "G4",
       "name": "Tasks",
-      "status": "in_progress",
+      "status": "approved",
       "deliverable": "Ordered tasks with gates, priorities, dependencies, verify_cmd"
     },
     {
@@ -249,8 +249,8 @@
     }
   ],
   "next_actions": [
-    "Owner G4 approval of the task plan",
-    "M0 starts only on a separate owner instruction"
+    "M0 awaits explicit owner instruction",
+    "When M0 starts: toolchain pin, CI matrix, test baseline, theme snapshots, crash recovery, spikes S-01/S-07/S-08"
   ],
   "features": [
     {
@@ -5362,6 +5362,12 @@
       "title": "G4 milestone-to-task mapping and task validation",
       "status": "done",
       "evidence": "milestones.md + validate_specs.py OK (115 tasks)"
+    },
+    {
+      "id": "TASK-SDD-009",
+      "title": "G4 approval; SDD complete through G4; M0 deferred",
+      "status": "done",
+      "evidence": "Owner answer 2026-12-01; G4 report approved"
     }
   ],
   "g0_answers": {
@@ -5460,7 +5466,7 @@
   },
   "g4_plan": {
     "date": "2026-12-01",
-    "status": "draft_for_approval",
+    "status": "approved_2026-12-01",
     "report": "quality/g4-report.md",
     "milestones": "plan/milestones.md",
     "tasks": 115

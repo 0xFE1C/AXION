@@ -42,11 +42,13 @@ Spikes → G4 Tasks → G5 per Milestone → G6 Release. See
 | G1 Spec | **Approved for all 23 features (2026-12-01)** | [batch 1](quality/g1-review-001-009.md) · [batch 2](quality/g1-review-010-023.md) |
 | G2 Clarify | **Approved 2026-12-01** | [G2 report](quality/g2-report.md) |
 | G3 Plan | **Approved 2026-12-01** | [G3 report](quality/g3-report.md), [architecture](plan/architecture.md), [data model](plan/data-model.md), [contracts](plan/contracts.md), [ADRs](decisions/README.md), [spikes](plan/spikes/README.md) |
-| G4 Tasks | **Draft ready for approval** | [G4 report](quality/g4-report.md), [milestones](plan/milestones.md), [traceability](quality/traceability.md) |
-| G5 Implementation | **Not started** — no production feature work before G3 is approved | — |
+| G4 Tasks | **Approved 2026-12-01** | [G4 report](quality/g4-report.md), [milestones](plan/milestones.md), [traceability](quality/traceability.md) |
+| G5 Implementation | **Not started** — M0 awaits owner instruction (A-041) | [milestones](plan/milestones.md) |
 
 **No production code starts before G3 approval.** The existing code is a baseline to be audited and
 refactored under ADR-0002, not a justification to skip gates.
+
+**The SDD document set is complete through G4 (2026-12-01). M0 is not started; it begins only on an explicit owner instruction.**
 
 ## Rules that apply to every document here
 
