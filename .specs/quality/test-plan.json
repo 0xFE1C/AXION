@@ -228,10 +228,10 @@
       "feature": "004",
       "ac": "AC-004-03",
       "tier": "contract",
-      "planned_path": "tests/features/004-provider-gateway/TST-004-03.rs",
-      "fixture": "fixture contract tests + mock provider",
+      "planned_path": "crates/axion-providers/tests/provider_fixtures_and_fuzz.rs",
+      "fixture": "fixture contract tests for all four wire protocols (S-08)",
       "command": "cargo test --workspace tst_004_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-004-04",
@@ -268,30 +268,30 @@
       "feature": "004",
       "ac": "AC-004-07",
       "tier": "contract",
-      "planned_path": "tests/features/004-provider-gateway/TST-004-07.rs",
-      "fixture": "recorded-fixture contract tests",
+      "planned_path": "crates/axion-providers/tests/provider_fixtures_and_fuzz.rs",
+      "fixture": "recorded-fixture split-chunk contract tests (S-08)",
       "command": "cargo test --workspace tst_004_07",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-004-08",
       "feature": "004",
       "ac": "AC-004-08",
       "tier": "contract",
-      "planned_path": "tests/features/004-provider-gateway/TST-004-08.rs",
-      "fixture": "fuzzed stream parser tests",
+      "planned_path": "crates/axion-providers/tests/provider_fixtures_and_fuzz.rs",
+      "fixture": "fuzzed stream parser tests (12,000 evals, 0 panics; S-08)",
       "command": "cargo test --workspace tst_004_08",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-004-09",
       "feature": "004",
       "ac": "AC-004-09",
       "tier": "contract",
-      "planned_path": "tests/features/004-provider-gateway/TST-004-09.rs",
-      "fixture": "end-to-end mock provider",
+      "planned_path": "crates/axion-providers/tests/provider_fixtures_and_fuzz.rs",
+      "fixture": "unmappable & malformed event error surfacing with raw payloads (S-08)",
       "command": "cargo test --workspace tst_004_09",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-004-10",

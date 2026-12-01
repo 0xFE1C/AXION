@@ -1,4 +1,7 @@
 //! Incremental UTF-8 Server-Sent Events (SSE) parser shared across all 4 wire adapters.
+//!
+//! Buffers raw bytes until newline boundaries so multi-byte UTF-8 codepoints split across
+//! arbitrary TCP chunks decode losslessly without U+FFFD corruption (S-08 / AC-004-07).
 
 /// Single parsed SSE frame.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -7,29 +10,30 @@ pub struct SseFrame {
     pub data: String,
 }
 
-/// Stateful incremental SSE stream decoder resilient to arbitrary TCP chunk splits.
+/// Stateful incremental SSE stream decoder resilient to arbitrary TCP chunk splits and fuzz bytes.
 #[derive(Debug, Default)]
 pub struct SseParser {
-    buffer: String,
+    buffer: Vec<u8>,
     current_event: Option<String>,
     data_lines: Vec<String>,
 }
 
 impl SseParser {
-    /// Feeds raw UTF-8 chunk bytes and returns any complete [`SseFrame`]s.
+    /// Feeds raw chunk bytes and returns any complete [`SseFrame`]s.
     pub fn push_chunk(&mut self, bytes: &[u8]) -> Vec<SseFrame> {
-        self.buffer.push_str(&String::from_utf8_lossy(bytes));
+        self.buffer.extend_from_slice(bytes);
         let mut frames = Vec::new();
 
-        while let Some(newline_idx) = self.buffer.find('\n') {
-            let mut line = self.buffer.drain(..=newline_idx).collect::<String>();
-            if line.ends_with('\n') {
-                line.pop();
+        while let Some(newline_idx) = self.buffer.iter().position(|&b| b == b'\n') {
+            let mut raw_line: Vec<u8> = self.buffer.drain(..=newline_idx).collect();
+            if raw_line.last() == Some(&b'\n') {
+                raw_line.pop();
             }
-            if line.ends_with('\r') {
-                line.pop();
+            if raw_line.last() == Some(&b'\r') {
+                raw_line.pop();
             }
 
+            let line = String::from_utf8_lossy(&raw_line);
             if line.is_empty() {
                 if !self.data_lines.is_empty() {
                     frames.push(SseFrame {
@@ -60,9 +64,11 @@ impl SseParser {
 
     /// Flushes any trailing frame if the upstream closed without a final blank line.
     pub fn finish(&mut self) -> Option<SseFrame> {
-        if !self.buffer.trim().is_empty() {
-            let tail = std::mem::take(&mut self.buffer);
-            if let Some(rest) = tail.trim().strip_prefix("data:") {
+        if !self.buffer.is_empty() {
+            let tail_bytes = std::mem::take(&mut self.buffer);
+            let tail = String::from_utf8_lossy(&tail_bytes);
+            let trimmed = tail.trim();
+            if let Some(rest) = trimmed.strip_prefix("data:") {
                 self.data_lines
                     .push(rest.strip_prefix(' ').unwrap_or(rest).to_string());
             }

@@ -260,26 +260,34 @@ pub async fn invoke_openai_responses(
     while let Some(chunk_res) = byte_stream.next().await {
         let chunk = chunk_res.map_err(|err| ProviderError::Network(err.to_string()))?;
         for frame in parser.push_chunk(&chunk) {
-            if let Ok(val) = serde_json::from_str::<Value>(&frame.data) {
-                let evt = frame
-                    .event
-                    .as_deref()
-                    .or_else(|| val.get("type").and_then(Value::as_str))
-                    .unwrap_or_default();
-                process_responses_sse_event(evt, &val, &mut stop_reason, &tx).await;
+            match parse_openai_responses_frame(
+                frame.event.as_deref(),
+                &frame.data,
+                &mut stop_reason,
+            ) {
+                Ok(events) => {
+                    for ev in events {
+                        let _ = tx.send(Ok(ev)).await;
+                    }
+                }
+                Err(err) => {
+                    let _ = tx.send(Err(err)).await;
+                }
             }
         }
     }
 
-    if let Some(frame) = parser.finish()
-        && let Ok(val) = serde_json::from_str::<Value>(&frame.data)
-    {
-        let evt = frame
-            .event
-            .as_deref()
-            .or_else(|| val.get("type").and_then(Value::as_str))
-            .unwrap_or_default();
-        process_responses_sse_event(evt, &val, &mut stop_reason, &tx).await;
+    if let Some(frame) = parser.finish() {
+        match parse_openai_responses_frame(frame.event.as_deref(), &frame.data, &mut stop_reason) {
+            Ok(events) => {
+                for ev in events {
+                    let _ = tx.send(Ok(ev)).await;
+                }
+            }
+            Err(err) => {
+                let _ = tx.send(Err(err)).await;
+            }
+        }
     }
 
     let _ = tx
@@ -376,12 +384,25 @@ async fn emit_completed_response_object(
         .await;
 }
 
-async fn process_responses_sse_event(
-    evt: &str,
-    val: &Value,
+/// Parses one OpenAI Responses SSE frame into canonical events.
+///
+/// Malformed JSON, `error`/`response.failed` events, and unknown event types return
+/// [`ProviderError::ProtocolMismatch`] with the raw payload preserved (S-08 / AC-004-09).
+pub fn parse_openai_responses_frame(
+    event_hint: Option<&str>,
+    raw_data: &str,
     stop_reason: &mut String,
-    tx: &mpsc::Sender<Result<CanonicalStreamEvent, ProviderError>>,
-) {
+) -> Result<Vec<CanonicalStreamEvent>, ProviderError> {
+    let val: Value = serde_json::from_str(raw_data).map_err(|err| {
+        ProviderError::ProtocolMismatch(format!(
+            "openai_responses malformed JSON ({err}); raw={raw_data}"
+        ))
+    })?;
+    let evt = event_hint
+        .or_else(|| val.get("type").and_then(Value::as_str))
+        .unwrap_or_default();
+
+    let mut out = Vec::new();
     match evt {
         "response.created" => {
             if let Some(id) = val
@@ -389,23 +410,17 @@ async fn process_responses_sse_event(
                 .and_then(|r| r.get("id"))
                 .and_then(Value::as_str)
             {
-                let _ = tx
-                    .send(Ok(CanonicalStreamEvent::ResponseId(id.to_string())))
-                    .await;
+                out.push(CanonicalStreamEvent::ResponseId(id.to_string()));
             }
         }
         "response.output_text.delta" => {
             if let Some(delta) = val.get("delta").and_then(Value::as_str) {
-                let _ = tx
-                    .send(Ok(CanonicalStreamEvent::TextDelta(delta.to_string())))
-                    .await;
+                out.push(CanonicalStreamEvent::TextDelta(delta.to_string()));
             }
         }
         "response.reasoning_summary_text.delta" => {
             if let Some(delta) = val.get("delta").and_then(Value::as_str) {
-                let _ = tx
-                    .send(Ok(CanonicalStreamEvent::ReasoningDelta(delta.to_string())))
-                    .await;
+                out.push(CanonicalStreamEvent::ReasoningDelta(delta.to_string()));
             }
         }
         "response.output_item.added" => {
@@ -424,25 +439,21 @@ async fn process_responses_sse_event(
                     .and_then(Value::as_str)
                     .unwrap_or_default()
                     .to_string();
-                let _ = tx
-                    .send(Ok(CanonicalStreamEvent::ToolCallStart {
-                        index: idx,
-                        tool_call_id: call_id,
-                        tool_name: name,
-                    }))
-                    .await;
+                out.push(CanonicalStreamEvent::ToolCallStart {
+                    index: idx,
+                    tool_call_id: call_id,
+                    tool_name: name,
+                });
             }
         }
         "response.function_call_arguments.delta" => {
             let idx = usize::try_from(val.get("output_index").and_then(Value::as_u64).unwrap_or(0))
                 .unwrap_or(0);
             if let Some(delta) = val.get("delta").and_then(Value::as_str) {
-                let _ = tx
-                    .send(Ok(CanonicalStreamEvent::ToolCallArgsDelta {
-                        index: idx,
-                        arguments_delta: delta.to_string(),
-                    }))
-                    .await;
+                out.push(CanonicalStreamEvent::ToolCallArgsDelta {
+                    index: idx,
+                    arguments_delta: delta.to_string(),
+                });
             }
         }
         "response.completed" => {
@@ -451,14 +462,31 @@ async fn process_responses_sse_event(
                     *stop_reason = s.to_string();
                 }
                 if let Some(u) = resp.get("usage") {
-                    let _ = tx
-                        .send(Ok(CanonicalStreamEvent::Usage(parse_responses_usage(u))))
-                        .await;
+                    out.push(CanonicalStreamEvent::Usage(parse_responses_usage(u)));
                 }
             }
         }
-        _ => {}
+        "response.in_progress"
+        | "response.content_part.added"
+        | "response.content_part.done"
+        | "response.output_text.done"
+        | "response.output_item.done"
+        | "response.function_call_arguments.done"
+        | "response.reasoning_summary_part.added"
+        | "response.reasoning_summary_part.done"
+        | "response.reasoning_summary_text.done" => {}
+        "error" | "response.failed" => {
+            return Err(ProviderError::ProtocolMismatch(format!(
+                "openai_responses stream error ({evt}); raw={raw_data}"
+            )));
+        }
+        other => {
+            return Err(ProviderError::ProtocolMismatch(format!(
+                "openai_responses unmappable event '{other}'; raw={raw_data}"
+            )));
+        }
     }
+    Ok(out)
 }
 
 fn parse_responses_usage(u: &Value) -> UsageMetrics {

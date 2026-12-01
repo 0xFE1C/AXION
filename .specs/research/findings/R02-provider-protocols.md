@@ -84,5 +84,10 @@ these into one "rate limited" state.
 
 ## 6. Acceptance bar
 
-Covered for the protocol map; green claims require recorded-fixture contract tests and fuzzed stream
-parsers (M1). None is claimed here.
+Fixture-based contract replay and deterministic fuzzing completed on 2026-12-01 (S-08 / M0-08); live provider claims remain gated on S-09.
+
+## 7. S-08 Spike Result (2026-12-01, M0-08)
+
+- Recorded token-free wire fixtures in `tests/fixtures/providers/` covering OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, and Google Gemini Native.
+- Hardened `SseParser` to buffer raw bytes until `\n` (fixing split multi-byte UTF-8 across TCP chunks) and exposed deterministic frame parsers across all 4 adapters that surface malformed JSON, inline errors, and unmappable events as `ProviderError::ProtocolMismatch` with raw payloads preserved.
+- Verified 1-byte..4096-byte chunk split determinism and ran 12,000 fuzz evaluations (8,269 SSE frames) with **0 panics** (`crates/axion-providers/tests/provider_fixtures_and_fuzz.rs`, 9/9 tests green). Full report: [S-08](../../plan/spikes/S-08.md). No live provider claim is made until S-09.

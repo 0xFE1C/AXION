@@ -1,0 +1,4 @@
+data: {"candidates":[{"content":{"role":"model","parts":[{"text":"Reasoning over schema...","thought":true,"thoughtSignature":"gem_sig_01"}]}}]}
+
+data: {"candidates":[{"content":{"role":"model","parts":[{"text":"Gemini native — 準備完了."},{"functionCall":{"name":"verify_spec","args":{"id":"S-08"}}}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":180,"candidatesTokenCount":52,"thoughtsTokenCount":21,"cachedContentTokenCount":90}}
+

@@ -212,26 +212,40 @@ pub async fn stream_anthropic_messages(
     while let Some(chunk_res) = byte_stream.next().await {
         let chunk = chunk_res.map_err(|err| ProviderError::Network(err.to_string()))?;
         for frame in parser.push_chunk(&chunk) {
-            if let Ok(val) = serde_json::from_str::<Value>(&frame.data) {
-                let evt_name = frame
-                    .event
-                    .as_deref()
-                    .or_else(|| val.get("type").and_then(Value::as_str))
-                    .unwrap_or_default();
-                process_anthropic_event(evt_name, &val, &mut usage, &mut stop_reason, &tx).await;
+            match parse_anthropic_frame(
+                frame.event.as_deref(),
+                &frame.data,
+                &mut usage,
+                &mut stop_reason,
+            ) {
+                Ok(events) => {
+                    for ev in events {
+                        let _ = tx.send(Ok(ev)).await;
+                    }
+                }
+                Err(err) => {
+                    let _ = tx.send(Err(err)).await;
+                }
             }
         }
     }
 
-    if let Some(frame) = parser.finish()
-        && let Ok(val) = serde_json::from_str::<Value>(&frame.data)
-    {
-        let evt_name = frame
-            .event
-            .as_deref()
-            .or_else(|| val.get("type").and_then(Value::as_str))
-            .unwrap_or_default();
-        process_anthropic_event(evt_name, &val, &mut usage, &mut stop_reason, &tx).await;
+    if let Some(frame) = parser.finish() {
+        match parse_anthropic_frame(
+            frame.event.as_deref(),
+            &frame.data,
+            &mut usage,
+            &mut stop_reason,
+        ) {
+            Ok(events) => {
+                for ev in events {
+                    let _ = tx.send(Ok(ev)).await;
+                }
+            }
+            Err(err) => {
+                let _ = tx.send(Err(err)).await;
+            }
+        }
     }
 
     let _ = tx.send(Ok(CanonicalStreamEvent::Usage(usage))).await;
@@ -241,20 +255,29 @@ pub async fn stream_anthropic_messages(
     Ok(())
 }
 
-async fn process_anthropic_event(
-    evt_name: &str,
-    val: &Value,
+/// Parses one Anthropic Messages SSE frame into canonical events.
+///
+/// Malformed JSON, `error` events, and unknown event/delta types return
+/// [`ProviderError::ProtocolMismatch`] with the raw payload preserved (S-08 / AC-004-09).
+pub fn parse_anthropic_frame(
+    event_hint: Option<&str>,
+    raw_data: &str,
     usage: &mut UsageMetrics,
     stop_reason: &mut String,
-    tx: &mpsc::Sender<Result<CanonicalStreamEvent, ProviderError>>,
-) {
+) -> Result<Vec<CanonicalStreamEvent>, ProviderError> {
+    let val: Value = serde_json::from_str(raw_data).map_err(|err| {
+        ProviderError::ProtocolMismatch(format!("anthropic malformed JSON ({err}); raw={raw_data}"))
+    })?;
+    let evt_name = event_hint
+        .or_else(|| val.get("type").and_then(Value::as_str))
+        .unwrap_or_default();
+
+    let mut out = Vec::new();
     match evt_name {
         "message_start" => {
             if let Some(msg) = val.get("message") {
                 if let Some(id) = msg.get("id").and_then(Value::as_str) {
-                    let _ = tx
-                        .send(Ok(CanonicalStreamEvent::ResponseId(id.to_string())))
-                        .await;
+                    out.push(CanonicalStreamEvent::ResponseId(id.to_string()));
                 }
                 if let Some(u) = msg.get("usage") {
                     usage.input_tokens =
@@ -291,13 +314,11 @@ async fn process_anthropic_event(
                     .and_then(Value::as_str)
                     .unwrap_or_default()
                     .to_string();
-                let _ = tx
-                    .send(Ok(CanonicalStreamEvent::ToolCallStart {
-                        index: idx,
-                        tool_call_id: id,
-                        tool_name: name,
-                    }))
-                    .await;
+                out.push(CanonicalStreamEvent::ToolCallStart {
+                    index: idx,
+                    tool_call_id: id,
+                    tool_name: name,
+                });
             }
         }
         "content_block_delta" => {
@@ -307,36 +328,32 @@ async fn process_anthropic_event(
                 match delta.get("type").and_then(Value::as_str) {
                     Some("text_delta") => {
                         if let Some(t) = delta.get("text").and_then(Value::as_str) {
-                            let _ = tx
-                                .send(Ok(CanonicalStreamEvent::TextDelta(t.to_string())))
-                                .await;
+                            out.push(CanonicalStreamEvent::TextDelta(t.to_string()));
                         }
                     }
                     Some("thinking_delta") => {
                         if let Some(t) = delta.get("thinking").and_then(Value::as_str) {
-                            let _ = tx
-                                .send(Ok(CanonicalStreamEvent::ReasoningDelta(t.to_string())))
-                                .await;
+                            out.push(CanonicalStreamEvent::ReasoningDelta(t.to_string()));
                         }
                     }
                     Some("signature_delta") => {
                         if let Some(sig) = delta.get("signature").and_then(Value::as_str) {
-                            let _ = tx
-                                .send(Ok(CanonicalStreamEvent::ThinkingSignature(sig.to_string())))
-                                .await;
+                            out.push(CanonicalStreamEvent::ThinkingSignature(sig.to_string()));
                         }
                     }
                     Some("input_json_delta") => {
                         if let Some(partial) = delta.get("partial_json").and_then(Value::as_str) {
-                            let _ = tx
-                                .send(Ok(CanonicalStreamEvent::ToolCallArgsDelta {
-                                    index: idx,
-                                    arguments_delta: partial.to_string(),
-                                }))
-                                .await;
+                            out.push(CanonicalStreamEvent::ToolCallArgsDelta {
+                                index: idx,
+                                arguments_delta: partial.to_string(),
+                            });
                         }
                     }
-                    _ => {}
+                    other => {
+                        return Err(ProviderError::ProtocolMismatch(format!(
+                            "anthropic unmappable delta type '{other:?}'; raw={raw_data}"
+                        )));
+                    }
                 }
             }
         }
@@ -352,6 +369,17 @@ async fn process_anthropic_event(
                         .unwrap_or(u32::MAX);
             }
         }
-        _ => {}
+        "ping" | "content_block_stop" | "message_stop" => {}
+        "error" => {
+            return Err(ProviderError::ProtocolMismatch(format!(
+                "anthropic inline error event; raw={raw_data}"
+            )));
+        }
+        other => {
+            return Err(ProviderError::ProtocolMismatch(format!(
+                "anthropic unmappable event '{other}'; raw={raw_data}"
+            )));
+        }
     }
+    Ok(out)
 }

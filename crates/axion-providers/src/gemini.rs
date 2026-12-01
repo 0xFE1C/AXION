@@ -172,16 +172,30 @@ pub async fn stream_gemini_native(
     while let Some(chunk_res) = byte_stream.next().await {
         let chunk = chunk_res.map_err(|err| ProviderError::Network(err.to_string()))?;
         for frame in parser.push_chunk(&chunk) {
-            if let Ok(val) = serde_json::from_str::<Value>(&frame.data) {
-                emit_gemini_chunk(&val, &mut tool_idx, &mut stop_reason, &tx).await;
+            match parse_gemini_frame(&frame.data, &mut tool_idx, &mut stop_reason) {
+                Ok(events) => {
+                    for ev in events {
+                        let _ = tx.send(Ok(ev)).await;
+                    }
+                }
+                Err(err) => {
+                    let _ = tx.send(Err(err)).await;
+                }
             }
         }
     }
 
-    if let Some(frame) = parser.finish()
-        && let Ok(val) = serde_json::from_str::<Value>(&frame.data)
-    {
-        emit_gemini_chunk(&val, &mut tool_idx, &mut stop_reason, &tx).await;
+    if let Some(frame) = parser.finish() {
+        match parse_gemini_frame(&frame.data, &mut tool_idx, &mut stop_reason) {
+            Ok(events) => {
+                for ev in events {
+                    let _ = tx.send(Ok(ev)).await;
+                }
+            }
+            Err(err) => {
+                let _ = tx.send(Err(err)).await;
+            }
+        }
     }
 
     let _ = tx
@@ -190,13 +204,30 @@ pub async fn stream_gemini_native(
     Ok(())
 }
 
-async fn emit_gemini_chunk(
-    val: &Value,
+/// Parses one Google Gemini Native SSE `data:` JSON payload into canonical events.
+///
+/// Malformed JSON, inline `error` objects, and unmappable frames return
+/// [`ProviderError::ProtocolMismatch`] with the raw payload preserved (S-08 / AC-004-09).
+pub fn parse_gemini_frame(
+    raw_data: &str,
     tool_idx: &mut usize,
     stop_reason: &mut String,
-    tx: &mpsc::Sender<Result<CanonicalStreamEvent, ProviderError>>,
-) {
+) -> Result<Vec<CanonicalStreamEvent>, ProviderError> {
+    let val: Value = serde_json::from_str(raw_data).map_err(|err| {
+        ProviderError::ProtocolMismatch(format!("gemini malformed JSON ({err}); raw={raw_data}"))
+    })?;
+
+    if val.get("error").is_some() {
+        return Err(ProviderError::ProtocolMismatch(format!(
+            "gemini inline error event; raw={raw_data}"
+        )));
+    }
+
+    let mut out = Vec::new();
+    let mut recognized = false;
+
     if let Some(candidates) = val.get("candidates").and_then(Value::as_array) {
+        recognized = true;
         for cand in candidates {
             if let Some(reason) = cand.get("finishReason").and_then(Value::as_str) {
                 *stop_reason = reason.to_string();
@@ -211,17 +242,18 @@ async fn emit_gemini_chunk(
                         .get("thought")
                         .and_then(Value::as_bool)
                         .unwrap_or(false);
+                    if let Some(sig) = part.get("thoughtSignature").and_then(Value::as_str)
+                        && !sig.is_empty()
+                    {
+                        out.push(CanonicalStreamEvent::ThinkingSignature(sig.to_string()));
+                    }
                     if let Some(text) = part.get("text").and_then(Value::as_str)
                         && !text.is_empty()
                     {
                         if is_thought {
-                            let _ = tx
-                                .send(Ok(CanonicalStreamEvent::ReasoningDelta(text.to_string())))
-                                .await;
+                            out.push(CanonicalStreamEvent::ReasoningDelta(text.to_string()));
                         } else {
-                            let _ = tx
-                                .send(Ok(CanonicalStreamEvent::TextDelta(text.to_string())))
-                                .await;
+                            out.push(CanonicalStreamEvent::TextDelta(text.to_string()));
                         }
                     }
                     if let Some(fc) = part.get("functionCall") {
@@ -235,19 +267,15 @@ async fn emit_gemini_chunk(
                             .map(ToString::to_string)
                             .unwrap_or_else(|| "{}".to_string());
                         let call_id = format!("gemini_call_{}", *tool_idx);
-                        let _ = tx
-                            .send(Ok(CanonicalStreamEvent::ToolCallStart {
-                                index: *tool_idx,
-                                tool_call_id: call_id,
-                                tool_name: name,
-                            }))
-                            .await;
-                        let _ = tx
-                            .send(Ok(CanonicalStreamEvent::ToolCallArgsDelta {
-                                index: *tool_idx,
-                                arguments_delta: args,
-                            }))
-                            .await;
+                        out.push(CanonicalStreamEvent::ToolCallStart {
+                            index: *tool_idx,
+                            tool_call_id: call_id,
+                            tool_name: name,
+                        });
+                        out.push(CanonicalStreamEvent::ToolCallArgsDelta {
+                            index: *tool_idx,
+                            arguments_delta: args,
+                        });
                         *tool_idx += 1;
                     }
                 }
@@ -256,6 +284,7 @@ async fn emit_gemini_chunk(
     }
 
     if let Some(meta) = val.get("usageMetadata") {
+        recognized = true;
         let input_tokens = u32::try_from(
             meta.get("promptTokenCount")
                 .and_then(Value::as_u64)
@@ -280,14 +309,20 @@ async fn emit_gemini_chunk(
                 .unwrap_or(0),
         )
         .unwrap_or(0);
-        let _ = tx
-            .send(Ok(CanonicalStreamEvent::Usage(UsageMetrics {
-                input_tokens,
-                output_tokens,
-                cache_read_tokens,
-                cache_creation_tokens: 0,
-                reasoning_tokens,
-            })))
-            .await;
+        out.push(CanonicalStreamEvent::Usage(UsageMetrics {
+            input_tokens,
+            output_tokens,
+            cache_read_tokens,
+            cache_creation_tokens: 0,
+            reasoning_tokens,
+        }));
     }
+
+    if !recognized {
+        return Err(ProviderError::ProtocolMismatch(format!(
+            "gemini unmappable frame; raw={raw_data}"
+        )));
+    }
+
+    Ok(out)
 }

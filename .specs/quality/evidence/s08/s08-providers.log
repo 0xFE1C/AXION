@@ -1,0 +1,50 @@
+   Compiling postcard v1.2.0
+   Compiling axion-storage v1.0.0 (/home/felix/MyProject/AXION/crates/axion-storage)
+   Compiling axion-providers v1.0.0 (/home/felix/MyProject/AXION/crates/axion-providers)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.58s
+     Running unittests src/lib.rs (target/debug/build/axion-providers/f0429ecb78ac9315/out/axion_providers-f0429ecb78ac9315)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/anthropic_messages.rs (target/debug/build/axion-providers/638cb4c7920daf7d/out/anthropic_messages-638cb4c7920daf7d)
+
+running 1 test
+test anthropic_messages_emits_headers_thinking_cache_control_and_parses_sse ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/openai_chat.rs (target/debug/build/axion-providers/93379c94169043a2/out/openai_chat-93379c94169043a2)
+
+running 3 tests
+test openai_chat_streams_reasoning_text_tools_and_usage_losslessly ... ok
+test openai_chat_maps_401_and_429_and_discovers_models ... ok
+test keychain_isolation_stores_zero_plaintext_secrets_in_redb ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/provider_fixtures_and_fuzz.rs (target/debug/build/axion-providers/3e0ffcd3c0a4a3b5/out/provider_fixtures_and_fuzz-3e0ffcd3c0a4a3b5)
+
+running 4 tests
+test tst_004_09_unmappable_and_malformed_events_surface_raw_payload_errors ... ok
+test tst_004_03_stream_parsers_normalize_all_four_wire_protocols ... ok
+test tst_004_07_recorded_fixtures_replay_identically_under_arbitrary_chunk_splits ... ok
+TST-004-08 S-08 fuzz report: iterations=3000 parser_evals=12000 frames_processed=8269 panics=0
+test tst_004_08_fuzz_sse_and_all_four_wire_parsers_zero_panics ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/responses_and_gemini.rs (target/debug/build/axion-providers/a95d93d083a6ced3/out/responses_and_gemini-a95d93d083a6ced3)
+
+running 1 test
+test responses_and_gemini_adapters_preserve_protocol_native_features ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests axion_providers
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

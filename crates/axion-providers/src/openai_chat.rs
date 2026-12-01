@@ -242,17 +242,32 @@ pub async fn stream_openai_chat(
                     .await;
                 return Ok(());
             }
-            if let Ok(val) = serde_json::from_str::<Value>(&frame.data) {
-                emit_openai_chat_chunk(&val, &mut final_stop_reason, &tx).await;
+            match parse_openai_chat_frame(&frame.data, &mut final_stop_reason) {
+                Ok(events) => {
+                    for ev in events {
+                        let _ = tx.send(Ok(ev)).await;
+                    }
+                }
+                Err(err) => {
+                    let _ = tx.send(Err(err)).await;
+                }
             }
         }
     }
 
     if let Some(frame) = parser.finish()
         && frame.data.trim() != "[DONE]"
-        && let Ok(val) = serde_json::from_str::<Value>(&frame.data)
     {
-        emit_openai_chat_chunk(&val, &mut final_stop_reason, &tx).await;
+        match parse_openai_chat_frame(&frame.data, &mut final_stop_reason) {
+            Ok(events) => {
+                for ev in events {
+                    let _ = tx.send(Ok(ev)).await;
+                }
+            }
+            Err(err) => {
+                let _ = tx.send(Err(err)).await;
+            }
+        }
     }
 
     let _ = tx
@@ -263,18 +278,36 @@ pub async fn stream_openai_chat(
     Ok(())
 }
 
-async fn emit_openai_chat_chunk(
-    val: &Value,
+/// Parses one OpenAI Chat Completions SSE `data:` JSON payload into canonical events.
+///
+/// Malformed JSON, inline upstream `error` objects, and unmappable payloads surface as
+/// [`ProviderError::ProtocolMismatch`] carrying the raw payload (S-08 / AC-004-09).
+pub fn parse_openai_chat_frame(
+    raw_data: &str,
     final_stop_reason: &mut String,
-    tx: &mpsc::Sender<Result<CanonicalStreamEvent, ProviderError>>,
-) {
+) -> Result<Vec<CanonicalStreamEvent>, ProviderError> {
+    let val: Value = serde_json::from_str(raw_data).map_err(|err| {
+        ProviderError::ProtocolMismatch(format!(
+            "openai_chat malformed JSON ({err}); raw={raw_data}"
+        ))
+    })?;
+
+    if val.get("error").is_some() {
+        return Err(ProviderError::ProtocolMismatch(format!(
+            "openai_chat inline error event; raw={raw_data}"
+        )));
+    }
+
+    let mut out = Vec::new();
+    let mut recognized = false;
+
     if let Some(id) = val.get("id").and_then(Value::as_str) {
-        let _ = tx
-            .send(Ok(CanonicalStreamEvent::ResponseId(id.to_string())))
-            .await;
+        recognized = true;
+        out.push(CanonicalStreamEvent::ResponseId(id.to_string()));
     }
 
     if let Some(choices) = val.get("choices").and_then(Value::as_array) {
+        recognized = true;
         for choice in choices {
             if let Some(reason) = choice.get("finish_reason").and_then(Value::as_str) {
                 *final_stop_reason = reason.to_string();
@@ -286,18 +319,12 @@ async fn emit_openai_chat_chunk(
                     .and_then(Value::as_str)
                     && !reasoning.is_empty()
                 {
-                    let _ = tx
-                        .send(Ok(CanonicalStreamEvent::ReasoningDelta(
-                            reasoning.to_string(),
-                        )))
-                        .await;
+                    out.push(CanonicalStreamEvent::ReasoningDelta(reasoning.to_string()));
                 }
                 if let Some(content) = delta.get("content").and_then(Value::as_str)
                     && !content.is_empty()
                 {
-                    let _ = tx
-                        .send(Ok(CanonicalStreamEvent::TextDelta(content.to_string())))
-                        .await;
+                    out.push(CanonicalStreamEvent::TextDelta(content.to_string()));
                 }
                 if let Some(tool_calls) = delta.get("tool_calls").and_then(Value::as_array) {
                     for tc in tool_calls {
@@ -311,25 +338,21 @@ async fn emit_openai_chat_chunk(
                                 .and_then(Value::as_str)
                                 .unwrap_or_default()
                                 .to_string();
-                            let _ = tx
-                                .send(Ok(CanonicalStreamEvent::ToolCallStart {
-                                    index: idx,
-                                    tool_call_id: id.to_string(),
-                                    tool_name: name,
-                                }))
-                                .await;
+                            out.push(CanonicalStreamEvent::ToolCallStart {
+                                index: idx,
+                                tool_call_id: id.to_string(),
+                                tool_name: name,
+                            });
                         }
                         if let Some(args) = fn_obj
                             .and_then(|f| f.get("arguments"))
                             .and_then(Value::as_str)
                             && !args.is_empty()
                         {
-                            let _ = tx
-                                .send(Ok(CanonicalStreamEvent::ToolCallArgsDelta {
-                                    index: idx,
-                                    arguments_delta: args.to_string(),
-                                }))
-                                .await;
+                            out.push(CanonicalStreamEvent::ToolCallArgsDelta {
+                                index: idx,
+                                arguments_delta: args.to_string(),
+                            });
                         }
                     }
                 }
@@ -340,6 +363,7 @@ async fn emit_openai_chat_chunk(
     if let Some(usage) = val.get("usage")
         && usage.is_object()
     {
+        recognized = true;
         let input_tokens = u32::try_from(
             usage
                 .get("prompt_tokens")
@@ -370,16 +394,22 @@ async fn emit_openai_chat_chunk(
                 .unwrap_or(0),
         )
         .unwrap_or(0);
-        let _ = tx
-            .send(Ok(CanonicalStreamEvent::Usage(UsageMetrics {
-                input_tokens,
-                output_tokens,
-                cache_read_tokens,
-                cache_creation_tokens: 0,
-                reasoning_tokens,
-            })))
-            .await;
+        out.push(CanonicalStreamEvent::Usage(UsageMetrics {
+            input_tokens,
+            output_tokens,
+            cache_read_tokens,
+            cache_creation_tokens: 0,
+            reasoning_tokens,
+        }));
     }
+
+    if !recognized {
+        return Err(ProviderError::ProtocolMismatch(format!(
+            "openai_chat unmappable frame; raw={raw_data}"
+        )));
+    }
+
+    Ok(out)
 }
 
 /// Probes an OpenAI-compatible or local Ollama endpoint (`GET /models`), returning latency & models.
