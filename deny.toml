@@ -1,0 +1,71 @@
+# AXION supply-chain & licensing policy (Constitution Article VI, ADR-0001).
+# Checked in CI via `cargo deny check`.
+
+[graph]
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+]
+all-features = false
+
+[advisories]
+version = 2
+db-path = "~/.cargo/advisory-db"
+db-urls = ["https://github.com/rust-lang/advisory-db"]
+# Vulnerabilities and unsound crates fail the build.
+# Transitive unmaintained advisories (e.g. via Slint/keyring/reqwest) are tracked via `cargo audit`
+# without failing on crates outside direct workspace control; direct workspace unmaintained deps still warn/fail.
+unmaintained = "workspace"
+yanked = "warn"
+ignore = []
+
+[licenses]
+version = 2
+confidence-threshold = 0.8
+allow = [
+    # Standard permissive licenses
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "MIT-0",
+    "0BSD",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "BSL-1.0",
+    "CC0-1.0",
+    "Unlicense",
+    "Unicode-3.0",
+    # Root CA bundle data (webpki-roots)
+    "CDLA-Permissive-2.0",
+    # Weak file-level copyleft used by option-ext (dirs transitive dep)
+    "MPL-2.0",
+    # ADR-0001 Option B (ratified at G0, 2026-12-01):
+    # AXION is licensed under Apache-2.0 and uses Slint 1.19 under the Slint
+    # Royalty-free Desktop, Mobile, and Web Applications License 2.0.
+    # Obligations satisfied in M0-10:
+    #   1. `AboutSlint` attribution rendered in `ui/SplashWindow.slint`.
+    #   2. Full Royalty-free 2.0 license text shipped in `THIRD_PARTY_NOTICES.md`.
+    #   3. Desktop application only (no Embedded Systems, no Slint API exposure).
+    "LicenseRef-Slint-Royalty-free-2.0",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+workspace-default-features = "allow"
+external-default-features = "allow"
+deny = []
+skip = []
+skip-tree = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
