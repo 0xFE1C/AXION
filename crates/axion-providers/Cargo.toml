@@ -11,6 +11,7 @@ workspace = true
 axion-core.workspace = true
 axion-storage.workspace = true
 base64 = "0.22"
+blake3.workspace = true
 futures-util.workspace = true
 keyring.workspace = true
 reqwest.workspace = true

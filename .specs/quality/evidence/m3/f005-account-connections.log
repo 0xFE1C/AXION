@@ -1,0 +1,22 @@
+
+running 17 tests
+test tst_005_01_connection_center_lists_l0_to_l5_with_metadata ... ok
+test tst_005_08_auth_diagnostics_reports_all_seven_timestamped_steps_and_offline_stale ... ok
+test tst_005_12_opt_in_health_dashboard_demotes_failing_level_and_supports_manual_privacy_mode ... ok
+test tst_005_11_l3_subprocess_selectable_and_l6_l7_permanently_removed_with_reason ... ok
+test tst_005_04_guided_manual_capture_validates_format_and_supports_save_and_retry ... ok
+test tst_005_16_source_client_keeps_working_after_axion_readonly_import ... ok
+test tst_005_17_release_connectivity_gate_every_release_provider_has_green_level ... ok
+test tst_005_13_per_level_fixtures_produce_normalized_canonical_events ... ok
+test tst_005_07_multi_account_hard_quota_rotation_updates_serving_indicator ... ok
+test tst_005_15_transient_429_never_rotates_while_hard_quota_rotates_once ... ok
+test tst_005_05_l4_pkce_oauth_and_ed25519_signed_capability_file ... ok
+test tst_005_06_versioned_fingerprint_applied_and_logged_redacted_with_fragile_fallback ... ok
+test tst_005_03_readonly_credential_reuse_keeps_source_byte_identical_and_detects_rotation ... ok
+test tst_005_09_non_official_disclosure_mandatory_and_audited_headless_refused ... ok
+test tst_005_02_failing_level_falls_back_preserving_transcript_and_tool_history ... ok
+test tst_005_14_forced_failure_at_highest_healthy_level_serves_turn_on_next_level ... ok
+test tst_005_10_keychain_only_storage_session_fallback_invalid_grant_and_zero_secret_leak ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+

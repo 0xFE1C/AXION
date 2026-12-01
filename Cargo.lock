@@ -504,6 +504,7 @@ dependencies = [
  "axion-core",
  "axion-storage",
  "base64 0.22.1",
+ "blake3",
  "futures-util",
  "keyring",
  "reqwest",

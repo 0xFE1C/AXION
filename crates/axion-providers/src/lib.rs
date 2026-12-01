@@ -7,6 +7,8 @@
 pub mod accounting;
 pub mod anthropic;
 pub mod capabilities;
+pub mod capability_file;
+pub mod connections;
 pub mod custom_adapter;
 pub mod gateway;
 pub mod gemini;

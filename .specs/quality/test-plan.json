@@ -308,170 +308,170 @@
       "feature": "005",
       "ac": "AC-005-01",
       "tier": "contract",
-      "planned_path": "tests/features/005-account-connections/TST-005-01.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "per-level fixtures + forced-failure fallback",
       "command": "cargo test --workspace tst_005_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-02",
       "feature": "005",
       "ac": "AC-005-02",
       "tier": "contract",
-      "planned_path": "tests/features/005-account-connections/TST-005-02.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "per-level fixtures + forced-failure fallback",
       "command": "cargo test --workspace tst_005_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-03",
       "feature": "005",
       "ac": "AC-005-03",
       "tier": "contract",
-      "planned_path": "tests/features/005-account-connections/TST-005-03.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "per-level fixtures + forced-failure fallback",
       "command": "cargo test --workspace tst_005_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-04",
       "feature": "005",
       "ac": "AC-005-04",
       "tier": "contract",
-      "planned_path": "tests/features/005-account-connections/TST-005-04.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "per-level fixtures + forced-failure fallback",
       "command": "cargo test --workspace tst_005_04",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-05",
       "feature": "005",
       "ac": "AC-005-05",
       "tier": "contract",
-      "planned_path": "tests/features/005-account-connections/TST-005-05.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "per-level fixtures + forced-failure fallback",
       "command": "cargo test --workspace tst_005_05",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-06",
       "feature": "005",
       "ac": "AC-005-06",
       "tier": "contract",
-      "planned_path": "tests/features/005-account-connections/TST-005-06.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "per-level fixtures + forced-failure fallback",
       "command": "cargo test --workspace tst_005_06",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-07",
       "feature": "005",
       "ac": "AC-005-07",
       "tier": "contract",
-      "planned_path": "tests/features/005-account-connections/TST-005-07.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "per-level fixtures + forced-failure fallback",
       "command": "cargo test --workspace tst_005_07",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-08",
       "feature": "005",
       "ac": "AC-005-08",
       "tier": "contract",
-      "planned_path": "tests/features/005-account-connections/TST-005-08.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "per-level fixtures + forced-failure fallback",
       "command": "cargo test --workspace tst_005_08",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-09",
       "feature": "005",
       "ac": "AC-005-09",
       "tier": "contract",
-      "planned_path": "tests/features/005-account-connections/TST-005-09.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "per-level fixtures + forced-failure fallback",
       "command": "cargo test --workspace tst_005_09",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-10",
       "feature": "005",
       "ac": "AC-005-10",
       "tier": "contract",
-      "planned_path": "tests/features/005-account-connections/TST-005-10.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "per-level fixtures + forced-failure fallback",
       "command": "cargo test --workspace tst_005_10",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-11",
       "feature": "005",
       "ac": "AC-005-11",
       "tier": "contract",
-      "planned_path": "tests/features/005-account-connections/TST-005-11.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "per-level fixtures + forced-failure fallback",
       "command": "cargo test --workspace tst_005_11",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-12",
       "feature": "005",
       "ac": "AC-005-12",
       "tier": "contract",
-      "planned_path": "tests/features/005-account-connections/TST-005-12.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "per-level fixtures + forced-failure fallback",
       "command": "cargo test --workspace tst_005_12",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-13",
       "feature": "005",
       "ac": "AC-005-13",
       "tier": "contract",
-      "planned_path": "tests/features/005-account-connections/TST-005-13.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "per-level fixtures",
       "command": "cargo test --workspace tst_005_13",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-14",
       "feature": "005",
       "ac": "AC-005-14",
       "tier": "integration",
-      "planned_path": "tests/features/005-account-connections/TST-005-14.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "forced-failure fallback test",
       "command": "cargo test --workspace tst_005_14",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-15",
       "feature": "005",
       "ac": "AC-005-15",
       "tier": "integration",
-      "planned_path": "tests/features/005-account-connections/TST-005-15.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "two-account rotation test",
       "command": "cargo test --workspace tst_005_15",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-16",
       "feature": "005",
       "ac": "AC-005-16",
       "tier": "integration",
-      "planned_path": "tests/features/005-account-connections/TST-005-16.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "source-client integrity test",
       "command": "cargo test --workspace tst_005_16",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-17",
       "feature": "005",
       "ac": "AC-005-17",
       "tier": "integration",
-      "planned_path": "tests/features/005-account-connections/TST-005-17.rs",
+      "planned_path": "crates/axion-providers/tests/account_connections_acceptance.rs",
       "fixture": "release connectivity gate",
       "command": "cargo test --workspace tst_005_17",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-006-01",
