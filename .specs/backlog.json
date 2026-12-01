@@ -14,13 +14,13 @@
     {
       "id": "G1",
       "name": "Constitution and Spec",
-      "status": "in_progress",
+      "status": "approved",
       "deliverable": "Constitution + product docs + all feature specs"
     },
     {
       "id": "G2",
       "name": "Clarify",
-      "status": "draft",
+      "status": "in_progress",
       "deliverable": "Every [NEEDS CLARIFICATION] resolved or deferred"
     },
     {
@@ -2594,7 +2594,7 @@
         "008",
         "009"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/010-embedded-browser-web-testing/spec.md",
       "requirements": [
         {
@@ -2898,7 +2898,7 @@
         "008",
         "009"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/011-android-runtime/spec.md",
       "requirements": [
         {
@@ -3201,7 +3201,7 @@
         "008",
         "009"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/012-ios-runtime/spec.md",
       "requirements": [
         {
@@ -3432,7 +3432,7 @@
       "depends_on": [
         "007"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/013-skills-marketplace/spec.md",
       "requirements": [
         {
@@ -3595,7 +3595,7 @@
         "006",
         "008"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/014-agent-teams/spec.md",
       "requirements": [
         {
@@ -3781,7 +3781,7 @@
         "006",
         "008"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/015-automations/spec.md",
       "requirements": [
         {
@@ -3942,7 +3942,7 @@
         "007",
         "008"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/016-office-documents/spec.md",
       "requirements": [
         {
@@ -4103,7 +4103,7 @@
       "depends_on": [
         "016"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/017-scientific-writing/spec.md",
       "requirements": [
         {
@@ -4264,7 +4264,7 @@
       "depends_on": [
         "007"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/018-code-intelligence/spec.md",
       "requirements": [
         {
@@ -4427,7 +4427,7 @@
         "001",
         "006"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/019-voice-input/spec.md",
       "requirements": [
         {
@@ -4564,7 +4564,7 @@
         "P6"
       ],
       "depends_on": [],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/020-packaging-updates-telemetry/spec.md",
       "requirements": [
         {
@@ -4725,7 +4725,7 @@
       "depends_on": [
         "004"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/021-connectivity-shim/spec.md",
       "requirements": [
         {
@@ -4946,7 +4946,7 @@
       "depends_on": [
         "004"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/022-custom-adapters/spec.md",
       "requirements": [
         {
@@ -5134,7 +5134,7 @@
         "005",
         "006"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/023-degradation-continuity/spec.md",
       "requirements": [
         {
@@ -5378,7 +5378,7 @@
       "008",
       "009"
     ],
-    "status": "batch_010_023_in_review",
+    "status": "approved_all",
     "report": "quality/g1-review-001-009.md",
     "date": "2026-12-01",
     "approved": [
@@ -5390,7 +5390,21 @@
       "006",
       "007",
       "008",
-      "009"
+      "009",
+      "010",
+      "011",
+      "012",
+      "013",
+      "014",
+      "015",
+      "016",
+      "017",
+      "018",
+      "019",
+      "020",
+      "021",
+      "022",
+      "023"
     ],
     "approved_date": "2026-12-01",
     "report_batch_2": "quality/g1-review-010-023.md"

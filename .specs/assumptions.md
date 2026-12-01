@@ -35,3 +35,4 @@ ADRs. Update status as evidence arrives. Source: [seed package](product/seed-pac
 | A-028 | **Telemetry (G2):** off by default; opt-in only; payload inspectable. | Owner G2 2026-12-01; Constitution Art. I | No telemetry without consent. | product owner | accepted |
 | A-029 | **Languages (G2):** all 11 bundled locales are first-class at launch and must pass QA. | Owner G2 2026-12-01; A-007 | QA/translation workload increases for every UI change. | product owner | accepted |
 | A-030 | **Rotation (G2):** rotate only on hard quota exhaustion; transient 429s do not rotate. At least 2 accounts required; maximum provisionally 5. | Owner G2 2026-12-01 | Lower ban risk; some 429 turns fail rather than switch accounts. | product owner | accepted |
+| A-031 | **G1 complete:** all 23 feature specs are approved (batch 001–009 and 010–023, 2026-12-01). | Owner G1 answers; review packs | Next gate is G2 (clarify) then G3 (plan); no code before G3. | product owner | accepted |
