@@ -5,6 +5,10 @@ no install was run, and nothing here is live-verified by AXION.
 Reference: `cheaper-inference/OmniRoute` @ `cc595e50e1186e5024cd33fe43d7a7ef8b4375dd`, MIT,
 cloned read-only into `.references/cheaper-inference__OmniRoute`. Access date: 2026-12-01.
 
+**Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are
+excluded from AXION support (A-049). OmniRoute behavior is recorded as reference only; the supported
+paths are API key, OAuth/device, CLI/ACP, and setup-token.
+
 Method: shallow clone, source/docs read only. This finding describes **behavior**, not copied code.
 Everything below cites a file path at the pinned commit.
 
@@ -138,10 +142,10 @@ Everything below cites a file path at the pinned commit.
   **OS keychain**, not an encrypted SQLite table (Constitution Art. III.4).
 - Per-connection cooldown + terminal states (`banned`, `expired`, `credits_exhausted`) and model
   lockout as diagnostics; keep AXION's quota-only rotation (A-030).
-- Cookie-from-live-request guidance; storageState as the stable unit for ChatGPT web; headed Chrome
-  + isolated profile + CDP; strict SSE parsers; Cloudflare challenge detection; one-year Claude Code
-  setup-token as L2/L3 manual capture; Kimi device flow + `X-Msh-*` identity; Z.ai JWT userId flow
-  as an unofficial opt-in.
+- Strict SSE parsers, one-year Claude Code setup-token as L2/L3 manual capture, and Kimi device flow
+  + `X-Msh-*` identity.
+- Cookie/localStorage/storageState capture, headed-Chrome web sessions, and the Z.ai web JWT are
+  **observed but not adopted** (CR-002/A-049).
 
 **Reject:**
 - AES-256-GCM credential storage in the app DB (AXION uses keychain only).

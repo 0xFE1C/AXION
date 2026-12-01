@@ -12,6 +12,9 @@ Status labels: `official` · `tolerated` · `unofficial` · `fragile` · `untest
 Compliance is recorded and shown but never blocks a working level (Article IV.3); the owner decides
 the release stance.
 
+**Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, storageState capture, and browser
+web transport (L6/L7) are excluded in v1 (A-049). L6/L7 rows below are reference-only, not supported paths.
+
 ## Verified updates (2026-12-01)
 
 1. **Gemini CLI consumer login ended 18 June 2026.** The `~/.gemini/oauth_creds.json` consumer path is

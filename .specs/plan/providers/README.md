@@ -12,5 +12,5 @@ release-blocking in v1. Every row carries a status; unknown steps are marked, ne
 | OpenRouter | release-blocking v1 | [openrouter](openrouter.md) |
 | Token Harbor | deferred to G3 | [token-harbor](token-harbor.md) |
 | Ollama (local) | local runtime (no ladder) | [ollama](ollama.md) |
-| Kimi / Moonshot AI | supported, not release-blocking | [kimi-moonshot](kimi-moonshot.md) |
-| Z.ai / Zhipu GLM | supported, not release-blocking; web unofficial, default off | [zai-glm](zai-glm.md) |
+| Kimi / Moonshot AI | supported, not release-blocking; API/device/CLI only | [kimi-moonshot](kimi-moonshot.md) |
+| Z.ai / Zhipu GLM | supported, not release-blocking; API only | [zai-glm](zai-glm.md) |

@@ -1,6 +1,8 @@
 # Provider Playbook — Google / Gemini / Antigravity
 
 Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented; no live login) · Release: release-blocking v1 (Gemini); Antigravity is L3-only
+> **Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are excluded (A-049). L6 and L7 are not shipped in v1.
+
 
 ## 1. Products and accounts
 
@@ -19,8 +21,8 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented; no live log
 | L3 | CLI/ACP subprocess | `official (documented)` | Antigravity: run `agy acp` (ACP v1 over stdio) or `agy -p --output-format stream-json`; complete an auth method. Gemini CLI: use an API key. | Antigravity OS keyring (ACP handles auth) | ACP v1 stdio; `agy -p` | `agy --version`; ACP initialize returns `agentInfo.name = "Antigravity ACP Server"`; a turn completes. | L2 |
 | L4 | Own OAuth client | `official (Gemini)` | Create a GCP OAuth client (installed app); PKCE; consent screen; scopes per docs. | GCP client id + refresh token in keychain | Google OAuth 2.0 | OAuth fixture completes; refresh works. | L2 |
 | L5 | Fingerprint matching | `fragile (Gemini); prohibited (Antigravity)` | Apply versioned headers for Gemini only. Antigravity ToS §6 forbids token extraction and raw-proxy use. | Same credential as the target level | Gemini headers | Request succeeds; mismatch logged. | L2/L3 |
-| L6 | Shim over Gemini web | `fragile` | Cookie jar + SSE/DOM rules; challenge solve; disclosure. Antigravity has no web-surface chat product for this path. | Keychain cookie jar | Gemini web | Fixture replay identical. | L7 |
-| L7 | Browser transport | `fragile` | Drive the logged-in Gemini web UI. | Browser profile | Gemini web | A turn streams; takeover works. | Manual capture |
+| L6 | Cookie/localStorage capture | `not supported (A-049)` | Excluded by owner; do not present. | - | - | - | L0/L2/L3 |
+| L7 | Browser transport | `not supported (A-049)` | No web transport in v1; use API/OAuth/device/CLI. | - | - | - | L0/L2/L3 |
 
 ### Antigravity specifics
 
@@ -52,7 +54,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented; no live log
 ## 4. Disclosure and ToS
 
 - Antigravity is connected via ACP/headless only; token extraction is prohibited.
-- Gemini web/shim levels reuse a browser session; quota and account risk apply.
+- Gemini web/shim levels are excluded (A-049); use the Gemini API, GCP OAuth, or Antigravity ACP.
 - Antigravity terms must be re-checked before release.
 
 ## 5. Fixtures and tests

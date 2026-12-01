@@ -3,6 +3,9 @@
 Status: **Researched (documented; no live login)** · Access date: 2026-12-01
 Extends R03. A playbook per provider lives in [plan/providers/](../../plan/providers/README.md).
 
+**Owner decision CR-002 (2026-12-01):** cookie/localStorage/storageState capture is excluded
+(A-049); Kimi and Z.ai use API/device/CLI paths only.
+
 ## 1. Kimi / Moonshot AI
 
 ### Products

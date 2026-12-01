@@ -28,7 +28,7 @@ delegated decider accepts it in writing. The constitution changes only through a
 | [0020](ADR-0020-secrets-vault.md) | Secrets Vault for Test Credentials | Accepted (G3, 2026-12-01) | G3 |
 | [0021](ADR-0021-capability-file.md) | Capability-File Format, Signing, Rollout, and Offline Fallback | Accepted (G3, 2026-12-01) | G3 |
 | [0022](ADR-0022-multi-account-rotation.md) | Multi-Account Rotation and Quota Policy | Accepted (G2 owner decision) | G0/G2 |
-| [0023](ADR-0023-shim-architecture.md) | Shim Architecture, Rule Format, and Threat Model | Accepted (G3, 2026-12-01) | G3 |
+| [0023](ADR-0023-shim-architecture.md) | Shim Architecture, Rule Format, and Threat Model | Deferred (CR-002, 2026-12-01) | G3 |
 | [0024](ADR-0024-custom-adapter-format.md) | Custom Adapter Format and Template Engine | Accepted (G3, 2026-12-01) | G3 |
 | [0025](ADR-0025-turn-queue-degradation.md) | Turn Queue and Degradation Policy | Accepted (G3, 2026-12-01) | G3 |
 

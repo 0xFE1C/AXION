@@ -1,6 +1,8 @@
 # Provider Playbook — Kimi / Moonshot AI
 
 Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute@cc595e5; not live-tested by AXION) · Release: supported, not release-blocking in v1
+> **Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are excluded (A-049). L6 and L7 are not shipped in v1.
+
 
 ## 1. Products and accounts
 
@@ -18,14 +20,14 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 | L3 | Kimi Code CLI/ACP | `tolerated (documented)` | Use `kimi acp` (ACP v1 stdio), `kimi -p --output-format stream-json`, or the coding API at `https://api.kimi.com/coding/v1` (OpenAI Chat, Anthropic Messages). | Kimi Code OAuth tokens | ACP v1 stdio; `api.kimi.com/coding/v1` | `kimi doctor`; ACP initialize; `X-Msh-*` identity accepted. | L2 |
 | L4 | Own OAuth client | `unknown` | No public third-party client registration beyond the Kimi Code public client; verify. | - | - | - | L2/L3 |
 | L5 | Fingerprint matching | `n/a` | Do not present. | - | - | - | L2/L3 |
-| L6 | Local shim over kimi.ai | `unofficial (third-party reference)` | Capture the `access_token` from `www.kimi.ai` localStorage (or the legacy `kimi-auth` cookie); send Connect-RPC with Bearer. | Keychain (token) | `https://www.kimi.ai`; `Content-Type: application/connect+json`; `connect-protocol-version: 1` | A test turn streams; no caller tools. | L7 |
-| L7 | Browser transport | `unofficial` | Drive the signed-in `www.kimi.ai` UI in the isolated profile; extract the answer from the page. | Browser profile | kimi.ai web | A turn streams; takeover works. | Manual capture |
+| L6 | Cookie/localStorage capture | `not supported (A-049)` | Excluded by owner; do not present. | - | - | - | L0/L2/L3 |
+| L7 | Browser transport | `not supported (A-049)` | No web transport in v1; use API/OAuth/device/CLI. | - | - | - | L0/L2/L3 |
 
 ### How to connect (manual capture)
 
 1. **API (clean path):** platform console → create key → paste into the keychain-backed form → test.
 2. **Kimi Code (device flow):** start `kimi login` or the device authorization; approve in the browser; AXION stores access+refresh tokens; select `k3`/`k3.1-pro`.
-3. **Web (unofficial):** sign in at `www.kimi.ai` → DevTools → Application → Local Storage → copy `access_token` (legacy `kimi-auth` cookie also accepted) → paste → test. Tokens expire; re-capture on 401.
+3. **Web:** excluded by A-049; do not capture cookies or localStorage tokens.
 
 ### Wire facts
 
@@ -43,7 +45,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 
 ## 4. Disclosure and ToS
 - Kimi API is pay-as-you-go; Kimi Code is a separate subscription.
-- Web extraction is undocumented/ToS-risky; expose as unofficial with disclosure.
+- Web extraction is excluded (A-049); use the Moonshot API or Kimi Code device flow.
 
 ## 5. Fixtures and tests
 - Moonshot Chat/Responses/Messages fixtures

@@ -107,6 +107,7 @@ Every functional requirement in the SDD. Source: seed section 4.4, refined in ea
 | REQ-024-04 | 024 provider-connection-playbooks | MUST | M3 | AC-024-04 |
 | REQ-024-05 | 024 provider-connection-playbooks | MUST | M3 | AC-024-05 |
 | REQ-024-06 | 024 provider-connection-playbooks | MUST | M3 | AC-024-06 |
+| REQ-024-07 | 024 provider-connection-playbooks | MUST | M3 | AC-024-07 |
 
 ## Non-functional requirements
 

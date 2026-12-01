@@ -1,6 +1,8 @@
 # Provider Playbook — Z.ai / Zhipu GLM
 
 Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute@cc595e5; not live-tested by AXION) · Release: supported, not release-blocking; web unofficial, default off
+> **Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are excluded (A-049). L6 and L7 are not shipped in v1.
+
 
 ## 1. Products and accounts
 
@@ -19,13 +21,13 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 | L3 | Provider binary | `unknown` | ZCode is a GUI ADE; no CLI/ACP documented. | - | - | - | L2 |
 | L4 | Own OAuth client | `unknown` | None documented. | - | - | - | L2 |
 | L5 | Fingerprint | `n/a` | Do not present. | - | - | - | L2 |
-| L6 | Shim over chat.z.ai | `unofficial (ToS-prohibited; default off)` | Sign in at `chat.z.ai`; copy the `token` JWT from localStorage; send Bearer + userId; create chat + completion; handle captcha. | Keychain (JWT) | `https://chat.z.ai`; Bearer JWT | A test turn streams; no caller tools. | L7 |
-| L7 | Browser transport | `unofficial (ToS-prohibited; default off)` | Drive the signed-in UI with the same localStorage token. | Browser profile | chat.z.ai | A turn streams; takeover works. | Manual API key |
+| L6 | Cookie/localStorage capture | `not supported (A-049)` | Excluded by owner; do not present. | - | - | - | L0/L2/L3 |
+| L7 | Browser transport | `not supported (A-049)` | No web transport in v1; use API/OAuth/device/CLI. | - | - | - | L0/L2/L3 |
 
 ### How to connect (manual capture)
 
 1. **API (clean path):** console → create Standard or Coding Plan key → paste into keychain → test.
-2. **Web (owner-enabled unofficial):** sign in at `chat.z.ai` → DevTools → Application → Local Storage → copy `token` → acknowledge disclosure and ban risk → paste → test.
+2. **Web:** excluded by A-049; use the GLM API.
    The token is a JWT; AXION derives/checks the userId from the payload. Do not paste a raw cookie as a token.
 3. **Claude Code-compatible Coding Plan:** set `ANTHROPIC_AUTH_TOKEN` and `ANTHROPIC_BASE_URL=https://api.z.ai/api/anthropic` in the managed process, not in logs.
 
@@ -44,7 +46,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 
 ## 4. Disclosure and ToS
 - Coding Plan is restricted to officially supported tools; automated access and unauthorized third-party software are prohibited.
-- The default path is the API key. Web levels are owner-enabled only, with disclosure and a ban-risk warning (A-044/A-047).
+- Web levels are excluded (A-049); the GLM API is the only supported path.
 
 ## 5. Fixtures and tests
 - Standard API stream; Anthropic Messages; OpenAI Responses; key-type error; web JWT (unofficial)

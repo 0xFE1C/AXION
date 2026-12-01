@@ -1,6 +1,8 @@
 # Provider Playbook — Anthropic / Claude
 
 Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute@cc595e5; not live-tested by AXION) · Release: release-blocking v1
+> **Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are excluded (A-049). L6 and L7 are not shipped in v1.
+
 
 ## 1. Products and accounts
 
@@ -18,14 +20,14 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 | L3 | Unmodified Claude Code binary | `tolerated (clean path)` | Host the installed, unmodified Claude Code binary over its supported interface; do not route subscription tokens. | Claude Code login state | Claude Code CLI | Turn completes; binary unmodified. | L2 |
 | L4 | Own OAuth client | `untested` | No public client registration known; verify. | - | - | - | L3 |
 | L5 | Fingerprint | `fragile` | Apply `anthropic-version`, beta, and UA headers from the capability file. | Target credential | Anthropic headers | Request succeeds; mismatch logged. | L2 |
-| L6 | Shim over claude.ai | `unofficial (third-party reference)` | Paste the **full Cookie request header** (or bare session value); resolve org via `GET /api/organizations`; post to `/api/organizations/{org}/chat_conversations/{id}/completion`; handle Cloudflare with the browser pool; keep the same Chrome UA/TLS/JA3 as the cookie. | Keychain cookie jar; pooled browser context | `https://claude.ai/api/...`; direct TLS or Playwright | Completion streams; challenge detected/fallback works. | L7 |
-| L7 | Browser transport | `unofficial` | Drive the signed-in claude.ai UI in the isolated profile; extract the answer from the page. | Browser profile | claude.ai | A turn streams; takeover works. | Manual API key |
+| L6 | Cookie/localStorage capture | `not supported (A-049)` | Excluded by owner; do not present. | - | - | - | L0/L2/L3 |
+| L7 | Browser transport | `not supported (A-049)` | No web transport in v1; use API/OAuth/device/CLI. | - | - | - | L0/L2/L3 |
 
 ### How to connect (manual capture)
 
 1. **API key:** console → create key → paste → test.
 2. **Claude Code setup-token (recommended for headless):** on a logged-in machine run `claude setup-token`; copy the `sk-ant-oat01-...` token (valid one year, `user:inference` scope); paste; AXION validates with `max_tokens:1`. There is no refresh token; on 401 run the command again and replace.
-3. **Claude web (unofficial):** sign in at `claude.ai` → DevTools → Network → open a conversation request → copy the full `Cookie` request header → paste → test. Cloudflare binds `cf_clearance` to UA/TLS/JA3/IP, so AXION must keep one fingerprint for the whole session; if challenged, use the browser pool.
+3. **Claude web:** excluded by A-049; use the API key, setup-token, or the unmodified Claude Code binary.
 4. **Claude Code binary:** use the installed, unmodified binary; never extract tokens for direct third-party use.
 
 ### Wire facts
@@ -43,7 +45,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 ## 4. Disclosure and ToS
 - Third-party Claude.ai login/token routing is policy-prohibited; all levels are shown equally per G0, with the ToS status visible.
 - Setup-token and the unmodified binary are the clean paths.
-- Account restriction risk applies to unofficial levels.
+- Web levels are excluded (A-049); setup-token and the unmodified binary are the clean paths.
 
 ## 5. Fixtures and tests
 - Messages stream; tool use; cache usage; setup-token validation; Claude web completion/retry; challenge fixture.

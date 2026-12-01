@@ -1,6 +1,8 @@
 # Provider Playbook — OpenAI / ChatGPT
 
 Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute@cc595e5; not live-tested by AXION) · Release: release-blocking v1
+> **Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are excluded (A-049). L6 and L7 are not shipped in v1.
+
 
 ## 1. Products and accounts
 
@@ -19,15 +21,15 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 | L3 | Codex binary as subprocess | `tolerated (documented)` | Codex app-server JSON-RPC/JSONL: initialize, thread/start, turn/start, turn/interrupt, compact. | Codex login state | `learn.chatgpt.com/docs/app-server` | Turn completes; interrupt returns `interrupted`; `-32001` backoff. | L2 |
 | L4 | Own OAuth client | `n/a` | Subsumed by SIWC dynamic registration. | - | - | - | L0 |
 | L5 | Fingerprint | `fragile` | Apply the versioned header/UA table. | Target credential | Provider headers | Request succeeds; mismatch logged redacted. | L2 |
-| L6 | Shim over chatgpt.com | `unofficial (third-party reference)` | Paste the **full Cookie request header** from a live signed-in request; run the browser-backed Temporary Chat check; replace the raw cookie with the verified Playwright **storageState** + runtime key. Headed Chrome is required; use Xvfb or the Docker sidecar with an internal CDP proxy. Tool turns need `tunnel-client` + a custom connector. | Keychain (storageState + runtime key); isolated browser profile | `https://chatgpt.com`; Playwright + CDP | Temporary Chat check passes; a text turn streams; a tool turn round-trips with the connector. | L7 |
-| L7 | Browser transport | `unofficial` | Drive the signed-in ChatGPT UI in the isolated headed browser; extract the answer from the page. | Browser profile | chatgpt.com | A turn streams; takeover works. | Manual API key |
+| L6 | Cookie/localStorage capture | `not supported (A-049)` | Excluded by owner; do not present. | - | - | - | L0/L2/L3 |
+| L7 | Browser transport | `not supported (A-049)` | No web transport in v1; use API/OAuth/device/CLI. | - | - | - | L0/L2/L3 |
 
 ### How to connect (manual capture)
 
 1. **API key (clean path):** dashboard → create key → paste → test.
 2. **SIWC:** start the official sign-in; approve in the browser; AXION stores the issued client id + refresh token.
 3. **Codex:** use the installed Codex app-server; no credential copy needed if the CLI is logged in.
-4. **Web (unofficial):** sign in at `chatgpt.com` → DevTools → Network → open a chat request → copy the full `Cookie` request header → paste → run the browser check → store the resulting storageState. On expiry, re-capture. Do **not** use the retired `chatgpt-web` provider (410 `PROVIDER_RETIRED`).
+4. **Web:** excluded by A-049; do not capture cookies or storageState. Use SIWC/API/Codex.
 
 ### Wire facts
 - SIWC preview: `store:false`, `stream:true`; rejects `max_output_tokens`, `temperature`, `previous_response_id`, `background`, hosted tools/MCP/file search/code interpreter/computer use.
@@ -42,7 +44,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 - Cloudflare/challenge state (web)
 
 ## 4. Disclosure and ToS
-- Non-official web levels reuse a subscription session; quota sharing and account restriction risk.
+- Web levels are excluded (A-049); use SIWC, API key, or Codex.
 - StorageState, cookies, runtime keys, and capability tokens never appear in logs/transcripts.
 - The legacy `chatgpt-web` providers are retired; do not reintroduce them.
 

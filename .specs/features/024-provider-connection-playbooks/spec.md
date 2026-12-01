@@ -40,21 +40,23 @@ sources. Kimi and Z.ai are supported in v1 but are not release-blocking.
 | --- | --- | --- | --- |
 | REQ-024-01 | Each supported provider shall have a playbook with products, an L0-L7 matrix, exact steps, credential locations, endpoints/protocols, model IDs, verification, status, disclosure, and sources. | MUST | owner request 2026-12-01 |
 | REQ-024-02 | Every step shall cite a primary source with an access date; unverifiable steps shall be marked `[NEEDS CLARIFICATION]`, never invented. | MUST | seed 1.5 |
-| REQ-024-03 | Kimi shall support the Moonshot API (L2) and Kimi Code CLI/ACP (L3); Kimi web (L6/L7) only where documented and compliant. Z.ai shall support the GLM API (L2); Z.ai web (L6/L7) is exposed only as an owner-enabled unofficial level with mandatory disclosure, a ban-risk warning, and a default-off state. Other levels only when documented. | MUST | owner 2026-12-01; R03a |
+| REQ-024-03 | Kimi shall support the Moonshot API (L2) and Kimi Code OAuth/device + CLI/ACP (L0/L3). Z.ai shall support the GLM API (L2). Cookie, localStorage-token, storageState capture, and browser web transport are excluded in v1 (A-049); L6/L7 are not shipped. | MUST | owner 2026-12-01; R03a |
 | REQ-024-04 | Each playbook shall include a diagnostics checklist and a verification command or fixture per implemented level; a missing step shall produce a blocked report and the next ladder path. | MUST | seed 1.7/8.7 |
 | REQ-024-05 | The Connection Center shall render playbook status, last-verified date, instructions card, try-next-level, and wire-it-yourself; Kimi and Z.ai shall be marked supported but not release-blocking in v1. | MUST | owner 2026-12-01 |
 | REQ-024-06 | Playbooks shall mark ToS-prohibited levels explicitly and never present them as compliant; Antigravity shall be connected via ACP/headless only, never by token extraction. | MUST | R03a |
+| REQ-024-07 | Playbooks shall not present cookie, localStorage-token, storageState capture, or browser web transport (L6/L7) as a supported path in v1. | MUST | Owner 2026-12-01; A-049 |
 
 ## 5. Acceptance criteria
 
 | ID | Given / When / Then | Requirements | Verification |
 | --- | --- | --- | --- |
 | AC-024-01 | Given a supported provider, when the playbook is checked, then it contains products, the L0-L7 table, credential locations, verification, fallback, disclosure, and sources. | REQ-024-01 | doc test |
-| AC-024-02 | Given Kimi or Z.ai, when the playbook is read, then the API path is documented, the web path is marked unknown/unofficial/prohibited, and Z.ai web requires an explicit disclosure acknowledgement before enabling (default off). | REQ-024-02, REQ-024-03 | doc test + review |
+| AC-024-02 | Given Kimi or Z.ai, when the playbook is read, then only API/device/CLI paths are marked supported and cookie/JWT capture is explicitly excluded. | REQ-024-02, REQ-024-03 | doc test + review |
 | AC-024-03 | Given Moonshot or GLM API credentials in a test fixture, when a stream runs, then normalized events are produced. | REQ-024-03 | contract fixture |
 | AC-024-04 | Given the playbook set, when a secret scan runs, then no credential, cookie, or token value is present. | REQ-024-01, REQ-024-02 | secret scan |
 | AC-024-05 | Given the release provider list, when rendered, then Kimi and Z.ai are supported but not release-blocking, and the provider map matches. | REQ-024-05 | doc test + UI test |
-| AC-024-06 | Given Antigravity or Z.ai, when the playbook renders, then prohibited levels are labeled and the compliant path (ACP/API) is shown. | REQ-024-06 | doc test + review |
+| AC-024-06 | Given Antigravity or Z.ai, when the playbook renders, then excluded/prohibited levels are labeled and the compliant path (ACP/API) is shown. | REQ-024-06 | doc test + review |
+| AC-024-07 | Given any provider playbook, when scanned, then no cookie/JWT/storageState or L7 web step is marked supported. | REQ-024-07 | doc test + review |
 
 ## 6. Non-functional requirements
 
@@ -102,17 +104,18 @@ feature parity beyond chat/tools/streaming.
 
 - A-019 platforms; A-021 license; A-024 Anthropic stance; A-030 rotation.
 - Kimi and Z.ai are supported but not release-blocking in v1 (A-042).
-- Z.ai web is exposed only as an owner-enabled unofficial level with disclosure and a ban-risk warning, disabled by default (A-044, A-047).
+- Cookie/localStorage/storageState capture and browser web transport are excluded; L6/L7 are not shipped in v1 (A-049).
+- Z.ai is API-only; Kimi uses API/device flow/CLI (A-042).
 - Antigravity is L3-only (ACP/headless); token extraction is prohibited (A-045).
 - The Kimi API is pay-as-you-go; Kimi Code is a separate product (A-046).
 - Playbooks are living documents re-verified before each release.
 
 ## 12. Open questions
 
-- [NEEDS CLARIFICATION: Kimi web token refresh/expiry and Kimi Code OAuth token filename inside ~/.kimi-code/.]
-- [NEEDS CLARIFICATION: Z.ai captcha requirements, JWT expiry, rate-limit tiers, and the China-host base URL.]
+- [NEEDS CLARIFICATION: Kimi Code OAuth token filename inside ~/.kimi-code/.]
+- [NEEDS CLARIFICATION: Z.ai rate-limit tiers and the China-host base URL.]
 - [NEEDS CLARIFICATION: Antigravity keyring entry naming and token lifetime.]
 - [NEEDS CLARIFICATION: Token Harbor API details (deferred to G3).]
 
 ---
-Traceability: REQ-024-01..06 -> AC-024-01..06. Tasks: [tasks.md](tasks.md). Plan: [plan.md](plan.md).
+Traceability: REQ-024-01..07 -> AC-024-01..07. Tasks: [tasks.md](tasks.md). Plan: [plan.md](plan.md).

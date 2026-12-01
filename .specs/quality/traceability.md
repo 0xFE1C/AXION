@@ -2,7 +2,7 @@
 
 Generated from `backlog.json` on 2026-12-01. Source of truth: the backlog; this file is a view.
 
-Summary: **24 features, 103 requirements, 139 acceptance criteria, 121 tasks**. CR-001 (feature 024) is approved.
+Summary: **24 features, 104 requirements, 140 acceptance criteria, 121 tasks**. CR-002 marks feature 021 deferred and excludes cookie-web and L6/L7 transport.
 
 | Feature | REQ | Priority | Acceptance criteria | Tasks |
 | --- | --- | --- | --- | --- |
@@ -92,10 +92,10 @@ Summary: **24 features, 103 requirements, 139 acceptance criteria, 121 tasks**. 
 | 019 voice-input | REQ-019-01 | MUST | AC-019-01 | TASK-019-02, TASK-019-03 |
 | 020 packaging-updates-telemetry | REQ-020-01 | MUST | AC-020-01 | TASK-020-02, TASK-020-03 |
 | 020 packaging-updates-telemetry | REQ-020-02 | MUST | AC-020-02 | TASK-020-02, TASK-020-03 |
-| 021 connectivity-shim | REQ-021-01 | MUST | AC-021-01 | TASK-021-02, TASK-021-03 |
-| 021 connectivity-shim | REQ-021-02 | MUST | AC-021-02 | TASK-021-02, TASK-021-03 |
-| 021 connectivity-shim | REQ-021-03 | MUST | AC-021-03 | TASK-021-02, TASK-021-03 |
-| 021 connectivity-shim | REQ-021-04 | MUST | AC-021-04 | TASK-021-02, TASK-021-03 |
+| 021 connectivity-shim (deferred) | REQ-021-01 | MUST | AC-021-01 | TASK-021-02, TASK-021-03 |
+| 021 connectivity-shim (deferred) | REQ-021-02 | MUST | AC-021-02 | TASK-021-02, TASK-021-03 |
+| 021 connectivity-shim (deferred) | REQ-021-03 | MUST | AC-021-03 | TASK-021-02, TASK-021-03 |
+| 021 connectivity-shim (deferred) | REQ-021-04 | MUST | AC-021-04 | TASK-021-02, TASK-021-03 |
 | 022 custom-adapters | REQ-022-01 | MUST | AC-022-01 | TASK-022-02, TASK-022-03 |
 | 022 custom-adapters | REQ-022-02 | MUST | AC-022-02 | TASK-022-02, TASK-022-03 |
 | 022 custom-adapters | REQ-022-03 | MUST | AC-022-03 | TASK-022-02, TASK-022-03 |
@@ -109,8 +109,10 @@ Summary: **24 features, 103 requirements, 139 acceptance criteria, 121 tasks**. 
 | 024 provider-connection-playbooks | REQ-024-04 | MUST | AC-024-04 | TASK-024-04 |
 | 024 provider-connection-playbooks | REQ-024-05 | MUST | AC-024-05 | TASK-024-05 |
 | 024 provider-connection-playbooks | REQ-024-06 | MUST | AC-024-06 | TASK-024-02 |
+| 024 provider-connection-playbooks | REQ-024-07 | MUST | AC-024-07 | TASK-024-04 |
 
 ## Rules
 
 - `xtask traceability` replaces this generated file at M0.
 - CI fails on an orphan requirement, an AC with no test, or a task with no requirement.
+- Deferred features (021) are blocked, not deleted.

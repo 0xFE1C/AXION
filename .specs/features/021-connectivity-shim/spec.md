@@ -1,6 +1,6 @@
 # Feature 021 - Connectivity shim
 
-Status: **Draft** (seeded; approval at G1) · Owner: product · Last updated: 2026-12-01
+Status: **Deferred (CR-002, 2026-12-01)** — cookie-web capture excluded (A-049); kept for reference only.
 Milestone: M3 · Depends on: 004 · Personas: P1, P4, P6
 Source: [seed §4.4](../../product/seed-package.md) · Research inputs: [research plan](../../research/research-plan.md)
 
@@ -89,6 +89,7 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 - A-019: Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+ (ratified at G0).
 - A-020: this SDD is the authoritative reference for what to build.
 - A-021: Apache-2.0 with Slint Royalty-free 2.0 attribution (ratified at G0).
+- A-049: cookie/localStorage/storageState capture is excluded; this feature is not shipped in v1.
 
 ## 12. Open questions
 

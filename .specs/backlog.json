@@ -249,7 +249,7 @@
     }
   ],
   "next_actions": [
-    "CR-001 approved; feature 024 included in the SDD",
+    "CR-002 applied: cookie-web and L6/L7 excluded; feature 021 deferred",
     "M0 awaits explicit owner instruction"
   ],
   "features": [
@@ -1375,7 +1375,7 @@
         {
           "id": "REQ-005-11",
           "priority": "MUST",
-          "statement": "Levels L3, L6, and L7 shall exist so a provider with no usable HTTP API still has three working paths.",
+          "statement": "Level L3 shall exist; L6 and L7 are not shipped in v1 (A-049). Manual capture (L2) is the floor.",
           "acceptance": [
             "AC-005-11"
           ],
@@ -1484,7 +1484,7 @@
         },
         {
           "id": "AC-005-11",
-          "text": "Given a provider with no usable HTTP API, when configured, then subprocess, shim, and browser-transport paths are selectable and health-tracked.",
+          "text": "Given a provider with no usable HTTP API, when configured, then the L3 subprocess path is selectable; cookie/web paths are absent with a stated reason.",
           "reqs": [
             "REQ-005-11"
           ],
@@ -4721,7 +4721,7 @@
       "depends_on": [
         "004"
       ],
-      "status": "spec-approved",
+      "status": "deferred",
       "spec_path": "features/021-connectivity-shim/spec.md",
       "requirements": [
         {
@@ -4842,7 +4842,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-021-01, AC-021-02, AC-021-03, AC-021-04, AC-021-05, AC-021-06",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "blocked",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-021-01",
@@ -4860,7 +4860,7 @@
           "blocked_by": [
             "TASK-021-01"
           ],
-          "status": "pending-g4",
+          "status": "blocked",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-021-01",
@@ -4876,7 +4876,7 @@
           "blocked_by": [
             "TASK-021-02"
           ],
-          "status": "pending-g4",
+          "status": "blocked",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-021-01",
@@ -4893,7 +4893,7 @@
             "TASK-021-02",
             "TASK-021-03"
           ],
-          "status": "pending-g4",
+          "status": "blocked",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-021-01",
@@ -4911,7 +4911,7 @@
           "blocked_by": [
             "TASK-021-04"
           ],
-          "status": "pending-g4",
+          "status": "blocked",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-021-01",
@@ -4927,7 +4927,8 @@
         "Shim threat model (ADR-0023).",
         "Rule format versioning."
       ],
-      "verify_cmd": "cargo test --workspace"
+      "verify_cmd": "cargo test --workspace",
+      "deferred_reason": "CR-002: cookie-web capture excluded (A-049); shim not shipped in v1."
     },
     {
       "id": "022",
@@ -5364,7 +5365,7 @@
         {
           "id": "REQ-024-03",
           "priority": "MUST",
-          "statement": "Kimi shall support the Moonshot API (L2) and Kimi Code CLI/ACP (L3); Kimi web (L6/L7) only where documented and compliant. Z.ai shall support the GLM API (L2); Z.ai web (L6/L7) is exposed only as an owner-enabled unofficial level with mandatory disclosure, a ban-risk warning, and a default-off state. Other levels only when documented.",
+          "statement": "Kimi shall support the Moonshot API (L2) and Kimi Code OAuth/device + CLI/ACP (L0/L3). Z.ai shall support the GLM API (L2). Cookie, localStorage-token, and storageState capture are excluded for all providers (A-049); L7, if present, is in-app login only and owner-enabled.",
           "acceptance": [
             "AC-024-03"
           ],
@@ -5396,6 +5397,15 @@
             "AC-024-06"
           ],
           "blocked": "If a compliant path is unavailable, show the prohibited label and the nearest compliant path; never claim compliance."
+        },
+        {
+          "id": "REQ-024-07",
+          "priority": "MUST",
+          "statement": "Playbooks shall not present cookie, localStorage-token, storageState capture, or browser web transport (L6/L7) as a supported path in v1.",
+          "acceptance": [
+            "AC-024-07"
+          ],
+          "blocked": "If only a cookie path exists, mark it excluded and show the nearest API/device/CLI path."
         }
       ],
       "acceptance_criteria": [
@@ -5410,7 +5420,7 @@
         },
         {
           "id": "AC-024-02",
-          "text": "Given Kimi or Z.ai, when the playbook is read, then the API path is documented, the web path is marked unknown/unofficial/prohibited, and Z.ai web requires an explicit disclosure acknowledgement before enabling (default off).",
+          "text": "Given Kimi or Z.ai, when the playbook is read, then only API/device/CLI paths are marked supported and cookie/JWT capture is explicitly excluded.",
           "reqs": [
             "REQ-024-02",
             "REQ-024-03"
@@ -5448,9 +5458,18 @@
         },
         {
           "id": "AC-024-06",
-          "text": "Given Antigravity or Z.ai, when the playbook renders, then prohibited levels are labeled and the compliant path (ACP/API) is shown.",
+          "text": "Given Antigravity or Z.ai, when the playbook renders, then excluded/prohibited levels are labeled and the compliant path (ACP/API) is shown.",
           "reqs": [
             "REQ-024-06"
+          ],
+          "verify": "doc test + review",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-024-07",
+          "text": "Given any provider playbook, when scanned, then no cookie/JWT/storageState or L7 web step is marked supported.",
+          "reqs": [
+            "REQ-024-07"
           ],
           "verify": "doc test + review",
           "kind": "scenario"
@@ -5521,7 +5540,7 @@
         {
           "id": "TASK-024-04",
           "phase": "C",
-          "title": "Implement web-path rules and fallbacks for Kimi/Z.ai",
+          "title": "Verify cookie capture is excluded; implement API/device-flow paths",
           "blocked_by": [
             "TASK-024-02"
           ],
@@ -5529,7 +5548,9 @@
           "verify_cmd": "shim/browser rule tests",
           "traces": [
             "REQ-024-03",
-            "REQ-024-04"
+            "REQ-024-04",
+            "REQ-024-07",
+            "AC-024-07"
           ]
         },
         {
@@ -5562,8 +5583,8 @@
         }
       ],
       "open_questions": [
-        "Kimi web token refresh/expiry and Kimi Code OAuth token filename.",
-        "Z.ai captcha requirements, JWT expiry, rate-limit tiers, and China-host base URL.",
+        "Kimi Code OAuth token filename inside ~/.kimi-code/.",
+        "Z.ai rate-limit tiers and the China-host base URL.",
         "Antigravity keyring entry naming and token lifetime.",
         "Token Harbor API details (deferred to G3)."
       ],
@@ -5738,6 +5759,19 @@
       "decisions": {
         "zai_web": "unofficial, disclosure + ban-risk, default off",
         "kimi_zai_release": "supported, not release-blocking"
+      }
+    },
+    {
+      "id": "CR-002",
+      "title": "Exclude cookie/localStorage/storageState web connections",
+      "status": "approved",
+      "approved_date": "2026-12-01",
+      "scope": "Features 005, 021, 024 and all provider playbooks; L6 shim deferred; L7 in-app login only.",
+      "decisions": {
+        "cookie_capture": "excluded",
+        "shim": "deferred",
+        "supported": "API key, OAuth/device, CLI/ACP, setup-token",
+        "l7": "not shipped"
       }
     }
   ]

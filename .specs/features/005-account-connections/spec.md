@@ -45,7 +45,7 @@ The Connection Center makes the eight-level ladder visible and operable. A subsc
 | REQ-005-08 | When a level fails with an auth error, the system shall run diagnostics (token validity, expiry, endpoint, fingerprint, quota, provider status, bot challenge) and show the failing step plus the next attempt. | MUST | seed §4.4 |
 | REQ-005-09 | Before enabling a non-official level, the system shall show a plain-language disclosure: what is reused, the ToS risk, and that it may break without notice. | MUST | seed §4.4 |
 | REQ-005-10 | Tokens shall live only in the OS keychain, refresh in the background, be redacted everywhere, and be revoked on logout with forced re-login on invalid_grant. | MUST | seed §4.4 |
-| REQ-005-11 | Levels L3, L6, and L7 shall exist so a provider with no usable HTTP API still has three working paths. | MUST | seed §4.4 |
+| REQ-005-11 | Level L3 shall exist; L6 and L7 are not shipped in v1 (A-049). Manual capture (L2) is the floor. | MUST | seed §4.4; CR-002 |
 | REQ-005-12 | The Connection Center shall show a health dashboard with the last probe result per provider and level and shall demote failing levels automatically. | MUST | seed §4.4 |
 
 ## 5. Acceptance criteria
@@ -62,7 +62,7 @@ The Connection Center makes the eight-level ladder visible and operable. A subsc
 | AC-005-08 | Given an auth failure, when diagnostics open, then each diagnostic shows pass/fail with timestamps, the failing step, and the next attempt. | REQ-005-08 | per-level fixtures + forced-failure fallback |
 | AC-005-09 | Given a non-official level, when the user enables it, then the disclosure is shown, acknowledged, and recorded in the audit log. | REQ-005-09 | per-level fixtures + forced-failure fallback |
 | AC-005-10 | Given any token, when stored, logged, or displayed, then it exists only in the keychain and appears redacted in all logs, transcripts, and screenshots; invalid_grant forces re-login. | REQ-005-10 | per-level fixtures + forced-failure fallback |
-| AC-005-11 | Given a provider with no usable HTTP API, when configured, then subprocess, shim, and browser-transport paths are selectable and health-tracked. | REQ-005-11 | per-level fixtures + forced-failure fallback |
+| AC-005-11 | Given a provider with no usable HTTP API, when configured, then the L3 subprocess path is selectable; cookie/web paths are absent with a stated reason. | REQ-005-11 | per-level fixtures + forced-failure fallback |
 | AC-005-12 | Given probe results, when a level fails, then the dashboard demotes it and shows the last probe time and reason. | REQ-005-12 | per-level fixtures + forced-failure fallback |
 | AC-005-13 | Given fixtures for each level, when replayed, then each level produces the expected normalized events. | REQ-005-02, REQ-005-11 | per-level fixtures |
 | AC-005-14 | Given a forced failure at the highest healthy level, when a turn runs, then the next level serves it and the session survives. | REQ-005-02, REQ-005-08 | forced-failure fallback test |
@@ -102,7 +102,7 @@ The Connection Center makes the eight-level ladder visible and operable. A subsc
 | REQ-005-08 | If a probe cannot run offline, show the last known result with its timestamp and mark it stale. |
 | REQ-005-09 | If the disclosure cannot be displayed (for example headless), refuse to enable the level. |
 | REQ-005-10 | If the keychain is unavailable, refuse persistence and use session-only memory with a visible warning. |
-| REQ-005-11 | If one of the three paths is unavailable, the other two remain; the health dashboard states the gap and links an issue. |
+| REQ-005-11 | If L3 is unavailable, use manual capture (L2). L6/L7 are not shipped (A-049). |
 | REQ-005-12 | If probes are disabled for privacy, show a 'manual' state and a test-now action. |
 
 ## 9. Security and privacy considerations
@@ -124,6 +124,7 @@ Owner decision at G0 (2026-12-01): all ladder levels are presented equally; the 
 - A-020: this SDD is the authoritative reference for what to build.
 - A-021: Apache-2.0 with Slint Royalty-free 2.0 attribution (ratified at G0).
 - G2 decision (2026-12-01): rotation occurs only on hard quota exhaustion; transient 429s do not rotate. At least 2 accounts are required; the maximum is provisionally 5.
+- A-049 (CR-002): cookie/localStorage/storageState capture and browser web transport are excluded; L6/L7 are not shipped in v1.
 
 ## 12. Open questions
 

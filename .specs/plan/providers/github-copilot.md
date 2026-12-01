@@ -19,7 +19,7 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented; no live log
 | L4 | GitHub App | official (documented) | Register a GitHub App; installation + user token flow. | Keychain | GitHub App API | App token obtains Copilot access. | L2 |
 | L5 | Fingerprint matching | untested | Verify before use. | - | - | - | L2 |
 | L6 | Shim | n/a | Prefer SDK/CLI paths. | - | - | - | L3 |
-| L7 | Browser transport | fragile | Drive the logged-in web UI. | Browser profile | github.com/copilot | A turn streams. | Manual capture |
+| L7 | Browser transport | `not supported (A-049)` | No web transport in v1; use the SDK/API. | - | - | - | L2/L3 |
 
 ## 3. Diagnostics checklist
 
