@@ -40,3 +40,4 @@ ADRs. Update status as evidence arrives. Source: [seed package](product/seed-pac
 | A-033 | **Marketplace (G2):** curated Git registry with signed entries for v1. | Owner G2 2026-12-01 | Trust model and cost are bounded. | product owner | accepted |
 | A-034 | **iOS non-macOS (G2):** remote Mac over SSH in v1; cloud device MCP after M7. | Owner G2 2026-12-01 | Scope/testing cost bounded. | product owner | accepted |
 | A-035 | **CPG scope (G2):** bounded 3-layer CPG (R12); no interprocedural or taint analysis in v1. | Owner G2 2026-12-01; R12 | Code-intelligence depth fixed. | product owner | accepted |
+| A-036 | **G3 documents complete:** architecture, data model, contracts, ADRs 0003–0025, test strategy, threat model, spike briefs, and traceability are drafted. Spikes S-01–S-12 are not executed (A-023). G3 approval pending. | This report; validator OK | Implementation still blocked until G3 approval. | engineering | accepted |

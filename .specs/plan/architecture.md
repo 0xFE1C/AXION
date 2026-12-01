@@ -138,5 +138,5 @@ From [R00](../research/findings/R00-baseline-audit.md):
 
 - Accepted (ratified at G0): [ADR-0001 license](../decisions/ADR-0001-license.md).
 - Proposed: [ADR-0002 crate layout](../decisions/ADR-0002-crate-layout.md).
-- Backlog 0003–0025: see [decisions/README.md](../decisions/README.md); each is decided at G3 or
-  earlier as listed in the [research plan](../research/research-plan.md) §5.
+- ADR-0003…0025 are drafted in [decisions/](../decisions/README.md); 0007/0013/0016/0018/0019/0022 are
+  already accepted at G0/G2, the rest are proposed for G3 approval.

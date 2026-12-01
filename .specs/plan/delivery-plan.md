@@ -13,7 +13,7 @@ fix the uncertainty. What is fixed here is **scope order, dependencies, and exit
 | G0 | Research findings R01–R14, references, provider map, ADR-0001/0002 drafts | **In progress** |
 | G1 | Constitution, product docs, 23 feature specs with ACs | Draft complete — awaiting owner review |
 | G2 | Every `[NEEDS CLARIFICATION]` resolved or deferred | Draft — questions listed per spec |
-| G3 | Architecture, data model, contracts, ADRs, spike briefs, test strategy, threat model | Draft (`plan/architecture.md`) |
+| G3 | Architecture, data model, contracts, ADRs, spike briefs, test strategy, threat model | Draft documents complete — approval pending |
 | G4 | Validated `backlog.json` tasks and milestone mapping | Draft (`backlog.json`) |
 | G5 | Per-milestone demo and exit criteria | Not started |
 | G6 | Release checklist, SBOM, signing, provider-green gate | Not started |

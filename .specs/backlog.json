@@ -26,7 +26,7 @@
     {
       "id": "G3",
       "name": "Plan",
-      "status": "draft",
+      "status": "in_progress",
       "deliverable": "Architecture, data model, contracts, ADRs, spikes, tests, threat model"
     },
     {
@@ -173,14 +173,14 @@
     {
       "id": 6,
       "topic": "Browser engine: bundle vs reuse",
-      "status": "open",
+      "status": "proposed",
       "adr": "ADR-0010",
       "ask_at": "G3"
     },
     {
       "id": 7,
       "topic": "Reference hardware for budgets",
-      "status": "open",
+      "status": "proposed",
       "adr": "ADR-0003/0011",
       "ask_at": "G3"
     },
@@ -229,28 +229,29 @@
     {
       "id": 14,
       "topic": "Distribution channels and signing",
-      "status": "open",
+      "status": "proposed",
       "adr": "ADR-0017",
       "ask_at": "G3"
     },
     {
       "id": 15,
       "topic": "Bundle provider CLIs or detect only",
-      "status": "open",
+      "status": "proposed",
       "adr": "ADR-0007/0020",
       "ask_at": "G3"
     },
     {
       "id": 16,
       "topic": "Health-probe policy",
-      "status": "open",
+      "status": "proposed",
       "adr": "ADR-0021/0022",
       "ask_at": "G3"
     }
   ],
   "next_actions": [
-    "Start G3: finalize architecture, ADRs 0003-0025, spike briefs, data model, test strategy, threat model",
-    "M0: run cargo test --workspace and record the baseline (deferred during SDD authoring by owner)"
+    "Owner G3 review of ADRs and the four G3 decisions",
+    "G4: validate backlog tasks and milestone mapping",
+    "M0: baseline tests, CI, toolchain pin, first spikes"
   ],
   "features": [
     {
@@ -5344,6 +5345,12 @@
       "title": "G0 approval: license B, platforms A-019, provider list, Anthropic stance, G1 order",
       "status": "done",
       "evidence": "Owner answers recorded 2026-12-01; G0 report approved; ADR-0001 ratified; A-016/A-024/A-025 added"
+    },
+    {
+      "id": "TASK-SDD-006",
+      "title": "G3 documents: architecture, data model, contracts, ADRs 0003-0025, test strategy, threat model, spike briefs, traceability, G3 report",
+      "status": "done",
+      "evidence": "25 ADRs, 12 spike briefs, 97-row traceability; scripts/validate_specs.py OK"
     }
   ],
   "g0_answers": {
@@ -5416,5 +5423,19 @@
     "marketplace": "curated Git registry with signed entries",
     "ios_non_macos": "remote Mac over SSH in v1; cloud device MCP after M7",
     "cpg": "bounded 3-layer CPG from R12; no interprocedural or taint analysis in v1"
+  },
+  "g3_documents": {
+    "date": "2026-12-01",
+    "status": "documents_complete_approval_pending",
+    "architecture": "plan/architecture.md",
+    "data_model": "plan/data-model.md",
+    "contracts": "plan/contracts.md",
+    "adrs": "decisions/README.md",
+    "test_strategy": "quality/test-strategy.md",
+    "threat_model": "quality/threat-model.md",
+    "spikes": "plan/spikes/README.md",
+    "traceability": "quality/traceability.md",
+    "report": "quality/g3-report.md",
+    "spikes_status": "not_started (A-023)"
   }
 }

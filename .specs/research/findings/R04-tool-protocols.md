@@ -84,7 +84,7 @@ Good existing choices: strict `mcp::<server>::<tool>` namespacing, `PermissionTi
 - **Adopt ACP v1** via `agent-client-protocol`; reject v2 Preview until stable.
 - **Adopt Agent Skills** with mandatory project-trust gating and directory allowlisting; treat
   `allowed-tools` as advisory and enforce real permissions in AXION.
-- **Adopt issue 002** (see feature 007) to replace `mcp.rs` rather than patching it.
+- Replace `crates/axion-core/src/mcp.rs` in M3 (tracked under feature 007) instead of patching the hand-rolled JSON-RPC loop.
 
 ## 7. Risks and open questions
 
