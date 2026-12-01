@@ -266,7 +266,7 @@
         "P6"
       ],
       "depends_on": [],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/001-app-shell-design-system/spec.md",
       "requirements": [
         {
@@ -523,7 +523,7 @@
       "depends_on": [
         "001"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/002-onboarding-settings/spec.md",
       "requirements": [
         {
@@ -749,7 +749,7 @@
         "P5"
       ],
       "depends_on": [],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/003-storage-redb/spec.md",
       "requirements": [
         {
@@ -981,7 +981,7 @@
       "depends_on": [
         "003"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/004-provider-gateway/spec.md",
       "requirements": [
         {
@@ -1276,7 +1276,7 @@
         "004",
         "021"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/005-account-connections/spec.md",
       "requirements": [
         {
@@ -1721,7 +1721,7 @@
         "004",
         "008"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/006-agent-runtime/spec.md",
       "requirements": [
         {
@@ -1952,7 +1952,7 @@
         "006",
         "008"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/007-tool-registry-mcp-acp/spec.md",
       "requirements": [
         {
@@ -2171,7 +2171,7 @@
         "P6"
       ],
       "depends_on": [],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/008-permissions-sandbox-killswitch/spec.md",
       "requirements": [
         {
@@ -2393,7 +2393,7 @@
         "003",
         "004"
       ],
-      "status": "spec-draft",
+      "status": "spec-approved",
       "spec_path": "features/009-session-workspace-ui/spec.md",
       "requirements": [
         {
@@ -5376,8 +5376,20 @@
       "008",
       "009"
     ],
-    "status": "in_review",
+    "status": "batch_001_009_approved",
     "report": "quality/g1-review-001-009.md",
-    "date": "2026-12-01"
+    "date": "2026-12-01",
+    "approved": [
+      "001",
+      "002",
+      "003",
+      "004",
+      "005",
+      "006",
+      "007",
+      "008",
+      "009"
+    ],
+    "approved_date": "2026-12-01"
   }
 }
