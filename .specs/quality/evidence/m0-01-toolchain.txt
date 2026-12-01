@@ -1,0 +1,10 @@
+# M0-01 Toolchain Evidence (2026-12-01T05:31:03Z)
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
+---
+rustc 1.100.0 (0ef1bc386 2026-11-09) (Arch Linux rust 1:1.100.0-1)
+cargo 1.100.0 (3acc79c0c 2026-11-05) (Arch Linux rust 1:1.100.0-1)
+rustfmt 1.11.0
+clippy 0.1.100
