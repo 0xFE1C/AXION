@@ -109,8 +109,8 @@ feature parity beyond chat/tools/streaming.
 
 ## 12. Open questions
 
-- [NEEDS CLARIFICATION: Kimi Code OAuth token filename inside ~/.kimi-code/.]
-- [NEEDS CLARIFICATION: Z.ai rate-limit tiers and the China-host base URL.]
+- [NEEDS CLARIFICATION: Kimi web token refresh/expiry and Kimi Code OAuth token filename inside ~/.kimi-code/.]
+- [NEEDS CLARIFICATION: Z.ai captcha requirements, JWT expiry, rate-limit tiers, and the China-host base URL.]
 - [NEEDS CLARIFICATION: Antigravity keyring entry naming and token lifetime.]
 - [NEEDS CLARIFICATION: Token Harbor API details (deferred to G3).]
 

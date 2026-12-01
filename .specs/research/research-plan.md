@@ -372,6 +372,7 @@ where the sandbox boundary sits, not for the OS mechanics.
 | 2026-12-01 | Findings written for R01–R14: R01/R02/R04/R13 covered; R03 partial (documented only, no live token); R05/R06/R07 in progress pending spikes; R08/R09/R10 researched; R11 partial; R12/R14 decided. Provider map and references updated; 8 baseline defects recorded. | [findings index](findings/README.md); [provider map](provider-compliance.md); [references](references.md); R00 §8 |
 | 2026-12-01 | G0 approved: license B, platforms A-019, provider list (OpenAI, Anthropic, Gemini, Ollama, OpenRouter), Anthropic all levels equal, G1 order 001-009 | [G0 report](../quality/g0-report.md); [assumptions](../assumptions.md) A-016/A-024/A-025 |
 | 2026-12-01 | CR-001: added feature 024 provider playbooks; R03a researched Kimi/Z.ai/Antigravity. Kimi API+CLI/ACP documented; Z.ai web ToS-prohibited; Antigravity ACP/headless only | [R03a](findings/R03a-kimi-zai-antigravity.md); [playbooks](../plan/providers/README.md) |
+| 2026-12-01 | R03b analyzed OmniRoute@cc595e5 (MIT, read-only): Kimi web Connect-RPC token capture, Kimi Code device flow, Z.ai web JWT, ChatGPT cookie→storageState, Claude web cookie/org/Cloudflare, Claude Code setup-token, Antigravity projectId/Cloud Code | [R03b](findings/R03b-omniroute-analysis.md) |
 | Next | CR-001 delta review; M0 records the test baseline | Pending |
 
 ## 11. Out of scope

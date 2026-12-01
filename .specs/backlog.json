@@ -5562,8 +5562,8 @@
         }
       ],
       "open_questions": [
-        "Kimi Code OAuth token filename inside ~/.kimi-code/.",
-        "Z.ai rate-limit tiers and China-host base URL.",
+        "Kimi web token refresh/expiry and Kimi Code OAuth token filename.",
+        "Z.ai captcha requirements, JWT expiry, rate-limit tiers, and China-host base URL.",
         "Antigravity keyring entry naming and token lifetime.",
         "Token Harbor API details (deferred to G3)."
       ],
@@ -5612,6 +5612,12 @@
       "title": "G4 approval; SDD complete through G4; M0 deferred",
       "status": "done",
       "evidence": "Owner answer 2026-12-01; G4 report approved"
+    },
+    {
+      "id": "TASK-SDD-010",
+      "title": "Analyze OmniRoute account connections and enrich provider playbooks",
+      "status": "done",
+      "evidence": "R03b (repo cc595e5, MIT, read-only); playbooks for Kimi/Z.ai/ChatGPT/Claude/Google enriched; provider map/references updated"
     }
   ],
   "g0_answers": {

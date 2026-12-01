@@ -11,6 +11,7 @@ packets and [references.md](../references.md) for the registry.
 | [R02-provider-protocols.md](R02-provider-protocols.md) | Provider wire protocols | Covered - 2026-12-01 | 2026-12-01 |
 | [R03-subscription-connectivity.md](R03-subscription-connectivity.md) | Subscription ladder | Partial (documented only) - 2026-12-01 | 2026-12-01 |
 | [R03a-kimi-zai-antigravity.md](R03a-kimi-zai-antigravity.md) | Kimi, Z.ai, Antigravity connectivity | Researched (documented only) - 2026-12-01 | 2026-12-01 |
+| [R03b-omniroute-analysis.md](R03b-omniroute-analysis.md) | OmniRoute account-connection analysis (third-party reference) | Reference analysis - 2026-12-01 | 2026-12-01 |
 | [R04-tool-protocols.md](R04-tool-protocols.md) | MCP / ACP / skills | Covered - 2026-12-01 | 2026-12-01 |
 | [R05-slint-at-scale.md](R05-slint-at-scale.md) | Slint at scale + licensing | In progress | 2026-12-01 |
 | [R06-embedded-browser.md](R06-embedded-browser.md) | Embedded browser | In progress (feasibility unmeasured) - 2026-12-01 | 2026-12-01 |

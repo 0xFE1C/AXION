@@ -33,6 +33,13 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented; no live log
   headless mode are permitted. Extracting OAuth tokens/entitlements for direct third-party use and
   using it as a raw model proxy are prohibited. AXION ships **L3 only**.
 
+### Reference note (OmniRoute@cc595e5)
+
+- Antigravity IDE and `agy` share the same Google OAuth client, token refresh, and Cloud Code API.
+- Every connection needs a **projectId**: `loadCodeAssist` → `onboardUser` → retry `loadCodeAssist`; models come from `/v1internal:models` and `:fetchAvailableModels` on `daily-cloudcode-pa.googleapis.com` / `cloudcode-pa.googleapis.com`.
+- Quota is account-shared (5-hour sprint + 7-day baseline); multiple Google accounts create independent pools.
+- OmniRoute calls these endpoints directly with an OAuth token. **AXION does not adopt that path**; it uses `agy acp` / `agy -p` only, per the Antigravity ToS (R03a/R03b).
+
 ## 3. Diagnostics checklist
 
 - Gemini API key validity and quota

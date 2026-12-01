@@ -40,7 +40,7 @@ Last verified: never live · Prior evidence: 2026-11-30, refreshed 2026-12-01 ·
 | L3 | Codex binary as subprocess (app-server) | `tolerated` (documented) | `openai/codex` app-server docs | unknown | JSON-RPC/JSONL; interrupt/steer/compact. |
 | L4 | Own OAuth client | `n/a` | — | — | Subsumed by SIWC dynamic registration. |
 | L5 | Client fingerprint matching | `fragile` | Codex headers/source | unknown | Versioned table (ADR-0007). |
-| L6 | Local translation shim over web surface | `fragile` | — | — | R14/ADR-0023; disclosure required. |
+| L6 | Shim over chatgpt.com | `unofficial` | R03b | — | Cookie → Playwright storageState; headed Chrome/CDP; tunnel for tools; disclosure. |
 | L7 | Browser-driven transport | `fragile` | — | — | Slowest; survives while the web UI exists. |
 
 Preview restrictions: `store:false`, `stream:true`; rejects `max_output_tokens`, `temperature`,
@@ -54,11 +54,11 @@ Last verified: never live · Prior evidence: 2026-11-30, policy refreshed 2026-1
 | --- | --- | --- | --- | --- | --- |
 | L0 | Official third-party OAuth | `unofficial` (policy-prohibited) | Claude compliance docs | unknown | Third-party Claude.ai login is not allowed. |
 | L1 | Local credential reuse | `unofficial` (policy-prohibited) | Prior research | unknown | Never move/write back; disclosure required if shipped. |
-| L2 | Manual capture | `official` (API key) / prohibited (Claude.ai token) | Anthropic API docs | unknown | API-key mode is the clean path. |
+| L2 | Manual capture | `official` (API key / setup-token) | Anthropic docs; R03b | unknown | `claude setup-token` yields a one-year `sk-ant-oat01-` token; validate with `max_tokens:1`. |
 | L3 | Unmodified Claude Code binary as subprocess | `tolerated` (clean path) | Claude compliance docs | unknown | Host the unmodified binary; no token routing. |
 | L4 | Own OAuth client | `untested` | — | — | Availability unlikely; verify. |
 | L5 | Fingerprint matching | `fragile` | Claude Code docs (READ-ONLY) | unknown | Versioned and server-gated. |
-| L6 | Shim over claude.ai | `unofficial` | — | — | R14; disclosure required. |
+| L6 | Shim over claude.ai | `unofficial` | R03b | — | Cookie + org `/api/organizations` + conversation endpoint; Cloudflare/TLS fingerprint; disclosure. |
 | L7 | Browser transport | `fragile` | — | — | Logged-in profile + DOM extraction. |
 
 Policy excerpt (paraphrase, access 2026-12-01): third parties may not offer Claude.ai login, collect
@@ -86,14 +86,14 @@ Last verified: never live · Evidence: R03a (2026-12-01) · Release: supported, 
 
 | Level | Technique | Status | Evidence pointer | Notes |
 | --- | --- | --- | --- | --- |
-| L0 | First-party Kimi Code device flow (`kimi login`) | `official` (first-party only) | R03a; Kimi Code docs | No third-party client registration documented. |
+| L0 | Kimi Code device flow | `official` (public client id) | R03a; R03b; Kimi Code docs | `auth.kimi.com` device authorization; public `kimi_id` client. |
 | L1 | Local credential reuse (`~/.kimi-code/`) | `partial` | R03a | Exact token file not documented; manual capture required. |
-| L2 | Moonshot API key | `official` | R03a; platform.kimi.ai docs | Chat/Responses/Messages endpoints; `.ai` and `.cn` keys are separate. |
+| L2 | Moonshot API key | `official` | R03a; platform.kimi.ai docs | Chat/Responses/Messages; `.ai` and `.cn` keys separate; coding API at `api.kimi.com/coding/v1`. |
 | L3 | `kimi acp` / `kimi -p` / `kimi web` | `tolerated` (documented) | R03a; Kimi Code CLI/ACP docs | ACP v1 stdio; stream-json; local REST/WS bearer. |
 | L4 | Own OAuth client | `unknown` | R03a | No public client registration documented. |
 | L5 | Fingerprint matching | `n/a` | R03a | Do not present. |
-| L6 | Shim over kimi.com | `unknown/unofficial` | R03a; Kimi ToS 3.4(9) | Web surface undocumented; ToS-risky; disclosure if exposed. |
-| L7 | Browser transport | `unknown/unofficial` | R03a | Same. |
+| L6 | Shim over kimi.ai | `unofficial` | R03a/R03b; Kimi ToS 3.4(9) | Token from localStorage `access_token`/`kimi-auth`; Connect-RPC; third-party reference; disclosure. |
+| L7 | Browser transport | `unofficial` | R03a/R03b | Same; browser profile path. |
 
 ## Z.ai / Zhipu GLM
 
@@ -107,7 +107,7 @@ Last verified: never live · Evidence: R03a (2026-12-01) · Release: supported, 
 | L3 | Provider binary | `unknown` | R03a | ZCode is a GUI ADE; no CLI/ACP documented. |
 | L4 | Own OAuth client | `unknown` | R03a | None documented. |
 | L5 | Fingerprint matching | `n/a` | R03a | Do not present. |
-| L6 | Shim over chat.z.ai | `unofficial (ToS-prohibited)` | R03a; owner 2026-12-01 | Owner-enabled, disclosure + ban-risk, default off; API is the clean path. |
+| L6 | Shim over chat.z.ai | `unofficial (ToS-prohibited)` | R03a/R03b; owner 2026-12-01 | JWT from localStorage `token`; userId from JWT; captcha; owner-enabled, default off. |
 | L7 | Browser transport | `unofficial (ToS-prohibited)` | R03a; owner 2026-12-01 | Same; owner-enabled only. |
 
 **Antigravity (R03a):** connect only via `agy acp`/`agy -p` (L3); extracting OAuth tokens/entitlements for direct third-party use is prohibited by ToS §6. The Gemini API key is a separate product, not an Antigravity entitlement.

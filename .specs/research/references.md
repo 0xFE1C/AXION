@@ -140,6 +140,7 @@ release pages on 2026-12-01. "verify" means the source did not clearly state a u
 | REF-107 | Z.ai Terms of Use | 2026-12-01 | terms | R03a | Automated access/third-party software prohibited. |
 | REF-108 | Antigravity ACP/headless docs | current | docs | R03a | `agy acp`, `agy -p`, auth methods. |
 | REF-109 | Antigravity Terms | 2026-12-01 | terms | R03a | ACP/headless allowed; token extraction prohibited. |
+| REF-110 | cheaper-inference/OmniRoute @ `cc595e50e1186e5024cd33fe43d7a7ef8b4375dd` | 2026-12-01 | MIT | R03b | Read-only reference analysis; no code copied. |
 
 
 ## E. Registry rules
