@@ -984,7 +984,7 @@
       "depends_on": [
         "003"
       ],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/004-provider-gateway/spec.md",
       "requirements": [
         {
@@ -1160,7 +1160,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-004-01, AC-004-02, AC-004-03, AC-004-04, AC-004-05, AC-004-06, AC-004-07, AC-004-08, AC-004-09",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-004-01",
@@ -1182,7 +1182,7 @@
           "blocked_by": [
             "TASK-004-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-004-01",
@@ -1200,7 +1200,7 @@
           "blocked_by": [
             "TASK-004-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-004-01",
@@ -1219,7 +1219,7 @@
             "TASK-004-02",
             "TASK-004-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-004-01",
@@ -1241,7 +1241,7 @@
           "blocked_by": [
             "TASK-004-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-004-01",

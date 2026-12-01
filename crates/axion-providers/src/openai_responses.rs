@@ -9,7 +9,7 @@ use crate::ir::{
     UsageMetrics,
 };
 use crate::keychain::SecretStore;
-use crate::openai_chat::map_http_status;
+use crate::openai_chat::map_http_status_with_headers;
 use crate::sse::SseParser;
 use axion_storage::schema::ReasoningEffort;
 use futures_util::StreamExt;
@@ -61,6 +61,16 @@ pub fn build_openai_responses_payload(req: &CanonicalRequest) -> Value {
                                 "call_id": tool_call_id,
                                 "name": tool_name,
                                 "arguments": arguments_json,
+                            }));
+                        }
+                        ContentPart::Opaque {
+                            provider_tag,
+                            payload_json,
+                        } => {
+                            input_items.push(json!({
+                                "type": "message",
+                                "role": "assistant",
+                                "content": [{ "type": "output_text", "text": format!("[opaque:{provider_tag}] {payload_json}") }]
                             }));
                         }
                         ContentPart::Thinking { .. }
@@ -194,8 +204,9 @@ pub async fn invoke_openai_responses(
 
     let status = response.status();
     if !status.is_success() {
+        let headers = response.headers().clone();
         let err_body = response.text().await.unwrap_or_default();
-        return Err(map_http_status(status, &err_body));
+        return Err(map_http_status_with_headers(status, &headers, &err_body));
     }
 
     if req.background || !req.stream {
@@ -239,8 +250,13 @@ pub async fn invoke_openai_responses(
                 .map_err(|err| ProviderError::Network(err.to_string()))?;
             let poll_status = poll_resp.status();
             if !poll_status.is_success() {
+                let headers = poll_resp.headers().clone();
                 let err_body = poll_resp.text().await.unwrap_or_default();
-                return Err(map_http_status(poll_status, &err_body));
+                return Err(map_http_status_with_headers(
+                    poll_status,
+                    &headers,
+                    &err_body,
+                ));
             }
             obj = poll_resp
                 .json()

@@ -4,6 +4,7 @@
 //! and custom OpenAI-compatible gateways.
 
 use crate::ProviderError;
+use crate::accounting::parse_retry_after_header;
 use crate::ir::{
     CanonicalRequest, CanonicalStreamEvent, ConnectionTestResult, ContentPart, MessageRole,
     ProviderEndpoint, UsageMetrics,
@@ -13,17 +14,32 @@ use crate::sse::SseParser;
 use axion_storage::schema::ReasoningEffort;
 use futures_util::StreamExt;
 use reqwest::Client;
+use reqwest::header::HeaderMap;
 use serde_json::{Value, json};
 use std::time::Instant;
 use tokio::sync::mpsc;
 
 /// Maps upstream HTTP error status codes onto canonical `ProviderError` codes.
 pub(crate) fn map_http_status(status: reqwest::StatusCode, body: &str) -> ProviderError {
+    map_http_status_with_headers(status, &HeaderMap::new(), body)
+}
+
+/// Maps upstream HTTP error status codes and headers (including `Retry-After`) onto `ProviderError`.
+pub(crate) fn map_http_status_with_headers(
+    status: reqwest::StatusCode,
+    headers: &HeaderMap,
+    body: &str,
+) -> ProviderError {
     let code = status.as_u16();
     match code {
         401 | 403 => ProviderError::Auth(format!("HTTP {code}: {body}")),
-        429 => ProviderError::RateLimit(format!("HTTP 429: {body}")),
-        400 | 404 | 405 | 415 | 422 => {
+        402 => ProviderError::SpendCap(format!("HTTP 402: {body}")),
+        429 => ProviderError::RateLimit {
+            message: format!("HTTP 429: {body}"),
+            retry_after_ms: parse_retry_after_header(headers),
+        },
+        503 | 529 => ProviderError::Overloaded(format!("HTTP {code}: {body}")),
+        400 | 404 | 405 | 413 | 415 | 422 => {
             ProviderError::ProtocolMismatch(format!("HTTP {code}: {body}"))
         }
         _ => ProviderError::Network(format!("HTTP {code}: {body}")),
@@ -78,6 +94,15 @@ pub fn build_openai_chat_payload(req: &CanonicalRequest) -> Value {
                                     "arguments": arguments_json,
                                 }
                             }));
+                        }
+                        ContentPart::Opaque {
+                            provider_tag,
+                            payload_json,
+                        } => {
+                            if !text_buf.is_empty() {
+                                text_buf.push('\n');
+                            }
+                            text_buf.push_str(&format!("[opaque:{provider_tag}] {payload_json}"));
                         }
                         ContentPart::Thinking { .. }
                         | ContentPart::ImageBase64 { .. }
@@ -223,8 +248,9 @@ pub async fn stream_openai_chat(
 
     let status = response.status();
     if !status.is_success() {
+        let headers = response.headers().clone();
         let err_body = response.text().await.unwrap_or_default();
-        return Err(map_http_status(status, &err_body));
+        return Err(map_http_status_with_headers(status, &headers, &err_body));
     }
 
     let mut parser = SseParser::default();

@@ -1,0 +1,62 @@
+   Compiling axion-providers v1.0.0 (/home/felix/MyProject/AXION/crates/axion-providers)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.77s
+     Running unittests src/lib.rs (target/debug/build/axion-providers/3f31cd4265c54169/out/axion_providers-3f31cd4265c54169)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/anthropic_messages.rs (target/debug/build/axion-providers/95333c57fc8b661d/out/anthropic_messages-95333c57fc8b661d)
+
+running 1 test
+test anthropic_messages_emits_headers_thinking_cache_control_and_parses_sse ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/openai_chat.rs (target/debug/build/axion-providers/6749e306f1e2fef7/out/openai_chat-6749e306f1e2fef7)
+
+running 3 tests
+test openai_chat_streams_reasoning_text_tools_and_usage_losslessly ... ok
+test openai_chat_maps_401_and_429_and_discovers_models ... ok
+test keychain_isolation_stores_zero_plaintext_secrets_in_redb ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/provider_fixtures_and_fuzz.rs (target/debug/build/axion-providers/137dc9951bf49ee3/out/provider_fixtures_and_fuzz-137dc9951bf49ee3)
+
+running 4 tests
+test tst_004_09_unmappable_and_malformed_events_surface_raw_payload_errors ... ok
+test tst_004_03_stream_parsers_normalize_all_four_wire_protocols ... ok
+test tst_004_07_recorded_fixtures_replay_identically_under_arbitrary_chunk_splits ... ok
+TST-004-08 S-08 fuzz report: iterations=3000 parser_evals=12000 frames_processed=8269 panics=0
+test tst_004_08_fuzz_sse_and_all_four_wire_parsers_zero_panics ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/provider_gateway_acceptance.rs (target/debug/build/axion-providers/a0d22b028d9857e7/out/provider_gateway_acceptance-a0d22b028d9857e7)
+
+running 7 tests
+test tst_004_02_model_capabilities_and_chip_rendering_with_unknown_fallback ... ok
+test tst_004_05_mid_session_model_switch_preserves_transcript_and_marks_lossy_conversions ... ok
+test tst_004_09_deterministic_mock_provider_completes_e2e_tool_call_turn ... ok
+test tst_004_10_gpt54_chat_completions_refuses_tools_with_non_none_reasoning_effort ... ok
+test tst_004_01_all_supported_providers_and_custom_relay_stream_through_one_interface ... ok
+NFR-004-01 stream normalization overhead: 0.00206 ms/event (budget < 5.0 ms)
+test tst_004_06_canonical_model_survives_provider_swaps_without_rebuild_or_leakage ... ok
+test tst_004_04_usage_cost_meters_retry_after_backoff_and_fallback_profile ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/responses_and_gemini.rs (target/debug/build/axion-providers/3d26dfe2a4deb933/out/responses_and_gemini-3d26dfe2a4deb933)
+
+running 1 test
+test responses_and_gemini_adapters_preserve_protocol_native_features ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests axion_providers
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

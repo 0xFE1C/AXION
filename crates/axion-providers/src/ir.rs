@@ -63,6 +63,12 @@ pub enum ContentPart {
         content: String,
         is_error: bool,
     },
+    /// Opaque provider-specific part preserved in canonical history without leaking provider
+    /// Rust types (`ADR-0006`); degraded to text with a visible marker when switching providers.
+    Opaque {
+        provider_tag: String,
+        payload_json: String,
+    },
 }
 
 /// Single conversation message in Canonical IR.

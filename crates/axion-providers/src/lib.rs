@@ -1,13 +1,18 @@
-//! AXION multi-provider, multi-protocol AI Gateway & OS Keychain boundary.
+//! AXION multi-provider, multi-protocol AI Gateway & OS Keychain boundary (`Feature 004`, `ADR-0006`).
 //!
-//! Implements the Canonical AI IR and four native wire protocol adapters defined
-//! in `.agent/specs/03-contracts/api.yaml` (Section B).
+//! Implements the Canonical AI IR, capability descriptors, usage/cost accounting, `Retry-After`
+//! backoff + fallback profiles, lossless mid-session handoff, deterministic mock provider, and
+//! four native wire protocol adapters.
 
+pub mod accounting;
 pub mod anthropic;
+pub mod capabilities;
 pub mod gateway;
 pub mod gemini;
+pub mod handoff;
 pub mod ir;
 pub mod keychain;
+pub mod mock;
 pub mod openai_chat;
 pub mod openai_responses;
 pub mod sse;
@@ -40,15 +45,26 @@ pub enum ProviderError {
     #[error("provider authentication rejected: {0}")]
     Auth(String),
 
-    /// Upstream HTTP 429 rate limit (`AXION_ERR_GW_RATE_LIMIT`).
-    #[error("provider rate limited: {0}")]
-    RateLimit(String),
+    /// Upstream HTTP 402 billing/spend-cap limit (`AXION_ERR_GW_SPEND_CAP`).
+    #[error("provider spend cap or quota reached: {0}")]
+    SpendCap(String),
 
-    /// Wire format mismatch (`AXION_ERR_GW_PROTOCOL_MISMATCH`).
+    /// Upstream HTTP 429 rate limit with optional `Retry-After` delay (`AXION_ERR_GW_RATE_LIMIT`).
+    #[error("provider rate limited: {message}")]
+    RateLimit {
+        message: String,
+        retry_after_ms: Option<u64>,
+    },
+
+    /// Upstream HTTP 503/529 overload (`AXION_ERR_GW_OVERLOADED`).
+    #[error("provider overloaded: {0}")]
+    Overloaded(String),
+
+    /// Wire format mismatch or HTTP 400/413/422 error (`AXION_ERR_GW_PROTOCOL_MISMATCH`).
     #[error("wire protocol mismatch: {0}")]
     ProtocolMismatch(String),
 
-    /// Transport or DNS/TLS failure (`AXION_ERR_GW_NETWORK`).
+    /// Transport or DNS/TLS/5xx failure (`AXION_ERR_GW_NETWORK`).
     #[error("provider network error: {0}")]
     Network(String),
 
@@ -64,19 +80,33 @@ impl ProviderError {
         match self {
             Self::KeychainUnavailable(_) => "AXION_ERR_KEYCHAIN_UNAVAILABLE",
             Self::Auth(_) => "AXION_ERR_GW_AUTH",
-            Self::RateLimit(_) => "AXION_ERR_GW_RATE_LIMIT",
+            Self::SpendCap(_) => "AXION_ERR_GW_SPEND_CAP",
+            Self::RateLimit { .. } => "AXION_ERR_GW_RATE_LIMIT",
+            Self::Overloaded(_) => "AXION_ERR_GW_OVERLOADED",
             Self::ProtocolMismatch(_) => "AXION_ERR_GW_PROTOCOL_MISMATCH",
             Self::Network(_) => "AXION_ERR_GW_NETWORK",
             Self::CapabilityMissing(_) => "AXION_ERR_GW_CAPABILITY_MISSING",
         }
     }
 
-    /// Indicates whether the Hyper-Harness may retry this failure with backoff.
+    /// Indicates whether the gateway may retry this failure with backoff.
     #[must_use]
     pub const fn is_retryable(&self) -> bool {
         matches!(
             self,
-            Self::KeychainUnavailable(_) | Self::RateLimit(_) | Self::Network(_)
+            Self::KeychainUnavailable(_)
+                | Self::RateLimit { .. }
+                | Self::Overloaded(_)
+                | Self::Network(_)
         )
+    }
+
+    /// Returns the server-supplied `Retry-After` delay in milliseconds if present.
+    #[must_use]
+    pub const fn retry_after_ms(&self) -> Option<u64> {
+        match self {
+            Self::RateLimit { retry_after_ms, .. } => *retry_after_ms,
+            _ => None,
+        }
     }
 }

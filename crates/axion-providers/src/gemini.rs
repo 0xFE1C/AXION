@@ -9,7 +9,7 @@ use crate::ir::{
     UsageMetrics,
 };
 use crate::keychain::SecretStore;
-use crate::openai_chat::map_http_status;
+use crate::openai_chat::map_http_status_with_headers;
 use crate::sse::SseParser;
 use axion_storage::schema::ReasoningEffort;
 use futures_util::StreamExt;
@@ -70,6 +70,12 @@ pub fn build_gemini_payload(req: &CanonicalRequest) -> Value {
                         }
                     }))
                 }
+                ContentPart::Opaque {
+                    provider_tag,
+                    payload_json,
+                } => Some(json!({
+                    "text": format!("[opaque:{provider_tag}] {payload_json}")
+                })),
                 ContentPart::Thinking { .. } => None,
             })
             .collect();
@@ -160,8 +166,9 @@ pub async fn stream_gemini_native(
 
     let status = response.status();
     if !status.is_success() {
+        let headers = response.headers().clone();
         let err_body = response.text().await.unwrap_or_default();
-        return Err(map_http_status(status, &err_body));
+        return Err(map_http_status_with_headers(status, &headers, &err_body));
     }
 
     let mut parser = SseParser::default();

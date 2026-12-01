@@ -208,20 +208,20 @@
       "feature": "004",
       "ac": "AC-004-01",
       "tier": "contract",
-      "planned_path": "tests/features/004-provider-gateway/TST-004-01.rs",
-      "fixture": "fixture contract tests + mock provider",
+      "planned_path": "crates/axion-providers/tests/provider_gateway_acceptance.rs",
+      "fixture": "loopback HTTP tests across Chat Completions, Responses, Anthropic, Gemini, Ollama, and custom relay",
       "command": "cargo test --workspace tst_004_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-004-02",
       "feature": "004",
       "ac": "AC-004-02",
       "tier": "contract",
-      "planned_path": "tests/features/004-provider-gateway/TST-004-02.rs",
-      "fixture": "fixture contract tests + mock provider",
+      "planned_path": "crates/axion-providers/tests/provider_gateway_acceptance.rs",
+      "fixture": "capability discovery, catalog descriptors, and unknown model chip fallback",
       "command": "cargo test --workspace tst_004_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-004-03",
@@ -238,30 +238,30 @@
       "feature": "004",
       "ac": "AC-004-04",
       "tier": "contract",
-      "planned_path": "tests/features/004-provider-gateway/TST-004-04.rs",
-      "fixture": "fixture contract tests + mock provider",
+      "planned_path": "crates/axion-providers/tests/provider_gateway_acceptance.rs",
+      "fixture": "token/USD cost meters, unknown cost fallback, 429 Retry-After backoff, and FallbackProfile failover",
       "command": "cargo test --workspace tst_004_04",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-004-05",
       "feature": "004",
       "ac": "AC-004-05",
       "tier": "contract",
-      "planned_path": "tests/features/004-provider-gateway/TST-004-05.rs",
-      "fixture": "fixture contract tests + mock provider",
+      "planned_path": "crates/axion-providers/tests/provider_gateway_acceptance.rs",
+      "fixture": "mid-session model switch preserving transcript + inline lossy markers + summarized handoff",
       "command": "cargo test --workspace tst_004_05",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-004-06",
       "feature": "004",
       "ac": "AC-004-06",
       "tier": "contract",
-      "planned_path": "tests/features/004-provider-gateway/TST-004-06.rs",
-      "fixture": "fixture contract tests + mock provider",
+      "planned_path": "crates/axion-providers/tests/provider_gateway_acceptance.rs",
+      "fixture": "canonical model roundtrip across all 4 wire builders + NFR-004-01 latency (< 5 ms/event)",
       "command": "cargo test --workspace tst_004_06",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-004-07",
@@ -288,8 +288,8 @@
       "feature": "004",
       "ac": "AC-004-09",
       "tier": "contract",
-      "planned_path": "crates/axion-providers/tests/provider_fixtures_and_fuzz.rs",
-      "fixture": "unmappable & malformed event error surfacing with raw payloads (S-08)",
+      "planned_path": "crates/axion-providers/tests/provider_gateway_acceptance.rs",
+      "fixture": "deterministic mock provider E2E tool-call turn + malformed raw-payload errors",
       "command": "cargo test --workspace tst_004_09",
       "status": "passing"
     },
@@ -298,10 +298,10 @@
       "feature": "004",
       "ac": "AC-004-10",
       "tier": "contract",
-      "planned_path": "tests/features/004-provider-gateway/TST-004-10.rs",
-      "fixture": "contract test",
+      "planned_path": "crates/axion-providers/tests/provider_gateway_acceptance.rs",
+      "fixture": "GPT-5.4 Chat Completions tools + non-Off reasoning-effort refusal & chip indicator",
       "command": "cargo test --workspace tst_004_10",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-005-01",
