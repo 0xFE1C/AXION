@@ -38,8 +38,8 @@ Spikes → G4 Tasks → G5 per Milestone → G6 Release. See
 
 | Gate | State | Evidence |
 | --- | --- | --- |
-| G0 Research | **Draft report submitted for owner approval** | Findings R00–R14; [G0 report](quality/g0-report.md); test baseline deferred to M0 |
-| G1 Spec | Draft — every feature has a `spec.md`; scope answers are recorded | `features/*/spec.md` |
+| G0 Research | **Approved 2026-12-01** | Findings R00–R14; [G0 report](quality/g0-report.md); owner decisions recorded |
+| G1 Spec | Draft — review starts with specs 001-009 | `features/*/spec.md` |
 | G2 Clarify | Draft — open questions marked `[NEEDS CLARIFICATION]` | `features/*/spec.md` §12 |
 | G3 Plan | Draft — architecture and delivery plan ready for review | `plan/`, `decisions/` |
 | G4 Tasks | Draft — `backlog.json` with phases, gates, and dependency rules | `backlog.json` |

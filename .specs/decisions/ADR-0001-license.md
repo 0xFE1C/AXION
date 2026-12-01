@@ -1,14 +1,13 @@
 # ADR-0001 — Project License and Slint License Option
 
-Status: **Accepted (provisional)** — owner approval 2026-12-01, ratified at G0
+Status: **Accepted (ratified at G0, 2026-12-01)**
 Date: 2026-12-01 · Deciders: product owner · Consulted: engineering, legal (recommended)
 
 ## Context and decision drivers
 
 - The seed requires deciding the project license and verifying every dependency's license,
   **including Slint's licensing options**, before the first release (seed §1.4.4, §5.5).
-- `Cargo.toml` currently declares `license = "Apache-2.0"` for the workspace (provisional,
-  assumption A-002).
+- `Cargo.toml` declares `license = "Apache-2.0"` for the workspace (ratified at G0; A-002 accepted).
 - `cargo metadata` for the resolved toolchain reports:
   `slint 1.19.1 :: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0`.
 - Key non-UI dependencies are permissive: `redb` MIT/Apache-2.0, `keyring` MIT/Apache-2.0,
@@ -51,8 +50,7 @@ Date: 2026-12-01 · Deciders: product owner · Consulted: engineering, legal (re
 
 ## Decision
 
-**Option B accepted provisionally by the product owner on 2026-12-01** (owner directive: continue
-with the recommended default; ratify in writing at G0). The project stays Apache-2.0 and uses Slint
+**Option B ratified by the product owner at G0 on 2026-12-01.** The project stays Apache-2.0 and uses Slint
 under the **Royalty-free 2.0** license, satisfying attribution with the `AboutSlint` widget in the
 existing splash/about flow (the UI already has `SplashWindow` and Settings).
 

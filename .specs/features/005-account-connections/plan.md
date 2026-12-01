@@ -42,7 +42,7 @@ See [contracts/README.md](contracts/README.md). Traits, events, schemas, and pro
 
 ## 6. Key decisions (ADR links)
 
-- [ADR-0001 license](../../decisions/ADR-0001-license.md) (accepted provisional).
+- [ADR-0001 license](../../decisions/ADR-0001-license.md) (ratified at G0).
 - [ADR-0002 crate layout](../../decisions/ADR-0002-crate-layout.md) (proposed).
 - Feature-specific ADRs are listed in the research plan and created at G3.
 

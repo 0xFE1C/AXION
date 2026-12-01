@@ -109,6 +109,8 @@ The Connection Center makes the eight-level ladder visible and operable. A subsc
 
 All tool output, web pages, emulator text, documents, and MCP results are untrusted data and never gain user authority (Constitution Art. III.2). Permission checks precede every effect. Secrets live only in the OS keychain and are redacted from logs, transcripts, and screenshots. Feature-specific risks are in §7 and the [threat model](../../quality/threat-model.md).
 
+Owner decision at G0 (2026-12-01): all ladder levels are presented equally; the ToS status is shown, not used to hide or demote a level, and the plain-language disclosure (REQ-005-09) is mandatory before enabling any non-official level.
+
 ## 10. Out of scope
 
 - Subscription pooling.
@@ -118,13 +120,13 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 ## 11. Assumptions
 
 - A-001: the repository is ahead of the seed's stated baseline; existing code is audited, not trusted.
-- A-019: Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+ (provisional).
+- A-019: Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+ (ratified at G0).
 - A-020: this SDD is the authoritative reference for what to build.
-- A-021: Apache-2.0 with Slint Royalty-free 2.0 attribution (provisional).
+- A-021: Apache-2.0 with Slint Royalty-free 2.0 attribution (ratified at G0).
 
 ## 12. Open questions
 
-- [NEEDS CLARIFICATION: Release-blocking provider list and accounts-per-provider (open decision #4).]
+- Decided at G0: v1 release-blocking providers are OpenAI, Anthropic, Gemini, Ollama, OpenRouter; Copilot is tolerated; Token Harbor pending decision #3. Accounts per provider remains open.
 - [NEEDS CLARIFICATION: Rotation aggressiveness (open decision #5).]
 - [NEEDS CLARIFICATION: Token Harbor details (open decision #3).]
 

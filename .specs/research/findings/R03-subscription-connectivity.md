@@ -28,8 +28,10 @@ Access date for all sources: 2026-12-01.
   through Free/Pro/Max/Ultra credentials. Agent SDK work must use API keys.
 - Consequence: L0/L1/L2 subscription token reuse is **policy-prohibited**. Per seed Article IV.3 and
   the reach-over-purity rule, AXION may still expose it only as an `unofficial` level with a plain
-  disclosure; the **recommended default is L3** (host the unmodified Claude Code binary over its
-  supported interface) or API-key mode. The product owner decides the release-blocking stance.
+  disclosure; the cleanest path is L3 (host the unmodified Claude Code binary over its supported
+  interface) or API-key mode. **Owner decision at G0 (2026-12-01): all ladder levels are presented
+  equally; the ToS status is shown, not used to hide or demote a level, and disclosure is mandatory
+  before enabling a non-official level.**
 - Prior credential paths (`~/.claude/.credentials.json`, macOS Keychain) are recorded but not
   re-verified and must never be moved or written back.
 
@@ -85,7 +87,7 @@ Access date for all sources: 2026-12-01.
 - Anthropic policy may change; keep the capability file able to disable a level.
 - OpenAI SIWC preview restrictions are strict and may change.
 - Gemini's Antigravity/ACP surface needs an ADR and a spike.
-- Release-blocking provider list and accounts/provider (open decision #4) remain open.
+- Accounts per provider remains open; the v1 provider list is decided at G0 (OpenAI, Anthropic, Gemini, Ollama, OpenRouter). Token Harbor remains pending #3.
 
 ## 5. References
 

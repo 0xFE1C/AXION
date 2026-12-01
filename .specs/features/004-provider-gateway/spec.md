@@ -95,9 +95,9 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 ## 11. Assumptions
 
 - A-001: the repository is ahead of the seed's stated baseline; existing code is audited, not trusted.
-- A-019: Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+ (provisional).
+- A-019: Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+ (ratified at G0).
 - A-020: this SDD is the authoritative reference for what to build.
-- A-021: Apache-2.0 with Slint Royalty-free 2.0 attribution (provisional).
+- A-021: Apache-2.0 with Slint Royalty-free 2.0 attribution (ratified at G0).
 
 ## 12. Open questions
 

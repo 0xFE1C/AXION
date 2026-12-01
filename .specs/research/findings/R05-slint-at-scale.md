@@ -54,8 +54,7 @@ themes, i18n, accessibility, and snapshot testing work; what are the licensing o
 Slint 1.19.1: `GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0`.
 The royalty-free option requires attribution (`AboutSlint` in About/splash or a badge on a public
 download page), forbids embedded systems and standalone distribution, forbids exposing Slint APIs,
-and imposes no source-code obligation. AXION uses Apache-2.0 + royalty-free (ADR-0001, accepted
-provisional). Full analysis: [ADR-0001](../../decisions/ADR-0001-license.md).
+and imposes no source-code obligation. AXION uses Apache-2.0 + royalty-free (ADR-0001, ratified at G0). Full analysis: [ADR-0001](../../decisions/ADR-0001-license.md).
 
 ## 7. Recommendation
 

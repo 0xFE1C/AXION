@@ -2,8 +2,8 @@
   "schema": "axion-sdd/1",
   "project": "AXION",
   "generated": "2026-12-01",
-  "license": "Apache-2.0 + Slint Royalty-free 2.0 (provisional, ADR-0001)",
-  "platforms": "Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+ (provisional, A-019)",
+  "license": "Apache-2.0 + Slint Royalty-free 2.0 (ratified at G0, ADR-0001)",
+  "platforms": "Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+ (ratified at G0, A-019)",
   "gates": [
     {
       "id": "G0",
@@ -138,14 +138,14 @@
     {
       "id": 1,
       "topic": "Project license",
-      "status": "accepted_provisional",
+      "status": "accepted",
       "adr": "ADR-0001",
       "ask_at": "G0"
     },
     {
       "id": 2,
       "topic": "Supported OSes and minimum versions",
-      "status": "accepted_provisional",
+      "status": "accepted",
       "adr": "A-019",
       "ask_at": "G0"
     },
@@ -159,7 +159,7 @@
     {
       "id": 4,
       "topic": "Release-blocking provider list and accounts/provider",
-      "status": "open",
+      "status": "accepted",
       "adr": "",
       "ask_at": "G1"
     },
@@ -249,11 +249,9 @@
     }
   ],
   "next_actions": [
+    "Start G1 review of specs 001-009",
     "M0: run cargo test --workspace and record the baseline (deferred during SDD authoring by owner)",
-    "Finish Phase 0 Batch A: consolidate R01-R04 and refresh sources",
-    "Finish R05 primary-document closure and the remaining findings",
-    "Ratify ADR-0001 and A-019 at G0; publish the G0 Gate Report",
-    "Then start Phase 1 review of feature specs at G1"
+    "G2: resolve remaining [NEEDS CLARIFICATION] items (Token Harbor #3, browser engine #6, reference hardware #7, etc.)"
   ],
   "features": [
     {
@@ -1691,9 +1689,8 @@
         }
       ],
       "open_questions": [
-        "Release-blocking provider list and accounts-per-provider (open decision #4).",
-        "Rotation aggressiveness (open decision #5).",
-        "Token Harbor details (open decision #3)."
+        "Accounts per provider remains open.",
+        "Decided at G0: release-blocking providers OpenAI, Anthropic, Gemini, Ollama, OpenRouter; Copilot tolerated; Token Harbor pending #3."
       ],
       "verify_cmd": "cargo test --workspace"
     },
@@ -5331,6 +5328,28 @@
       "title": "Phase 0 research batch: R01-R14 findings, provider map refresh, references expansion, baseline defect register",
       "status": "done",
       "evidence": "23 findings files (R00-R14); provider-compliance updated for SIWC/Anthropic/Gemini/Copilot; references REF-070..REF-102; scripts/validate_specs.py OK"
+    },
+    {
+      "id": "TASK-SDD-003",
+      "title": "G0 approval: license B, platforms A-019, provider list, Anthropic stance, G1 order",
+      "status": "done",
+      "evidence": "Owner answers recorded 2026-12-01; G0 report approved; ADR-0001 ratified; A-016/A-024/A-025 added"
     }
-  ]
+  ],
+  "g0_answers": {
+    "date": "2026-12-01",
+    "license": "Option B ratified",
+    "platforms": "A-019 ratified",
+    "release_blocking_providers": [
+      "OpenAI",
+      "Anthropic",
+      "Gemini",
+      "Ollama",
+      "OpenRouter"
+    ],
+    "copilot": "tolerated",
+    "token_harbor": "pending #3",
+    "anthropic_stance": "all ladder levels equal; disclosure mandatory for non-official levels",
+    "g1_order": "001-009 first, then 010-023 in batches"
+  }
 }

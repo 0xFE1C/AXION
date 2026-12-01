@@ -1,6 +1,6 @@
 # Phase 0 — Research Plan
 
-Status: In progress · Owner: research lead · Started: 2026-12-01 · Gate: G0
+Status: G0 approved 2026-12-01 · Owner: research lead · Started: 2026-12-01 · Next: G1 review
 Governing rules: [seed package](../product/seed-package.md) §1.5, §1.9, §1.10 and
 [constitution](../constitution.md) Articles IV and VI.
 
@@ -367,10 +367,11 @@ where the sandbox boundary sits, not for the OS mechanics.
 | 2026-12-01 | Baseline audit, SDD scaffold, seed package saved, constitution/assumptions seeded, plan written | `cargo check --workspace` exit 0, 0 warnings, 33.3 s; [R00](findings/R00-baseline-audit.md) |
 | 2026-12-01 | Batch A started: Slint licensing verified from primary sources; ADR-0001 and ADR-0002 drafts written; R05 opened with local UI evidence | `cargo metadata` license expression; slint.dev pricing/terms (accessed 2026-12-01); [R05](findings/R05-slint-at-scale.md); [ADR-0001](../decisions/ADR-0001-license.md); [ADR-0002](../decisions/ADR-0002-crate-layout.md) |
 | 2026-12-01 | Provider map opened as a documented-only map; no live verification | [provider-compliance.md](provider-compliance.md) |
-| 2026-12-01 | Owner directive A-020: complete the SDD as the authoritative build reference; ADR-0001 and A-019 accepted provisionally; 23 draft specs, backlog (97 REQ / 132 AC / 115 tasks), architecture and delivery plan generated; validator green | `scripts/validate_specs.py` → OK; [backlog.json](../backlog.json); [delivery plan](../plan/delivery-plan.md) |
+| 2026-12-01 | Owner directive A-020: complete the SDD as the authoritative build reference; ADR-0001 and A-019 ratified at G0; 23 draft specs, backlog (97 REQ / 132 AC / 115 tasks), architecture and delivery plan generated; validator green | `scripts/validate_specs.py` → OK; [backlog.json](../backlog.json); [delivery plan](../plan/delivery-plan.md) |
 | 2026-12-01 | Phase 0 execution: parallel research batch for R01–R14 with official-doc verification; test run cancelled by owner (deferred to M0) | Findings written; no test claim |
 | 2026-12-01 | Findings written for R01–R14: R01/R02/R04/R13 covered; R03 partial (documented only, no live token); R05/R06/R07 in progress pending spikes; R08/R09/R10 researched; R11 partial; R12/R14 decided. Provider map and references updated; 8 baseline defects recorded. | [findings index](findings/README.md); [provider map](provider-compliance.md); [references](references.md); R00 §8 |
-| Next | Ratify the G0 decisions and publish the G0 Gate Report; M0 records the test baseline | Pending |
+| 2026-12-01 | G0 approved: license B, platforms A-019, provider list (OpenAI, Anthropic, Gemini, Ollama, OpenRouter), Anthropic all levels equal, G1 order 001-009 | [G0 report](../quality/g0-report.md); [assumptions](../assumptions.md) A-016/A-024/A-025 |
+| Next | G1 review of specs 001-009; M0 records the test baseline | Pending |
 
 ## 11. Out of scope
 

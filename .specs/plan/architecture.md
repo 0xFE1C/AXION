@@ -136,7 +136,7 @@ From [R00](../research/findings/R00-baseline-audit.md):
 
 ## 11. ADRs
 
-- Accepted provisional: [ADR-0001 license](../decisions/ADR-0001-license.md).
+- Accepted (ratified at G0): [ADR-0001 license](../decisions/ADR-0001-license.md).
 - Proposed: [ADR-0002 crate layout](../decisions/ADR-0002-crate-layout.md).
 - Backlog 0003–0025: see [decisions/README.md](../decisions/README.md); each is decided at G3 or
   earlier as listed in the [research plan](../research/research-plan.md) §5.

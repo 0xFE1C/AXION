@@ -13,7 +13,7 @@ reproducible from the paths and commands cited.
 | cargo | 1.100.0 (3acc79c0c 2026-11-05), Arch package |
 | Edition / resolver | 2024 / `resolver = "3"` (`Cargo.toml`) |
 | Workspace version | 1.0.0 |
-| Workspace license | `Apache-2.0` (provisional, A-002) |
+| Workspace license | `Apache-2.0` (ratified at G0, A-002) |
 | Toolchain pin | **missing** `rust-toolchain.toml` |
 
 ## 2. Build evidence

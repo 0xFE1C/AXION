@@ -5,8 +5,8 @@ Rules: seed §1.7/§8.6 · [constitution](../constitution.md) Article IV
 
 **Nothing in this file is a live verification.** "Documented" means official docs or prior research
 describe the path; it does not mean AXION has a passing end-to-end test. Green status requires S-09
-evidence (Phase 3) and is a release gate (seed §2.5). The release-blocking provider list and
-accounts-per-provider count are open decision #4 (G1) and are not decided here.
+evidence (Phase 3) and is a release gate (seed §2.5). The v1 release-blocking list is decided at G0: OpenAI, Anthropic, Gemini, Ollama, and OpenRouter.
+Accounts per provider remains open.
 
 Status labels: `official` · `tolerated` · `unofficial` · `fragile` · `untested` · `n/a`.
 Compliance is recorded and shown but never blocks a working level (Article IV.3); the owner decides
@@ -19,7 +19,9 @@ the release stance.
    client.
 2. **Anthropic policy:** hosting an unmodified Claude Code binary is allowed; third-party Claude.ai
    login, token collection/intermediation, and routing through Free/Pro/Max credentials are not.
-   L3 is the recommended default; L0/L1/L2 subscription reuse is `unofficial` with disclosure only.
+   Owner decision (G0): all ladder levels are presented equally; the ToS status is shown, not used to
+   hide or demote a level. L3 remains the cleanest path, and L0/L1/L2 subscription reuse is
+   `unofficial` with disclosure.
 3. **OpenAI SIWC uses dynamic client registration** (`dynamic_agent_client`, per-host
    `ext_agent_host_id`, PKCE S256, loopback `127.0.0.1`); the callback issues an `oaiapp_...` client ID
    stored per account. Preview requires `store:false`, `stream:true`, and rejects several parameters.
@@ -53,7 +55,7 @@ Last verified: never live · Prior evidence: 2026-11-30, policy refreshed 2026-1
 | L0 | Official third-party OAuth | `unofficial` (policy-prohibited) | Claude compliance docs | unknown | Third-party Claude.ai login is not allowed. |
 | L1 | Local credential reuse | `unofficial` (policy-prohibited) | Prior research | unknown | Never move/write back; disclosure required if shipped. |
 | L2 | Manual capture | `official` (API key) / prohibited (Claude.ai token) | Anthropic API docs | unknown | API-key mode is the clean path. |
-| L3 | Unmodified Claude Code binary as subprocess | `tolerated` (recommended) | Claude compliance docs | unknown | Host the unmodified binary; no token routing. |
+| L3 | Unmodified Claude Code binary as subprocess | `tolerated` (clean path) | Claude compliance docs | unknown | Host the unmodified binary; no token routing. |
 | L4 | Own OAuth client | `untested` | — | — | Availability unlikely; verify. |
 | L5 | Fingerprint matching | `fragile` | Claude Code docs (READ-ONLY) | unknown | Versioned and server-gated. |
 | L6 | Shim over claude.ai | `unofficial` | — | — | R14; disclosure required. |

@@ -6,7 +6,7 @@ delegated decider accepts it in writing. The constitution changes only through a
 
 | ADR | Topic | Status | Gate |
 | --- | --- | --- | --- |
-| [0001](ADR-0001-license.md) | Project license and Slint license option | **Accepted provisional** (owner 2026-12-01) | G0 |
+| [0001](ADR-0001-license.md) | Project license and Slint license option | **Accepted (ratified at G0, 2026-12-01)** | G0 |
 | [0002](ADR-0002-crate-layout.md) | Crate layout and dependency rules | Proposed | G3 |
 | 0003 | Async runtime and Slint threading model | Backlog | G3 |
 | 0004 | Event-sourced session model | Backlog | G3 |

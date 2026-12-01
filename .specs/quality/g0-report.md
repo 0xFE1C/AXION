@@ -1,7 +1,7 @@
 # Gate G0 Report — Research
 
-Date: 2026-12-01 · Status: **Draft for owner approval** · Phase: 0 Research
-Template: seed §8.5 · Owner decision required: yes
+Date: 2026-12-01 · Status: **Approved** — owner decisions recorded 2026-12-01 · Phase: 0 Research
+Template: seed §8.5 · Owner decisions recorded: 2026-12-01
 
 ## 1. What was completed
 
@@ -13,7 +13,7 @@ Template: seed §8.5 · Owner decision required: yes
 - [References registry](../research/references.md): REF-001…REF-102 with versions, licenses, and
   READ-ONLY marks. [Provider compliance map](../research/provider-compliance.md) refreshed for SIWC
   dynamic registration, Anthropic policy, Gemini consumer-login removal, and Copilot SDK.
-- ADR drafts: [ADR-0001 license](../decisions/ADR-0001-license.md) (accepted provisional),
+- ADR drafts: [ADR-0001 license](../decisions/ADR-0001-license.md) (ratified at G0),
   [ADR-0002 crate layout](../decisions/ADR-0002-crate-layout.md) (proposed).
 - Added under owner directive A-020: 23 feature specs, [backlog.json](../backlog.json),
   [architecture](../plan/architecture.md), and [delivery plan](../plan/delivery-plan.md).
@@ -30,9 +30,9 @@ Template: seed §8.5 · Owner decision required: yes
 
 ## 3. Decisions made and assumptions added
 
-- **ADR-0001 accepted provisionally:** Apache-2.0 + Slint Royalty-free 2.0, `AboutSlint` attribution
+- **ADR-0001 ratified at G0:** Apache-2.0 + Slint Royalty-free 2.0, `AboutSlint` attribution
   (A-021). Ratify at G0.
-- **Platforms provisional (A-019):** Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+.
+- **Platforms ratified (A-019):** Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+.
 - **Owner directive A-020:** this SDD is the authoritative build reference.
 - **Git authorized (A-022):** repository `https://github.com/0xFE1C/AXION`; bootstrap pushed.
 - **Owner action:** ratify license and platforms in writing.
@@ -70,18 +70,15 @@ User loses: no performance guarantee at G0
 Issue: S-01/S-02/S-03 at G3, owner: engineering
 ```
 
-## 6. Open questions for the owner (max 5, each with a recommended default)
+## 6. Owner decisions recorded at G0 (2026-12-01)
 
-1. **Ratify ADR-0001 (license):** Apache-2.0 + Slint Royalty-free 2.0 with `AboutSlint` attribution.
-   *Recommended default: yes.*
-2. **Ratify platforms A-019:** Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+ (glibc 2.35+).
-   *Recommended default: yes.*
-3. **Release-blocking provider list for v1:** OpenAI, Anthropic, Gemini, Ollama, and OpenRouter.
-   Copilot as `tolerated`; Token Harbor after decision #3. *Recommended default: this list.*
-4. **Anthropic stance:** default to L3 (unmodified Claude Code binary) + API key; expose L1 only as an
-   `unofficial` level with disclosure, never as the default. *Recommended default: yes.*
-5. **G1 review order:** review specs 001–009 first (critical path), then 010–023 in batches.
-   *Recommended default: this order.*
+| # | Decision | Answer |
+| --- | --- | --- |
+| 1 | License | Ratified Option B: Apache-2.0 + Slint Royalty-free 2.0 with `AboutSlint` attribution |
+| 2 | Platforms | Ratified A-019: Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+/glibc 2.35+ |
+| 3 | Release-blocking provider list v1 | OpenAI, Anthropic, Gemini, Ollama, OpenRouter; Copilot `tolerated`; Token Harbor pending #3 |
+| 4 | Anthropic stance | All ladder levels presented equally; ToS status shown; disclosure mandatory before non-official levels |
+| 5 | G1 review order | Default adopted: specs 001-009 first, then 010-023 in batches |
 
 ## 7. Proposed next phase
 
@@ -89,4 +86,4 @@ G1 — review the constitution, product docs, and 23 feature specs; resolve the 
 items at G2. G3 then fixes architecture, ADRs, and spikes (S-01…S-12). No production feature code
 before G3. No dates are estimated; the schedule is set at G4.
 
-**Approval needed:** written G0 approval, including answers to §6.
+**Gate status: Approved for G0.** The owner decisions above are recorded; G1 review starts with specs 001-009.
