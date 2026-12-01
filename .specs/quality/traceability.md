@@ -2,7 +2,7 @@
 
 Generated from `backlog.json` on 2026-12-01. Source of truth: the backlog; this file is a view.
 
-Summary: **24 features, 103 requirements, 139 acceptance criteria, 121 tasks**. CR-001 (feature 024) is a post-G4 delta pending review.
+Summary: **24 features, 103 requirements, 139 acceptance criteria, 121 tasks**. CR-001 (feature 024) is approved.
 
 | Feature | REQ | Priority | Acceptance criteria | Tasks |
 | --- | --- | --- | --- | --- |

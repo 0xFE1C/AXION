@@ -70,8 +70,8 @@ terminator per protocol.
 | L3 provider binary | `unknown` | ZCode is a GUI ADE; no CLI/ACP/headless documented | Do not claim a CLI path |
 | L4 own OAuth client | `unknown` | None | - |
 | L5 fingerprint | `n/a` | - | - |
-| L6 shim over web | `prohibited (ToS)` | ToS forbids automated access and unauthorized third-party software; Coding Plan is limited to supported tools | If the owner enables it, label unofficial with disclosure and ban risk; default is API-only |
-| L7 browser transport | `prohibited (ToS)` | Same | Same |
+| L6 shim over web | `unofficial (ToS-prohibited)` | ToS forbids automated access and unauthorized third-party software; Coding Plan is limited to supported tools | **Owner decision 2026-12-01:** expose only as an owner-enabled unofficial level, disclosure + ban-risk warning, default off; API is the clean path |
+| L7 browser transport | `unofficial (ToS-prohibited)` | Same | Same; owner-enabled only |
 
 ### Verification without credentials
 

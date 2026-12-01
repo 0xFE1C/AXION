@@ -1,6 +1,6 @@
 # Milestone Plan (G4)
 
-Status: **Approved baseline; CR-001 delta pending** · Generated from `backlog.json` on 2026-12-01.
+Status: **Approved; CR-001 approved 2026-12-01** · Generated from `backlog.json` on 2026-12-01.
 
 | Milestone | Features | Tasks | REQ | AC | Exit criteria |
 | --- | --- | --- | --- | --- | --- |
@@ -124,8 +124,4 @@ Status: **Approved baseline; CR-001 delta pending** · Generated from `backlog.j
 **Exit:** Signed installers, update/rollback verified, every listed provider green, checklist complete
 
 - **020 Packaging, updates, and telemetry** — deps: none; tasks: TASK-020-01, TASK-020-02, TASK-020-03, TASK-020-04, TASK-020-05
-
-## Task granularity note
-
-Each feature has five or six phase tasks; they are milestone-level umbrellas split into PR-sized tasks at implementation while keeping REQ/AC traces.
 

@@ -1,6 +1,6 @@
 # Provider Playbook — Z.ai / Zhipu GLM
 
-Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented; no live login) · Release: supported, not release-blocking in v1
+Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented; no live login) · Release: supported, not release-blocking; web unofficial, default off
 
 ## 1. Products and accounts
 
@@ -20,8 +20,8 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented; no live log
 | L3 | Provider binary | `unknown` | ZCode is a GUI ADE; no CLI/ACP/headless documented. Do not claim a path. | - | - | - | L2 |
 | L4 | Own OAuth client | `unknown` | No public client registration documented. | - | - | - | L2 |
 | L5 | Fingerprint matching | `n/a` | Do not present. | - | - | - | L2 |
-| L6 | Local shim over web | `prohibited (ToS)` | ToS forbids automated access and unauthorized third-party software; Coding Plan is limited to supported tools. Default: do not ship. If the owner explicitly enables it, label unofficial with disclosure and ban risk. | Keychain cookie jar | chat.z.ai | Fixture replay | L7 (also prohibited) |
-| L7 | Browser transport | `prohibited (ToS)` | Same restrictions. | Browser profile | chat.z.ai | A turn streams | Manual API key |
+| L6 | Local shim over web | `unofficial (ToS-prohibited; default off)` | Owner decision 2026-12-01: expose only after an explicit disclosure acknowledgement; label unofficial and warn about ban risk. ToS forbids automated access and unauthorized third-party software; Coding Plan is limited to supported tools. | Keychain cookie jar | chat.z.ai | Fixture replay | L7 (also unofficial, default off) |
+| L7 | Browser transport | `unofficial (ToS-prohibited; default off)` | Same disclosure and ban-risk warning; owner-enabled only. | Browser profile | chat.z.ai | A turn streams | Manual API key |
 
 ### Wire facts
 
@@ -45,8 +45,8 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented; no live log
 
 - Coding Plan is restricted to officially supported tools; AXION is not on that list.
 - Automated access, scraping, and unauthorized third-party software are prohibited.
-- The default supported path is the API key; web levels are marked prohibited, not fragile.
-- If the owner chooses to expose a prohibited level, it is unofficial with a plain-language disclosure and a ban-risk warning.
+- The default supported path is the API key; web levels are marked unofficial and are off by default.
+- Enabling a web level requires a plain-language disclosure acknowledgement and a ban-risk warning. The owner decision (2026-12-01) accepts this risk; the API remains the clean path.
 
 ## 5. Fixtures and tests
 

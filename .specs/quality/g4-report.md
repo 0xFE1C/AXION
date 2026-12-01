@@ -64,5 +64,4 @@ green on three OSes, live theme switching, and a passing crash-recovery test.
 ## 7. Delta CR-001 (post-G4)
 
 Feature 024 (provider connection playbooks) adds 6 requirements, 6 ACs, and 6 tasks; totals become
-**24 features, 103 requirements, 139 ACs, 121 tasks**. The G4 baseline remains approved; the CR-001
-delta is pending owner review.
+**24 features, 103 requirements, 139 ACs, 121 tasks**. The G4 baseline remains approved; the CR-001 delta was **approved on 2026-12-01** (Z.ai web unofficial + disclosure, default off).

@@ -107,8 +107,8 @@ Last verified: never live · Evidence: R03a (2026-12-01) · Release: supported, 
 | L3 | Provider binary | `unknown` | R03a | ZCode is a GUI ADE; no CLI/ACP documented. |
 | L4 | Own OAuth client | `unknown` | R03a | None documented. |
 | L5 | Fingerprint matching | `n/a` | R03a | Do not present. |
-| L6 | Shim over chat.z.ai | `prohibited (ToS)` | R03a; Z.ai ToS | Automated access/third-party software prohibited; do not ship by default. |
-| L7 | Browser transport | `prohibited (ToS)` | R03a; Z.ai ToS | Same. |
+| L6 | Shim over chat.z.ai | `unofficial (ToS-prohibited)` | R03a; owner 2026-12-01 | Owner-enabled, disclosure + ban-risk, default off; API is the clean path. |
+| L7 | Browser transport | `unofficial (ToS-prohibited)` | R03a; owner 2026-12-01 | Same; owner-enabled only. |
 
 **Antigravity (R03a):** connect only via `agy acp`/`agy -p` (L3); extracting OAuth tokens/entitlements for direct third-party use is prohibited by ToS §6. The Gemini API key is a separate product, not an Antigravity entitlement.
 

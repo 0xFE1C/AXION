@@ -249,8 +249,7 @@
     }
   ],
   "next_actions": [
-    "Owner delta review of CR-001 (feature 024)",
-    "Fill Kimi/Z.ai playbooks from R03a",
+    "CR-001 approved; feature 024 included in the SDD",
     "M0 awaits explicit owner instruction"
   ],
   "features": [
@@ -5341,7 +5340,7 @@
         "005",
         "021"
       ],
-      "status": "spec-draft-cr",
+      "status": "spec-approved",
       "spec_path": "features/024-provider-connection-playbooks/spec.md",
       "requirements": [
         {
@@ -5365,7 +5364,7 @@
         {
           "id": "REQ-024-03",
           "priority": "MUST",
-          "statement": "Kimi shall support the Moonshot API (L2) and Kimi Code CLI/ACP (L3); Kimi web (L6/L7) only where documented and compliant. Z.ai shall support the GLM API (L2); Z.ai web is marked ToS-prohibited and is not shipped by default. Other levels only when documented.",
+          "statement": "Kimi shall support the Moonshot API (L2) and Kimi Code CLI/ACP (L3); Kimi web (L6/L7) only where documented and compliant. Z.ai shall support the GLM API (L2); Z.ai web (L6/L7) is exposed only as an owner-enabled unofficial level with mandatory disclosure, a ban-risk warning, and a default-off state. Other levels only when documented.",
           "acceptance": [
             "AC-024-03"
           ],
@@ -5411,7 +5410,7 @@
         },
         {
           "id": "AC-024-02",
-          "text": "Given Kimi or Z.ai, when the playbook is read, then the API path is documented, the web path is documented or marked unknown/prohibited, and every unknown is marked.",
+          "text": "Given Kimi or Z.ai, when the playbook is read, then the API path is documented, the web path is marked unknown/unofficial/prohibited, and Z.ai web requires an explicit disclosure acknowledgement before enabling (default off).",
           "reqs": [
             "REQ-024-02",
             "REQ-024-03"
@@ -5481,7 +5480,7 @@
           "phase": "A",
           "title": "Write the doc test for required playbook sections and the secret scan",
           "blocked_by": [],
-          "status": "pending-cr",
+          "status": "pending",
           "verify_cmd": "python3 scripts/validate_specs.py",
           "traces": [
             "AC-024-01",
@@ -5495,7 +5494,7 @@
           "blocked_by": [
             "TASK-024-01"
           ],
-          "status": "pending-cr",
+          "status": "pending",
           "verify_cmd": "doc test",
           "traces": [
             "REQ-024-01",
@@ -5512,7 +5511,7 @@
           "blocked_by": [
             "TASK-024-02"
           ],
-          "status": "pending-cr",
+          "status": "pending",
           "verify_cmd": "fixture replay",
           "traces": [
             "REQ-024-03",
@@ -5526,7 +5525,7 @@
           "blocked_by": [
             "TASK-024-02"
           ],
-          "status": "pending-cr",
+          "status": "pending",
           "verify_cmd": "shim/browser rule tests",
           "traces": [
             "REQ-024-03",
@@ -5540,7 +5539,7 @@
           "blocked_by": [
             "TASK-024-02"
           ],
-          "status": "pending-cr",
+          "status": "pending",
           "verify_cmd": "UI test",
           "traces": [
             "REQ-024-05",
@@ -5555,7 +5554,7 @@
           "blocked_by": [
             "TASK-024-05"
           ],
-          "status": "pending-cr",
+          "status": "pending",
           "verify_cmd": "release checklist",
           "traces": [
             "AC-024-05"
@@ -5720,7 +5719,7 @@
     {
       "id": "CR-001",
       "title": "Provider connection playbooks incl. Kimi and Z.ai",
-      "status": "in_review",
+      "status": "approved",
       "scope": "Adds feature 024; Kimi and Z.ai supported, not release-blocking in v1.",
       "affects_gates": [
         "G1",
@@ -5728,7 +5727,12 @@
         "G3",
         "G4"
       ],
-      "report": "plan/providers/README.md"
+      "report": "plan/providers/README.md",
+      "approved_date": "2026-12-01",
+      "decisions": {
+        "zai_web": "unofficial, disclosure + ban-risk, default off",
+        "kimi_zai_release": "supported, not release-blocking"
+      }
     }
   ]
 }
