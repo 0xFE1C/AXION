@@ -48,6 +48,7 @@ fn init_temp_git_repo(repo_dir: &Path) -> Result<(), Box<dyn std::error::Error>>
     )?;
     for args in [
         &["init"][..],
+        &["config", "core.autocrlf", "false"][..],
         &["config", "user.name", "AXION Test"][..],
         &["config", "user.email", "test@axion.local"][..],
         &["add", "."][..],
@@ -416,8 +417,8 @@ async fn tst_006_03_resume_fork_checkpoint_and_atomic_undo()
     assert!(!undo_lib.used_git_fallback);
     assert_eq!(undo_lib.restored_files, vec!["src/lib.rs"]);
     assert_eq!(
-        std::fs::read_to_string(repo.join("src/lib.rs"))?,
-        original_lib
+        std::fs::read_to_string(repo.join("src/lib.rs"))?.replace("\r\n", "\n"),
+        original_lib.replace("\r\n", "\n")
     );
 
     // REQ-006-03 §8 fallback: missing checkpoint falls back to git status/checkout & warns about untracked files.
@@ -436,8 +437,8 @@ async fn tst_006_03_resume_fork_checkpoint_and_atomic_undo()
             .contains(&"untracked_note.txt".to_string())
     );
     assert_eq!(
-        std::fs::read_to_string(repo.join("src/lib.rs"))?,
-        original_lib
+        std::fs::read_to_string(repo.join("src/lib.rs"))?.replace("\r\n", "\n"),
+        original_lib.replace("\r\n", "\n")
     );
 
     Ok(())

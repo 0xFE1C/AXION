@@ -73,6 +73,7 @@ fn init_demo_repo(repo_dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
     )?;
     for args in [
         &["init"][..],
+        &["config", "core.autocrlf", "false"][..],
         &["config", "user.name", "AXION Demo"][..],
         &["config", "user.email", "demo@axion.local"][..],
         &["add", "."][..],
