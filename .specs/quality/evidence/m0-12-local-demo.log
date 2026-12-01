@@ -1,0 +1,518 @@
+=== Toolchain ===
+rustc 1.100.0 (0ef1bc386 2026-11-09) (Arch Linux rust 1:1.100.0-1)
+cargo 1.100.0 (3acc79c0c 2026-11-05) (Arch Linux rust 1:1.100.0-1)
+
+=== Fresh Debug Binary Build (A-014) ===
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.79s
+-rwxr-xr-x 2 felix felix 566M Dec  1 13:37 target/debug/axion-app
+
+=== Format Check ===
+cargo fmt --check: OK
+
+=== Clippy ===
+    Checking axion-services v1.0.0 (/home/felix/MyProject/AXION/crates/axion-services)
+    Checking axion-runtime-desktop v1.0.0 (/home/felix/MyProject/AXION/crates/axion-runtime-desktop)
+    Checking axion-runtime-office v1.0.0 (/home/felix/MyProject/AXION/crates/axion-runtime-office)
+    Checking axion-codegraph v1.0.0 (/home/felix/MyProject/AXION/crates/axion-codegraph)
+    Checking axion-runtime-browser v1.0.0 (/home/felix/MyProject/AXION/crates/axion-runtime-browser)
+    Checking axion-runtime-mobile v1.0.0 (/home/felix/MyProject/AXION/crates/axion-runtime-mobile)
+    Checking axion-providers v1.0.0 (/home/felix/MyProject/AXION/crates/axion-providers)
+    Checking axion-storage v1.0.0 (/home/felix/MyProject/AXION/crates/axion-storage)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.85s
+
+=== Core & UI Boundary Check (ADR-0002) ===
+axion-core v1.0.0 (/home/felix/MyProject/AXION/crates/axion-core)
+├── serde v1.0.229
+│   ├── serde_core v1.0.229
+│   └── serde_derive v1.0.229 (proc-macro)
+│       ├── proc-macro2 v1.0.107
+│       │   └── unicode-ident v1.0.27
+│       ├── quote v1.0.47
+│       │   └── proc-macro2 v1.0.107 (*)
+│       └── syn v3.0.10
+│           ├── proc-macro2 v1.0.107 (*)
+│           ├── quote v1.0.47 (*)
+│           └── unicode-ident v1.0.27
+└── thiserror v2.0.21
+    └── thiserror-impl v2.0.21 (proc-macro)
+        ├── proc-macro2 v1.0.107 (*)
+        ├── quote v1.0.47 (*)
+        └── syn v3.0.10 (*)
+
+=== SDD Validator ===
+OK: 24 features, 100 requirements, 134 acceptance criteria, 116 tasks, 7 gates, 12 milestones.
+
+=== Security Advisories (cargo-audit) ===
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1591 security advisories (from /home/felix/.cargo/advisory-db)
+    Updating crates.io index
+    Scanning Cargo.lock for vulnerabilities (665 crate dependencies)
+Crate:     bincode
+Version:   2.0.1
+Warning:   unmaintained
+Title:     Bincode is unmaintained
+Date:      2025-12-16
+ID:        RUSTSEC-2025-0141
+URL:       https://rustsec.org/advisories/RUSTSEC-2025-0141
+Solution:  No fixed upgrade is available!
+
+Crate:     chrono
+Version:   0.4.45
+Warning:   unmaintained
+Title:     chrono is unmaintained
+Date:      2026-09-14
+ID:        RUSTSEC-2026-0543
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0543
+Solution:  No fixed upgrade is available!
+
+Crate:     pin-utils
+Version:   0.1.1
+Warning:   unmaintained
+Title:     `pin-utils` is unmaintained
+Date:      2026-10-01
+ID:        RUSTSEC-2026-0441
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0441
+Solution:  No fixed upgrade is available!
+
+Crate:     ttf-parser
+Version:   0.25.1
+Warning:   unmaintained
+Title:     `ttf-parser` is unmaintained
+Date:      2026-06-28
+ID:        RUSTSEC-2026-0192
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0192
+Solution:  No fixed upgrade is available!
+
+Crate:     zbus_names
+Version:   4.3.5
+Warning:   unmaintained
+Title:     `zbus_names` is unmaintained
+Date:      2026-10-16
+ID:        RUSTSEC-2026-0371
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0371
+Solution:  No fixed upgrade is available!
+
+Crate:     zvariant
+Version:   5.15.1
+Warning:   unmaintained
+Title:     `zvariant` is unmaintained
+Date:      2026-10-16
+ID:        RUSTSEC-2026-0370
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0370
+Solution:  No fixed upgrade is available!
+
+Crate:     zvariant_derive
+Version:   5.15.1
+Warning:   unmaintained
+Title:     `zvariant_derive` is unmaintained
+Date:      2026-10-16
+ID:        RUSTSEC-2026-0372
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0372
+Solution:  No fixed upgrade is available!
+
+warning: 7 allowed warnings found
+
+=== Full Workspace Tests ===
+   Compiling axion-ui v1.0.0 (/home/felix/MyProject/AXION/crates/axion-ui)
+   Compiling axion-app v1.0.0 (/home/felix/MyProject/AXION/crates/axion-app)
+   Compiling axion-services v1.0.0 (/home/felix/MyProject/AXION/crates/axion-services)
+   Compiling axion-runtime-desktop v1.0.0 (/home/felix/MyProject/AXION/crates/axion-runtime-desktop)
+   Compiling axion-runtime-office v1.0.0 (/home/felix/MyProject/AXION/crates/axion-runtime-office)
+   Compiling axion-codegraph v1.0.0 (/home/felix/MyProject/AXION/crates/axion-codegraph)
+   Compiling axion-runtime-browser v1.0.0 (/home/felix/MyProject/AXION/crates/axion-runtime-browser)
+   Compiling axion-runtime-mobile v1.0.0 (/home/felix/MyProject/AXION/crates/axion-runtime-mobile)
+   Compiling axion-providers v1.0.0 (/home/felix/MyProject/AXION/crates/axion-providers)
+   Compiling axion-storage v1.0.0 (/home/felix/MyProject/AXION/crates/axion-storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 52.28s
+     Running unittests src/lib.rs (target/debug/build/axion-app/ad0094b81e8cc2b4/out/axion_app-ad0094b81e8cc2b4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/axion-app/6f7dee2035b43abd/out/axion_app-6f7dee2035b43abd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/asset_manifest_verify.rs (target/debug/build/axion-app/a2ef9fdb0863a061/out/asset_manifest_verify-a2ef9fdb0863a061)
+
+running 3 tests
+test verifies_all_45_custom_slint_compatible_svg_icons ... ok
+test verifies_generated_backgrounds_and_six_specialist_avatars ... ok
+test verifies_user_brand_logos_untouched_and_decodable ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+
+     Running tests/boot_stepper.rs (target/debug/build/axion-app/c8cb7bd7e60d2dc1/out/boot_stepper-c8cb7bd7e60d2dc1)
+
+running 2 tests
+test boot_stepper_surfaces_storage_error_cleanly_on_locked_or_corrupt_db ... ok
+test boot_stepper_routes_first_run_and_returning_user_under_1200ms ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.56s
+
+     Running tests/home_view_shell.rs (target/debug/build/axion-app/e487b505ba1e16b9/out/home_view_shell-e487b505ba1e16b9)
+
+running 1 test
+test home_view_shell_binds_tabs_sidebar_composer_and_keyboard_shortcuts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/mission_control.rs (target/debug/build/axion-app/4aa9447778701f74/out/mission_control-4aa9447778701f74)
+
+running 1 test
+test mission_control_binds_orbs_hitl_queue_and_resolves_approvals_in_redb ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.52s
+
+     Running tests/onboarding_flow.rs (target/debug/build/axion-app/c51afff08922b48b/out/onboarding_flow-c51afff08922b48b)
+
+running 1 test
+test onboarding_flow_persists_every_step_resumes_and_supports_skip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/responsive_layout.rs (target/debug/build/axion-app/d984793c504d5046/out/responsive_layout-d984793c504d5046)
+
+running 1 test
+test responsive_screens_render_cleanly_across_compact_standard_and_wide_sizes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.14s
+
+     Running tests/settings_model_manager.rs (target/debug/build/axion-app/917d9d0136199d12/out/settings_model_manager-917d9d0136199d12)
+
+running 1 test
+test settings_model_manager_filters_nav_and_tests_custom_provider_live ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/startup_benchmark.rs (target/debug/build/axion-app/558f650d516bc9cc/out/startup_benchmark-558f650d516bc9cc)
+
+running 1 test
+test verifies_derived_bundle_icons_logo_immutability_warm_boot_p95_and_rss_budget ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/theme_components.rs (target/debug/build/axion-app/0dd2a7c858245e02/out/theme_components-0dd2a7c858245e02)
+
+running 1 test
+test theme_components_match_design_tokens_and_render_headlessly ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/theme_snapshots.rs (target/debug/build/axion-app/09a57900901319ab/out/theme_snapshots-09a57900901319ab)
+
+running 2 tests
+test tst_001_06_nine_themes_wcag_aa_contrast_and_snapshots ... ok
+test tst_001_02_theme_switch_live_under_100ms ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.00s
+
+     Running tests/transcript_virtualization.rs (target/debug/build/axion-app/13782dba7625a07f/out/transcript_virtualization-13782dba7625a07f)
+
+running 1 test
+test tst_009_01_virtualized_10k_transcript_scroll_and_memory ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.11s
+
+     Running tests/workbench_split_pane.rs (target/debug/build/axion-app/5f94909ff7fd732b/out/workbench_split_pane-5f94909ff7fd732b)
+
+running 1 test
+test workbench_split_pane_updates_context_health_hitl_and_savepoint_rollback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.55s
+
+     Running unittests src/lib.rs (target/debug/build/axion-codegraph/692dbea0ad262b54/out/axion_codegraph-692dbea0ad262b54)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/codegraph_engine.rs (target/debug/build/axion-codegraph/05e0b47f63ef68fa/out/codegraph_engine-05e0b47f63ef68fa)
+
+running 1 test
+test codegraph_indexes_incrementally_slices_tokens_and_computes_blast_radius ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running unittests src/lib.rs (target/debug/build/axion-core/942b838782efd439/out/axion_core-942b838782efd439)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/core_domain.rs (target/debug/build/axion-core/aab72f966065b312/out/core_domain-aab72f966065b312)
+
+running 2 tests
+test pure_permissions_and_shortcuts_work_without_adapters ... ok
+test pure_ports_and_error_codes_are_testable_in_memory ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/axion-providers/7c9cfca12fe918a3/out/axion_providers-7c9cfca12fe918a3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/anthropic_messages.rs (target/debug/build/axion-providers/f09e4936091e62ae/out/anthropic_messages-f09e4936091e62ae)
+
+running 1 test
+test anthropic_messages_emits_headers_thinking_cache_control_and_parses_sse ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/openai_chat.rs (target/debug/build/axion-providers/6e5ea1a80d07f869/out/openai_chat-6e5ea1a80d07f869)
+
+running 3 tests
+test openai_chat_streams_reasoning_text_tools_and_usage_losslessly ... ok
+test openai_chat_maps_401_and_429_and_discovers_models ... ok
+test keychain_isolation_stores_zero_plaintext_secrets_in_redb ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/provider_fixtures_and_fuzz.rs (target/debug/build/axion-providers/03f65150741422ec/out/provider_fixtures_and_fuzz-03f65150741422ec)
+
+running 4 tests
+test tst_004_09_unmappable_and_malformed_events_surface_raw_payload_errors ... ok
+test tst_004_03_stream_parsers_normalize_all_four_wire_protocols ... ok
+test tst_004_07_recorded_fixtures_replay_identically_under_arbitrary_chunk_splits ... ok
+test tst_004_08_fuzz_sse_and_all_four_wire_parsers_zero_panics ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/responses_and_gemini.rs (target/debug/build/axion-providers/3730bfc04137bd5a/out/responses_and_gemini-3730bfc04137bd5a)
+
+running 1 test
+test responses_and_gemini_adapters_preserve_protocol_native_features ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (target/debug/build/axion-runtime-browser/6aac1c6252ddfe5d/out/axion_runtime_browser-6aac1c6252ddfe5d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/browser_compositing.rs (target/debug/build/axion-runtime-browser/2b0f13e29fdd75ff/out/browser_compositing-2b0f13e29fdd75ff)
+
+running 1 test
+test browser_compositing_syncs_hidpi_enforces_modal_guard_and_falls_back_on_wayland ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/element_picker_sourcemap.rs (target/debug/build/axion-runtime-browser/c7dd019fd338c708/out/element_picker_sourcemap-c7dd019fd338c708)
+
+running 1 test
+test element_picker_sourcemap_resolves_source_coords_and_streams_console_network_errors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/axion-runtime-desktop/47363e517bd1ae28/out/axion_runtime_desktop-47363e517bd1ae28)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/desktop_safety_and_a11y.rs (target/debug/build/axion-runtime-desktop/507084633088b596/out/desktop_safety_and_a11y-507084633088b596)
+
+running 1 test
+test desktop_enforces_scope_and_sub_100ms_kill_switch_with_a11y_and_qa_replay ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running unittests src/lib.rs (target/debug/build/axion-runtime-mobile/15eb38a1c0b7a46d/out/axion_runtime_mobile-15eb38a1c0b7a46d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/android_avd.rs (target/debug/build/axion-runtime-mobile/af3d06b4a26b3d21/out/android_avd-af3d06b4a26b3d21)
+
+running 1 test
+test android_avd_provisions_zero_studio_layout_parses_grpc_uiautomator_and_logcat ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/ios_cross_platform.rs (target/debug/build/axion-runtime-mobile/1ed957409ee26fc8/out/ios_cross_platform-1ed957409ee26fc8)
+
+running 1 test
+test ios_cross_platform_enforces_host_guard_and_supports_remote_bridge_and_cloud_adapters ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running unittests src/lib.rs (target/debug/build/axion-runtime-office/3b21fe9680382709/out/axion_runtime_office-3b21fe9680382709)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/office_pipeline.rs (target/debug/build/axion-runtime-office/cab7761b66bd24bc/out/office_pipeline-cab7761b66bd24bc)
+
+running 1 test
+test office_pipeline_evaluates_xlsx_indexes_docgraph_queries_csv_and_enforces_visual_critique ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running unittests src/lib.rs (target/debug/build/axion-services/3ed680fc18a0033c/out/axion_services-3ed680fc18a0033c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/agent_teams_blackboard.rs (target/debug/build/axion-services/0320ace85c84fd8b/out/agent_teams_blackboard-0320ace85c84fd8b)
+
+running 1 test
+test agent_teams_blackboard_critique_passes_after_revision_and_escalates_when_exhausted ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/context_virtualization.rs (target/debug/build/axion-services/b865d6af4772f255/out/context_virtualization-b865d6af4772f255)
+
+running 1 test
+test context_virtualization_compacts_at_65_percent_and_rotates_l1_without_resetting_l2 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/durable_dag_worktree.rs (target/debug/build/axion-services/6beee36822590397/out/durable_dag_worktree-6beee36822590397)
+
+running 1 test
+Initialized empty Git repository in /tmp/.tmpc3zwO3/repo/.git/
+[main (root-commit) 465c32b] initial commit
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+test durable_dag_worktree_rejects_cycles_isolates_parallel_lanes_and_recovers_crash ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/e2e_soak_and_recovery.rs (target/debug/build/axion-services/eeff2ece4c87d470/out/e2e_soak_and_recovery-eeff2ece4c87d470)
+
+running 1 test
+test e2e_soak_100k_loc_200_turns_zero_reset_and_crash_savepoint_recovery ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.15s
+
+     Running tests/extensibility_and_automations.rs (target/debug/build/axion-services/5d2deda3aabce1de/out/extensibility_and_automations-5d2deda3aabce1de)
+
+running 1 test
+test extensibility_and_automations_index_skills_enforce_hooks_and_schedule_runs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/mcp_client.rs (target/debug/build/axion-services/1fa45e9e4f4e4646/out/mcp_client-1fa45e9e4f4e4646)
+
+running 1 test
+test mcp_client_supports_stdio_http_permissions_and_crash_isolation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/debug/build/axion-storage/01d42c3f567a6ad1/out/axion_storage-01d42c3f567a6ad1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/crash_recovery_and_search.rs (target/debug/build/axion-storage/3e2a9e9982d867a1/out/crash_recovery_and_search-3e2a9e9982d867a1)
+
+running 6 tests
+test tst_003_03_content_addressed_artifact_deduplication ... ok
+test tst_003_02_corrupt_segment_quarantine_and_view_rebuild ... ok
+test tst_003_05_session_json_export_import_roundtrip ... ok
+test tst_003_01_migration_creates_backup_records_version_and_restores_on_failure ... ok
+test tst_003_06_forced_kill_sigkill_crash_recovery_matrix ... ok
+test tst_003_04_search_100k_messages_under_200ms_p95 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.74s
+
+     Running tests/storage_contract.rs (target/debug/build/axion-storage/471eaf6c4ddca501/out/storage_contract-471eaf6c4ddca501)
+
+running 4 tests
+test enforces_zero_plaintext_secrets_and_context_virtualization_tables ... ok
+test envelope_codec_detects_magic_and_blake3_tampering ... ok
+test persistent_savepoint_restores_atomically_under_500ms_and_preserves_audit_log ... ok
+test open_and_migrate_initializes_schema_v1_atomically ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running unittests src/lib.rs (target/debug/build/axion-ui/b80e808db6af0a72/out/axion_ui-b80e808db6af0a72)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ui_crate_contract.rs (target/debug/build/axion-ui/8df1baf268759ce5/out/ui_crate_contract-8df1baf268759ce5)
+
+running 2 tests
+test axion_ui_renders_and_loads_all_bundled_translations_without_adapters ... ok
+test m0_10_splash_window_renders_about_slint_attribution ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.54s
+
+   Doc-tests axion_app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axion_codegraph
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axion_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axion_providers
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axion_runtime_browser
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axion_runtime_desktop
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axion_runtime_mobile
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axion_runtime_office
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axion_services
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axion_storage
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axion_ui
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
