@@ -9,8 +9,14 @@ use axion_runtime_browser::compositor::{
 
 #[test]
 fn browser_compositing_syncs_hidpi_enforces_modal_guard_and_falls_back_on_wayland() {
-    // 1. X11 / Win32 / macOS uses native WryChild and tracks logical * scale_factor.
-    let mut x11_ctrl = BrowserSurfaceController::new(DisplayEnvironment::LinuxX11, false);
+    // 1. ADR-0010 (Issue #3): Primary backend across desktop environments is ChromiumCdp.
+    let primary = BrowserSurfaceController::new(DisplayEnvironment::LinuxX11, false);
+    assert_eq!(primary.backend(), BrowserBackend::ChromiumCdp);
+    assert!(primary.is_cdp_primary());
+
+    // 2. When CDP is unavailable on X11 / Win32 / macOS, falls back to WryChild and tracks HiDPI + modal guard.
+    let mut x11_ctrl =
+        BrowserSurfaceController::with_cdp_availability(DisplayEnvironment::LinuxX11, false, false);
     assert_eq!(x11_ctrl.backend(), BrowserBackend::WryChild);
     assert!(x11_ctrl.native_child_visible());
 
@@ -33,8 +39,12 @@ fn browser_compositing_syncs_hidpi_enforces_modal_guard_and_falls_back_on_waylan
     x11_ctrl.set_modal_overlay_open(false);
     assert!(x11_ctrl.native_child_visible());
 
-    // 2. Wayland automatically chooses CEF/CDP Offscreen Texture streaming without erroring.
-    let mut wayland_ctrl = BrowserSurfaceController::new(DisplayEnvironment::LinuxWayland, false);
+    // 3. Wayland without CDP falls back to CefOsr Offscreen Texture streaming without erroring.
+    let mut wayland_ctrl = BrowserSurfaceController::with_cdp_availability(
+        DisplayEnvironment::LinuxWayland,
+        false,
+        false,
+    );
     assert_eq!(wayland_ctrl.backend(), BrowserBackend::CefOsr);
     assert!(!wayland_ctrl.native_child_visible());
 

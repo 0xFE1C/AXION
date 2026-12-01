@@ -521,10 +521,16 @@ dependencies = [
 name = "axion-runtime-browser"
 version = "1.0.0"
 dependencies = [
+ "axion-core",
  "axion-storage",
+ "base64 0.22.1",
+ "blake3",
+ "ring",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror 2.0.21",
+ "tokio",
  "tracing",
 ]
 

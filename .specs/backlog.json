@@ -2592,7 +2592,7 @@
         "008",
         "009"
       ],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/010-embedded-browser-web-testing/spec.md",
       "requirements": [
         {
@@ -2776,7 +2776,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-010-01, AC-010-02, AC-010-03, AC-010-04, AC-010-05, AC-010-06, AC-010-07, AC-010-08, AC-010-09",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-010-01",
@@ -2797,7 +2797,7 @@
           "blocked_by": [
             "TASK-010-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-010-01",
@@ -2817,7 +2817,7 @@
           "blocked_by": [
             "TASK-010-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-010-01",
@@ -2838,7 +2838,7 @@
             "TASK-010-02",
             "TASK-010-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-010-01",
@@ -2859,7 +2859,7 @@
           "blocked_by": [
             "TASK-010-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-010-01",

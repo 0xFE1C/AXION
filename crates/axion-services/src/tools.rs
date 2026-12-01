@@ -361,7 +361,7 @@ impl NativeToolRegistry {
             NativeToolDescriptor {
                 name: "browser_inspect".into(),
                 family: ToolFamily::Browser,
-                description: "Inspect a web page via embedded Chromium CDP.".into(),
+                description: "Control and inspect a web page via Chromium CDP (navigate, AX tree, screenshots, responsive matrix, flows).".into(),
                 parameters_schema: json!({
                     "type": "object",
                     "properties": { "url": { "type": "string" } },
@@ -370,8 +370,8 @@ impl NativeToolRegistry {
                 category: ActionCategory::BrowserInspect,
                 timeout_ms,
                 max_output_bytes,
-                available: false,
-                fallback_reason: Some("Embedded browser CDP runtime ships in M5 (Feature 010); fallback: http_fetch or installed browser.".into()),
+                available: true,
+                fallback_reason: Some("Fallback: installed Chrome/Edge/Chromium via CDP or Wry no-CDP preview.".into()),
             },
             NativeToolDescriptor {
                 name: "android_emulator".into(),

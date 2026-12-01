@@ -8,8 +8,16 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+axion-core.workspace = true
 axion-storage.workspace = true
+base64 = "0.22"
+blake3.workspace = true
+ring = "0.17"
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
+tokio = { workspace = true, features = ["net"] }
 tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

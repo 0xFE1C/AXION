@@ -708,90 +708,90 @@
       "feature": "010",
       "ac": "AC-010-01",
       "tier": "docs",
-      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-01.rs",
+      "planned_path": "crates/axion-runtime-browser/tests/embedded_browser_acceptance.rs",
       "fixture": "browser dock + responsive matrix",
       "command": "cargo test --workspace tst_010_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-010-02",
       "feature": "010",
       "ac": "AC-010-02",
       "tier": "docs",
-      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-02.rs",
+      "planned_path": "crates/axion-runtime-browser/tests/embedded_browser_acceptance.rs",
       "fixture": "browser dock + responsive matrix",
       "command": "cargo test --workspace tst_010_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-010-03",
       "feature": "010",
       "ac": "AC-010-03",
       "tier": "docs",
-      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-03.rs",
+      "planned_path": "crates/axion-runtime-browser/tests/embedded_browser_acceptance.rs",
       "fixture": "browser dock + responsive matrix",
       "command": "cargo test --workspace tst_010_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-010-04",
       "feature": "010",
       "ac": "AC-010-04",
       "tier": "docs",
-      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-04.rs",
+      "planned_path": "crates/axion-runtime-browser/tests/embedded_browser_acceptance.rs",
       "fixture": "browser dock + responsive matrix",
       "command": "cargo test --workspace tst_010_04",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-010-05",
       "feature": "010",
       "ac": "AC-010-05",
       "tier": "docs",
-      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-05.rs",
+      "planned_path": "crates/axion-runtime-browser/tests/embedded_browser_acceptance.rs",
       "fixture": "browser dock + responsive matrix",
       "command": "cargo test --workspace tst_010_05",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-010-06",
       "feature": "010",
       "ac": "AC-010-06",
       "tier": "docs",
-      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-06.rs",
+      "planned_path": "crates/axion-runtime-browser/tests/embedded_browser_acceptance.rs",
       "fixture": "browser dock + responsive matrix",
       "command": "cargo test --workspace tst_010_06",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-010-07",
       "feature": "010",
       "ac": "AC-010-07",
       "tier": "docs",
-      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-07.rs",
+      "planned_path": "crates/axion-runtime-browser/tests/embedded_browser_acceptance.rs",
       "fixture": "browser dock + responsive matrix",
       "command": "cargo test --workspace tst_010_07",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-010-08",
       "feature": "010",
       "ac": "AC-010-08",
       "tier": "docs",
-      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-08.rs",
+      "planned_path": "crates/axion-runtime-browser/tests/embedded_browser_acceptance.rs",
       "fixture": "browser dock + responsive matrix",
       "command": "cargo test --workspace tst_010_08",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-010-09",
       "feature": "010",
       "ac": "AC-010-09",
       "tier": "e2e",
-      "planned_path": "tests/features/010-embedded-browser-web-testing/TST-010-09.rs",
+      "planned_path": "crates/axion-app/tests/embedded_browser_e2e_ui.rs",
       "fixture": "end-to-end web demo",
       "command": "cargo test --workspace tst_010_09",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-011-01",

@@ -91,15 +91,22 @@ pub struct BrowserRgbaFrame {
     pub rgba: Vec<u8>,
 }
 
-/// Selects `WryChild` on X11/Win32/AppKit and automatically falls back to `CefOsr`
-/// on Linux Wayland or headless/offscreen modes (`ADR-002`, `PIT-009`).
+/// Selects the browser backend per `ADR-0010` (Issue `#3`):
+/// - When `cdp_available` is true (primary path): `BrowserBackend::ChromiumCdp` across all OSes.
+/// - When `force_offscreen` is true: `BrowserBackend::CefOsr`.
+/// - When `cdp_available` is false: `WryChild` on X11/Win32/AppKit (explicitly labeled no-CDP fallback)
+///   and `CefOsr` on Linux Wayland or headless environments.
 #[must_use]
-pub const fn select_compositing_backend(
+pub const fn select_compositing_backend_for_cdp(
     env: DisplayEnvironment,
+    cdp_available: bool,
     force_offscreen: bool,
 ) -> BrowserBackend {
     if force_offscreen {
         return BrowserBackend::CefOsr;
+    }
+    if cdp_available {
+        return BrowserBackend::ChromiumCdp;
     }
     match env {
         DisplayEnvironment::Win32
@@ -107,6 +114,16 @@ pub const fn select_compositing_backend(
         | DisplayEnvironment::LinuxX11 => BrowserBackend::WryChild,
         DisplayEnvironment::LinuxWayland | DisplayEnvironment::Headless => BrowserBackend::CefOsr,
     }
+}
+
+/// Primary backend selector per `ADR-0010` (Issue `#3`): defaults to `ChromiumCdp` on desktop
+/// environments and `CefOsr` when `force_offscreen` is explicitly requested.
+#[must_use]
+pub const fn select_compositing_backend(
+    env: DisplayEnvironment,
+    force_offscreen: bool,
+) -> BrowserBackend {
+    select_compositing_backend_for_cdp(env, true, force_offscreen)
 }
 
 /// Stateful controller managing Slint <-> WebView/CEF bounds sync, modal z-order hiding
@@ -121,11 +138,21 @@ pub struct BrowserSurfaceController {
 }
 
 impl BrowserSurfaceController {
-    /// Initializes a browser surface controller for the given display environment.
+    /// Initializes a browser surface controller with `ChromiumCdp` as primary (`ADR-0010`, Issue `#3`).
     #[must_use]
     pub fn new(env: DisplayEnvironment, force_offscreen: bool) -> Self {
+        Self::with_cdp_availability(env, true, force_offscreen)
+    }
+
+    /// Initializes a browser surface controller specifying whether CDP is available.
+    #[must_use]
+    pub fn with_cdp_availability(
+        env: DisplayEnvironment,
+        cdp_available: bool,
+        force_offscreen: bool,
+    ) -> Self {
         Self {
-            backend: select_compositing_backend(env, force_offscreen),
+            backend: select_compositing_backend_for_cdp(env, cdp_available, force_offscreen),
             current_url: "about:blank".to_string(),
             bounds: BrowserBoundsSync {
                 logical_x: 0.0,
@@ -138,6 +165,12 @@ impl BrowserSurfaceController {
             modal_overlay_open: false,
             latest_osr_frame: None,
         }
+    }
+
+    /// Returns whether the active backend is primary `ChromiumCdp` (`ADR-0010`).
+    #[must_use]
+    pub const fn is_cdp_primary(&self) -> bool {
+        matches!(self.backend, BrowserBackend::ChromiumCdp)
     }
 
     /// Returns the active compositing backend.

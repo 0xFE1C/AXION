@@ -246,6 +246,13 @@ export component AppWindow inherits Window {
     in-out property <string> wb-kill-switch-report: "";
     in-out property <bool> wb-picker-active: false;
     in-out property <string> wb-picked-badge: "";
+    in-out property <string> wb-browser-url: "http://localhost:5173";
+    in-out property <bool> wb-browser-ai-controlling: false;
+    in-out property <string> wb-browser-backend-label: "Managed Chromium (CDP)";
+    in-out property <string> wb-browser-viewport-summary: "";
+    in-out property <int> wb-console-error-count: 0;
+    in-out property <int> wb-network-error-count: 0;
+    in-out property <image> wb-live-viewport-frame;
     in-out property <bool> wb-degraded-active: false;
     in-out property <string> wb-degraded-what-failed: "";
     in-out property <string> wb-degraded-running-instead: "";
@@ -296,6 +303,10 @@ export component AppWindow inherits Window {
     callback workbench-continue-locally();
     callback workbench-retry-queued();
     callback workbench-switch-back-remote();
+    callback workbench-browser-navigate(string);
+    callback workbench-browser-refresh();
+    callback workbench-browser-takeover();
+    callback workbench-browser-run-matrix();
 
     function start-session() {
         root.active-route = "home";
@@ -504,6 +515,17 @@ export component AppWindow inherits Window {
                     kill-switch-report: root.wb-kill-switch-report;
                     browser-picker-active: root.wb-picker-active;
                     picked-source-badge: root.wb-picked-badge;
+                    browser-url <=> root.wb-browser-url;
+                    browser-ai-controlling <=> root.wb-browser-ai-controlling;
+                    browser-backend-label: root.wb-browser-backend-label;
+                    browser-viewport-summary: root.wb-browser-viewport-summary;
+                    console-error-count: root.wb-console-error-count;
+                    network-error-count: root.wb-network-error-count;
+                    live-viewport-frame: root.wb-live-viewport-frame;
+                    navigate-browser(u) => { root.workbench-browser-navigate(u); }
+                    browser-refresh => { root.workbench-browser-refresh(); }
+                    browser-takeover => { root.workbench-browser-takeover(); }
+                    browser-run-matrix => { root.workbench-browser-run-matrix(); }
                     degraded-active: root.wb-degraded-active;
                     degraded-what-failed: root.wb-degraded-what-failed;
                     degraded-running-instead: root.wb-degraded-running-instead;
