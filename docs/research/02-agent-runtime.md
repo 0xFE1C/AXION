@@ -1,6 +1,6 @@
 # Riset runtime agen dan rekayasa proyek besar
 
-**Tanggal akses sumber 30 November 2026.** Analisis membandingkan dokumentasi primer, laporan eksperimen penerbit, protokol resmi, inspeksi statis repositori publik, dan perilaku yang tampak di kode AXION. Angka dari eksperimen pihak lain adalah hasil pada beban kerja mereka. Ambang di dokumen ini merupakan target AXION yang perlu diukur. Kontrak implementasi ada di [runtime agen](../../.agent/specs/03-contracts/agent-runtime.md), [eksekusi pekerjaan](../../.agent/specs/03-contracts/work-execution.md), dan [coding skala besar](../../.agent/specs/06-scale-codebase.md).
+**Tanggal akses sumber 30 November 2026.** Analisis membandingkan dokumentasi primer, laporan eksperimen penerbit, protokol resmi, inspeksi statis repositori publik, dan perilaku yang tampak di kode AXION. Angka dari eksperimen pihak lain adalah hasil pada beban kerja mereka. Ambang di dokumen ini merupakan target AXION yang perlu diukur. Kontrak implementasi ada di [runtime agen](../../.specs/features/006-agent-runtime/spec.md), [eksekusi pekerjaan](../../.specs/features/014-agent-teams/spec.md), dan [coding skala besar](../../.specs/features/018-code-intelligence/spec.md).
 
 ## Keputusan utama
 
@@ -75,10 +75,10 @@ Studi internal OpenAI melaporkan repositori sekitar satu juta baris setelah lima
 | Komponen saat ini | Temuan inspeksi | Pekerjaan yang menentukan |
 | --- | --- | --- |
 | [Callback desktop](../../crates/axion-app/src/main.rs#L154) | Submit home masih membentuk timeline lokal, dan callback keputusan persetujuan belum meneruskan keputusan ke eksekusi. | Hubungkan composer ke actor, model, broker, event projek dan re-open sebelum menambah orkestrasi. |
-| [DAG](../../crates/axion-core/src/dag.rs#L177) dan [savepoint](../../crates/axion-storage/src/savepoint.rs#L88) | Persiapan upaya memakai langkah penyimpanan terpisah. Pemulihan memanggil restore savepoint redb. Restore memutar state database ke masa lalu lalu membangun ulang bagian audit. | Buat klaim siap atomik. Pulihkan memakai perubahan maju per node dan receipt. Tambah crash test yang mempertahankan sesi lain setelah checkpoint pertama. |
-| [Worktree](../../crates/axion-core/src/worktree.rs#L89) | Verifikasi opsional berjalan pada lane sebelum merge, sedangkan keadaan target dapat berubah. | Buat integration candidate dan ikat seluruh gate ke hash kandidat. Simpan prasyarat target serta hasil konflik dan pertahankan perubahan pengguna. |
+| [DAG](../../crates/axion-services/src/dag.rs#L177) dan [savepoint](../../crates/axion-storage/src/savepoint.rs#L88) | Persiapan upaya memakai langkah penyimpanan terpisah. Pemulihan memanggil restore savepoint redb. Restore memutar state database ke masa lalu lalu membangun ulang bagian audit. | Buat klaim siap atomik. Pulihkan memakai perubahan maju per node dan receipt. Tambah crash test yang mempertahankan sesi lain setelah checkpoint pertama. |
+| [Worktree](../../crates/axion-services/src/worktree.rs#L89) | Verifikasi opsional berjalan pada lane sebelum merge, sedangkan keadaan target dapat berubah. | Buat integration candidate dan ikat seluruh gate ke hash kandidat. Simpan prasyarat target serta hasil konflik dan pertahankan perubahan pengguna. |
 | [Indexer](../../crates/axion-codegraph/src/indexer.rs) dan [parser](../../crates/axion-codegraph/src/parser.rs) | Hash membantu incremental parse. Pengaitan target yang hanya cocok nama dapat menghubungkan simbol senama. | Tambahkan fixture qualified symbol, aliases, deletion, graph yang belum lengkap, perubahan skema serta invalidasi worktree. |
-| [Uji soak](../../crates/axion-core/tests/e2e_soak_and_recovery.rs) | Fixture membuktikan jalur penyimpanan dan pencarian dasar pada data berulang, serta pemanggilan metode recovery. | Pisahkan pengujian deterministic dari kualitas inferensi. Uji proses mati pada batas commit, satu proyek nyata dan tekanan indeks sintetis. |
+| [Uji soak](../../crates/axion-services/tests/e2e_soak_and_recovery.rs) | Fixture membuktikan jalur penyimpanan dan pencarian dasar pada data berulang, serta pemanggilan metode recovery. | Pisahkan pengujian deterministic dari kualitas inferensi. Uji proses mati pada batas commit, satu proyek nyata dan tekanan indeks sintetis. |
 
 ## Evaluasi yang menentukan keputusan produk
 

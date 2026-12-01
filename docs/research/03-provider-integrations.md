@@ -1,6 +1,6 @@
 # Akun, model, agen eksternal, dan konektor AXION
 
-Dokumentasi primer dan kode AXION diperiksa pada 30 November 2026. Bagian yang menyebut kemampuan vendor merangkum jalur yang didokumentasikan. Implementasi OAuth, akun berbayar, akses beta, uji inferensi langsung, dan persetujuan aplikasi AXION belum dibuktikan dalam riset ini. Rancangan yang mengikat sesi pengembangan ada di [kontrak akun dan koneksi AXION](../../.agent/specs/03-contracts/accounts-auth.md).
+Dokumentasi primer dan kode AXION diperiksa pada 30 November 2026. Bagian yang menyebut kemampuan vendor merangkum jalur yang didokumentasikan. Implementasi OAuth, akun berbayar, akses beta, uji inferensi langsung, dan persetujuan aplikasi AXION belum dibuktikan dalam riset ini. Rancangan yang mengikat sesi pengembangan ada di [kontrak akun dan koneksi AXION](../../.specs/features/005-account-connections/spec.md).
 
 ## Ringkasan keputusan
 

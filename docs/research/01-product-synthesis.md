@@ -1,7 +1,7 @@
 # Riset produk AXION
 
 **30 November 2026 · Ringkasan keputusan**  
-[SDD](../../SDD.md) · [Orkestrasi dan skala](02-agent-runtime.md) · [Koneksi](03-provider-integrations.md) · [Workflow dan tools](04-workflows-tools.md)
+[SDD](../../.specs/README.md) · [Orkestrasi dan skala](02-agent-runtime.md) · [Koneksi](03-provider-integrations.md) · [Workflow dan tools](04-workflows-tools.md)
 
 AXION mengejar satu tempat kerja untuk mengubah tujuan menjadi hasil yang bisa dibuka, diperiksa, diperbarui dan dilanjutkan. Pembeda yang perlu dibuktikan adalah kontinuitas antara kode, riset, data, office dan publikasi. Produk dapat menunjukkan alur sumber → angka → slide → draf email beserta asal-usul dan hasil pemeriksaan dari tiap bagian.
 
@@ -36,4 +36,4 @@ Sumber publik diperiksa pada 30 November 2026. Fitur publik menunjukkan kemungki
 | Bisakah batas aplikasi dan provider dipahami user? | Tunjukkan profil akun yang sudah habis kuota, jalur API berbayar lain, koneksi expired dan sandbox unavailable. Amati apakah pengguna dapat pulih tanpa salah billing atau grant. |
 | Bisakah satu workspace menggantikan pergantian aplikasi yang berulang? | Peragakan proyek komposit. Ukur perpindahan aplikasi yang diwajibkan, kecepatan membuka revisi yang benar, dan kualitas ekspor untuk editor penerima. |
 
-Target kuantitatif, fixture, pelepasan fitur dan keputusan threshold berada di [kontrak evaluasi](../../.agent/specs/08-evaluation.md).
+Target kuantitatif, fixture, pelepasan fitur dan keputusan threshold berada di [kontrak evaluasi](../../.specs/quality/test-strategy.md).
