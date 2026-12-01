@@ -113,6 +113,7 @@ Every functional requirement in the SDD. Source: seed section 4.4, refined in ea
 | NFR-002-01 | 002 | Typical onboarding completes in under 5 minutes. |
 | NFR-002-02 | 002 | Connection test timeout is at most 10 s. |
 | NFR-002-03 | 002 | No secret appears in an export, log, or screenshot. |
+| NFR-002-04 | 002 | All 11 bundled locales pass UI string and layout QA at launch. |
 | NFR-003-01 | 003 | Search p95 under 200 ms at 100k messages. |
 | NFR-003-02 | 003 | Migration always creates a backup. |
 | NFR-003-03 | 003 | One writer actor, concurrent readers. |

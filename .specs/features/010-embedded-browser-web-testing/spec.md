@@ -106,7 +106,7 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 
 - [NEEDS CLARIFICATION: Bundled versus installed browser (open decision #6).]
 - [NEEDS CLARIFICATION: Reference hardware (open decision #7).]
-- [NEEDS CLARIFICATION: ADR-0010/0011.]
+- [NEEDS CLARIFICATION: ADR-0010/0011. ADR-0010 must select managed Chromium/CDP as primary; the current compositor default (Wry) conflicts with CDP-based tools (R06).]
 
 ---
 Traceability: REQ-010-01, REQ-010-02, REQ-010-03, REQ-010-04, REQ-010-05, REQ-010-06, REQ-010-07, REQ-010-08 -> AC-010-01, AC-010-02, AC-010-03, AC-010-04, AC-010-05, AC-010-06, AC-010-07, AC-010-08, AC-010-09. Tasks: [tasks.md](tasks.md). Plan: [plan.md](plan.md).

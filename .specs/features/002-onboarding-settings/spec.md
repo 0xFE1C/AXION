@@ -36,7 +36,7 @@ A five-step wizard must get any machine to a working first turn, including machi
 | REQ-002-01 | The five-step wizard shall be skippable, resumable, and re-runnable from Settings. | MUST | seed §4.4 |
 | REQ-002-02 | When the user adds a provider, the wizard shall run a connection test and show a clear success or an actionable next step. | MUST | seed §4.4 |
 | REQ-002-03 | Before any runtime download, the system shall show size, source, checksum, and license, require explicit consent, and check disk space and hardware virtualization support. | MUST | seed §4.4 |
-| REQ-002-04 | Settings export shall exclude secrets; UI languages shall include English and Indonesian at launch. | MUST | seed §4.4 |
+| REQ-002-04 | Settings export shall exclude secrets; all 11 bundled UI locales shall be first-class at launch. | MUST | seed §4.4; G2 2026-12-01 |
 | REQ-002-05 | When the machine has no API key and no subscription, the wizard shall offer an Ollama-first path with a hardware capability check and a local-model picker. | MUST | seed §4.4 |
 
 ## 5. Acceptance criteria
@@ -46,7 +46,7 @@ A five-step wizard must get any machine to a working first turn, including machi
 | AC-002-01 | Given onboarding is incomplete, when the user closes at any step, then reopening resumes at that step and Settings can rerun from step 1. | REQ-002-01 | onboarding end-to-end test |
 | AC-002-02 | Given a provider form, when submitted, then a test runs and shows success with available models or an actionable next step within 10 s, or a timeout with retry. | REQ-002-02 | onboarding end-to-end test |
 | AC-002-03 | Given a runtime download, when the user proceeds, then size/source/checksum/license are shown, consent is recorded, and disk and virtualization checks run before download starts. | REQ-002-03 | onboarding end-to-end test |
-| AC-002-04 | Given a settings export, when generated, then a secret scan finds no credentials and both English and Indonesian catalogs are available. | REQ-002-04 | onboarding end-to-end test |
+| AC-002-04 | Given a settings export, when generated, then a secret scan finds no credentials and all 11 bundled locales are available and pass string and layout QA. | REQ-002-04 | onboarding end-to-end test + locale QA matrix |
 | AC-002-05 | Given no key and no subscription, when onboarding completes, then a hardware check and curated model picker lead to a working local turn. | REQ-002-05 | onboarding end-to-end test |
 | AC-002-06 | Given only Ollama is available, when onboarding runs end-to-end, then the user reaches a working local turn. | REQ-002-05, REQ-002-02 | onboarding end-to-end |
 
@@ -57,6 +57,7 @@ A five-step wizard must get any machine to a working first turn, including machi
 | NFR-002-01 | Typical onboarding completes in under 5 minutes. | Measured per test strategy and the feature plan |
 | NFR-002-02 | Connection test timeout is at most 10 s. | Measured per test strategy and the feature plan |
 | NFR-002-03 | No secret appears in an export, log, or screenshot. | Measured per test strategy and the feature plan |
+| NFR-002-04 | All 11 bundled locales pass UI string and layout QA at launch. | Locale QA matrix |
 
 ## 7. Edge cases and failure modes
 
@@ -92,11 +93,11 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 - A-019: Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+ (ratified at G0).
 - A-020: this SDD is the authoritative reference for what to build.
 - A-021: Apache-2.0 with Slint Royalty-free 2.0 attribution (ratified at G0).
+- G2 decision (2026-12-01): all 11 bundled locales are first-class at launch; telemetry is off by default and opt-in.
 
 ## 12. Open questions
 
-- [NEEDS CLARIFICATION: Telemetry policy (open decision #10).]
-- [NEEDS CLARIFICATION: Languages beyond English/Indonesian (open decision #12; 11 locales already exist, A-007).]
+- Resolved at G2 (2026-12-01): telemetry off by default and opt-in; all 11 bundled locales are first-class at launch.
 
 ---
 Traceability: REQ-002-01, REQ-002-02, REQ-002-03, REQ-002-04, REQ-002-05 -> AC-002-01, AC-002-02, AC-002-03, AC-002-04, AC-002-05, AC-002-06. Tasks: [tasks.md](tasks.md). Plan: [plan.md](plan.md).

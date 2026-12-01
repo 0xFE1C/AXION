@@ -84,7 +84,7 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 ## 12. Open questions
 
 - [NEEDS CLARIFICATION: Distribution channels and certificates (open decision #14).]
-- [NEEDS CLARIFICATION: Telemetry policy (open decision #10).]
+- Resolved at G2 (2026-12-01): telemetry is off by default and opt-in; the payload remains inspectable.
 
 ---
 Traceability: REQ-020-01, REQ-020-02 -> AC-020-01, AC-020-02, AC-020-03. Tasks: [tasks.md](tasks.md). Plan: [plan.md](plan.md).

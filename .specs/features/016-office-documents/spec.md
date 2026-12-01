@@ -86,7 +86,7 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 
 ## 12. Open questions
 
-- [NEEDS CLARIFICATION: Document engines (ADR-0014).]
+- [NEEDS CLARIFICATION: Document engines (ADR-0014). PPTX has no mature Rust writer (R11); decide template-clone + render gate vs bundled LibreOffice at G3.]
 - [NEEDS CLARIFICATION: Bundled tools licensing (LibreOffice/Pandoc).]
 
 ---

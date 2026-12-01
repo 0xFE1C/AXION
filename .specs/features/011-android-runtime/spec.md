@@ -104,7 +104,8 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 
 ## 12. Open questions
 
-- [NEEDS CLARIFICATION: Bundle provider CLIs? (decision #15 applies to model CLIs, not SDK).]
+- Android SDK components are license-gated and provisioned on the user's machine, never bundled. Provider-CLI bundling (decision #15) is unrelated.
+- [NEEDS CLARIFICATION: sdkmanager/emulator are deprecated; the plan must adopt the android sdk/android emulator adapter at G3 (R07).]
 - [NEEDS CLARIFICATION: Reference hardware (decision #7).]
 - [NEEDS CLARIFICATION: ADR-0012.]
 

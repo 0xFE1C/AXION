@@ -41,7 +41,7 @@ The Connection Center makes the eight-level ladder visible and operable. A subsc
 | REQ-005-04 | Guided manual capture shall provide per-provider instructions, a paste box, format validation, and a verify action; a captured credential shall be usable within 60 seconds of pasting. | MUST | seed §4.4 |
 | REQ-005-05 | Reimplemented OAuth shall use PKCE with a loopback redirect; all constants, header fingerprints, and shim rules shall live in a signed, remotely updatable capability file. | MUST | seed §4.4 |
 | REQ-005-06 | Request fingerprints shall be configurable per provider and level, and versioned. | MUST | seed §4.4 |
-| REQ-005-07 | The system shall support multiple accounts per provider, automatic rotation on rate limit or quota exhaustion, per-session pinning, and a visible indicator of the serving account. | MUST | seed §4.4 |
+| REQ-005-07 | The system shall support multiple accounts per provider, automatic rotation on hard quota exhaustion only (not on transient 429 rate limits), per-session pinning, and a visible indicator of the serving account. | MUST | seed §4.4; G2 2026-12-01 |
 | REQ-005-08 | When a level fails with an auth error, the system shall run diagnostics (token validity, expiry, endpoint, fingerprint, quota, provider status, bot challenge) and show the failing step plus the next attempt. | MUST | seed §4.4 |
 | REQ-005-09 | Before enabling a non-official level, the system shall show a plain-language disclosure: what is reused, the ToS risk, and that it may break without notice. | MUST | seed §4.4 |
 | REQ-005-10 | Tokens shall live only in the OS keychain, refresh in the background, be redacted everywhere, and be revoked on logout with forced re-login on invalid_grant. | MUST | seed §4.4 |
@@ -58,7 +58,7 @@ The Connection Center makes the eight-level ladder visible and operable. A subsc
 | AC-005-04 | Given a pasted credential, when validation succeeds, then a turn can use it within 60 seconds; invalid input shows a specific format error. | REQ-005-04 | per-level fixtures + forced-failure fallback |
 | AC-005-05 | Given L4 is enabled, when authentication runs, then PKCE with a loopback redirect is used and every constant comes from the signed capability file. | REQ-005-05 | per-level fixtures + forced-failure fallback |
 | AC-005-06 | Given a provider and level, when a request is built, then the versioned fingerprint table is applied and the applied version is logged redacted. | REQ-005-06 | per-level fixtures + forced-failure fallback |
-| AC-005-07 | Given two accounts, when one is rate-limited, then the other serves the turn and the UI shows which account served it. | REQ-005-07 | per-level fixtures + forced-failure fallback |
+| AC-005-07 | Given two accounts, when the active account exhausts its hard quota, then the other serves the turn and the UI shows which account served it. | REQ-005-07 | per-level fixtures + forced-failure fallback |
 | AC-005-08 | Given an auth failure, when diagnostics open, then each diagnostic shows pass/fail with timestamps, the failing step, and the next attempt. | REQ-005-08 | per-level fixtures + forced-failure fallback |
 | AC-005-09 | Given a non-official level, when the user enables it, then the disclosure is shown, acknowledged, and recorded in the audit log. | REQ-005-09 | per-level fixtures + forced-failure fallback |
 | AC-005-10 | Given any token, when stored, logged, or displayed, then it exists only in the keychain and appears redacted in all logs, transcripts, and screenshots; invalid_grant forces re-login. | REQ-005-10 | per-level fixtures + forced-failure fallback |
@@ -66,7 +66,7 @@ The Connection Center makes the eight-level ladder visible and operable. A subsc
 | AC-005-12 | Given probe results, when a level fails, then the dashboard demotes it and shows the last probe time and reason. | REQ-005-12 | per-level fixtures + forced-failure fallback |
 | AC-005-13 | Given fixtures for each level, when replayed, then each level produces the expected normalized events. | REQ-005-02, REQ-005-11 | per-level fixtures |
 | AC-005-14 | Given a forced failure at the highest healthy level, when a turn runs, then the next level serves it and the session survives. | REQ-005-02, REQ-005-08 | forced-failure fallback test |
-| AC-005-15 | Given two accounts, when a rate limit hits the active account, then rotation occurs and the indicator updates. | REQ-005-07 | two-account rotation test |
+| AC-005-15 | Given two accounts, when the active account exhausts its hard quota, then rotation occurs once and the indicator updates; a transient 429 does not rotate. | REQ-005-07 | two-account rotation test |
 | AC-005-16 | Given a credential imported from another app, when the source app is used afterwards, then it still works and its store is unchanged. | REQ-005-03 | source-client integrity test |
 | AC-005-17 | Given the release provider list, when CI runs, then every listed provider has at least one green level. | REQ-005-01, REQ-005-02 | release connectivity gate |
 
@@ -123,11 +123,12 @@ Owner decision at G0 (2026-12-01): all ladder levels are presented equally; the 
 - A-019: Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+ (ratified at G0).
 - A-020: this SDD is the authoritative reference for what to build.
 - A-021: Apache-2.0 with Slint Royalty-free 2.0 attribution (ratified at G0).
+- G2 decision (2026-12-01): rotation occurs only on hard quota exhaustion; transient 429s do not rotate. At least 2 accounts are required; the maximum is provisionally 5.
 
 ## 12. Open questions
 
 - Decided at G0: v1 release-blocking providers are OpenAI, Anthropic, Gemini, Ollama, OpenRouter; Copilot is tolerated; Token Harbor pending decision #3. Accounts per provider remains open.
-- [NEEDS CLARIFICATION: Rotation aggressiveness (open decision #5).]
+- Rotation policy resolved at G2 (2026-12-01): rotate only on hard quota exhaustion.
 - [NEEDS CLARIFICATION: Token Harbor details (open decision #3).]
 
 ---

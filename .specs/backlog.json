@@ -166,7 +166,7 @@
     {
       "id": 5,
       "topic": "Disclosure wording and rotation aggressiveness",
-      "status": "open",
+      "status": "partially_accepted",
       "adr": "",
       "ask_at": "G1"
     },
@@ -194,14 +194,14 @@
     {
       "id": 9,
       "topic": "Default theme",
-      "status": "open",
+      "status": "accepted",
       "adr": "ADR-0018",
       "ask_at": "G1"
     },
     {
       "id": 10,
       "topic": "Telemetry policy",
-      "status": "open",
+      "status": "accepted",
       "adr": "ADR-0020",
       "ask_at": "G1"
     },
@@ -215,7 +215,7 @@
     {
       "id": 12,
       "topic": "UI languages beyond en/id",
-      "status": "open",
+      "status": "accepted",
       "adr": "ADR-0018",
       "ask_at": "G1"
     },
@@ -556,7 +556,7 @@
         {
           "id": "REQ-002-04",
           "priority": "MUST",
-          "statement": "Settings export shall exclude secrets; UI languages shall include English and Indonesian at launch.",
+          "statement": "Settings export shall exclude secrets; all 11 bundled UI locales shall be first-class at launch.",
           "acceptance": [
             "AC-002-04"
           ],
@@ -602,11 +602,11 @@
         },
         {
           "id": "AC-002-04",
-          "text": "Given a settings export, when generated, then a secret scan finds no credentials and both English and Indonesian catalogs are available.",
+          "text": "Given a settings export, when generated, then a secret scan finds no credentials and all 11 bundled locales are available and pass string and layout QA.",
           "reqs": [
             "REQ-002-04"
           ],
-          "verify": "onboarding end-to-end test",
+          "verify": "onboarding end-to-end test + locale QA matrix",
           "kind": "requirement"
         },
         {
@@ -641,6 +641,10 @@
         {
           "id": "NFR-002-03",
           "text": "No secret appears in an export, log, or screenshot."
+        },
+        {
+          "id": "NFR-002-04",
+          "text": "All 11 bundled locales pass UI string and layout QA at launch."
         }
       ],
       "tasks": [
@@ -1336,7 +1340,7 @@
         {
           "id": "REQ-005-07",
           "priority": "MUST",
-          "statement": "The system shall support multiple accounts per provider, automatic rotation on rate limit or quota exhaustion, per-session pinning, and a visible indicator of the serving account.",
+          "statement": "The system shall support multiple accounts per provider, automatic rotation on hard quota exhaustion only (not on transient 429 rate limits), per-session pinning, and a visible indicator of the serving account.",
           "acceptance": [
             "AC-005-07"
           ],
@@ -1445,7 +1449,7 @@
         },
         {
           "id": "AC-005-07",
-          "text": "Given two accounts, when one is rate-limited, then the other serves the turn and the UI shows which account served it.",
+          "text": "Given two accounts, when the active account exhausts its hard quota, then the other serves the turn and the UI shows which account served it.",
           "reqs": [
             "REQ-005-07"
           ],
@@ -1519,7 +1523,7 @@
         },
         {
           "id": "AC-005-15",
-          "text": "Given two accounts, when a rate limit hits the active account, then rotation occurs and the indicator updates.",
+          "text": "Given two accounts, when the active account exhausts its hard quota, then rotation occurs once and the indicator updates; a transient 429 does not rotate.",
           "reqs": [
             "REQ-005-07"
           ],
@@ -1701,8 +1705,7 @@
         }
       ],
       "open_questions": [
-        "Accounts per provider remains open.",
-        "Decided at G0: release-blocking providers OpenAI, Anthropic, Gemini, Ollama, OpenRouter; Copilot tolerated; Token Harbor pending #3."
+        "Token Harbor details (open decision #3)."
       ],
       "verify_cmd": "cargo test --workspace"
     },
@@ -2876,7 +2879,8 @@
       "open_questions": [
         "Bundled versus installed browser (open decision #6).",
         "Reference hardware (open decision #7).",
-        "ADR-0010/0011."
+        "ADR-0010/0011.",
+        "ADR-0010 must select managed Chromium/CDP as primary; the current compositor default (Wry) conflicts with CDP-based tools (R06)."
       ],
       "verify_cmd": "cargo test --workspace"
     },
@@ -3178,9 +3182,8 @@
         }
       ],
       "open_questions": [
-        "Bundle provider CLIs? (decision #15 applies to model CLIs, not SDK).",
-        "Reference hardware (decision #7).",
-        "ADR-0012."
+        "sdkmanager/emulator deprecation; adopt the android sdk/android emulator adapter at G3 (R07).",
+        "Android SDK components are provisioned, never bundled."
       ],
       "verify_cmd": "cargo test --workspace"
     },
@@ -4084,7 +4087,7 @@
         }
       ],
       "open_questions": [
-        "Document engines (ADR-0014).",
+        "PPTX writer risk: template-clone + render gate vs bundled LibreOffice (ADR-0014, G3).",
         "Bundled tools licensing (LibreOffice/Pandoc)."
       ],
       "verify_cmd": "cargo test --workspace"
@@ -4705,8 +4708,7 @@
         }
       ],
       "open_questions": [
-        "Distribution channels and certificates (open decision #14).",
-        "Telemetry policy (open decision #10)."
+        "Distribution channels and signing certificates (open decision #14)."
       ],
       "verify_cmd": "cargo test --workspace"
     },
@@ -5376,7 +5378,7 @@
       "008",
       "009"
     ],
-    "status": "batch_001_009_approved",
+    "status": "batch_010_023_in_review",
     "report": "quality/g1-review-001-009.md",
     "date": "2026-12-01",
     "approved": [
@@ -5390,6 +5392,15 @@
       "008",
       "009"
     ],
-    "approved_date": "2026-12-01"
+    "approved_date": "2026-12-01",
+    "report_batch_2": "quality/g1-review-010-023.md"
+  },
+  "g2_answers": {
+    "date": "2026-12-01",
+    "default_theme": "Obsidian Dark",
+    "telemetry": "off by default, opt-in",
+    "languages": "all 11 bundled locales first-class at launch",
+    "rotation": "only on hard quota exhaustion; no rotation on transient 429",
+    "accounts": "at least 2 required; maximum 5 provisional"
   }
 }

@@ -91,6 +91,7 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 - A-019: Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+ (ratified at G0).
 - A-020: this SDD is the authoritative reference for what to build.
 - A-021: Apache-2.0 with Slint Royalty-free 2.0 attribution (ratified at G0).
+- AXe is GPL-3.0 and is never bundled; idb and XcodeBuildMCP are optional and must be verified (R08).
 
 ## 12. Open questions
 
