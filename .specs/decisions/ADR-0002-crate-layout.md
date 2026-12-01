@@ -1,6 +1,6 @@
 # ADR-0002 — Workspace Crate Layout and Dependency Rules
 
-Status: **Proposed** (draft; final decision at G3) · Date: 2026-12-01 · Deciders: engineering
+Status: **Accepted (G3, 2026-12-01)** (draft; final decision at G3) · Date: 2026-12-01 · Deciders: engineering
 
 ## Context and decision drivers
 

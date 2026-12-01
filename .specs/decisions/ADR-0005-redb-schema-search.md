@@ -1,6 +1,6 @@
 # ADR-0005 — redb Schema and Search Index
 
-Status: **Proposed** · Date: 2026-12-01 · Deciders: engineering, product owner
+Status: **Accepted (G3, 2026-12-01)** · Date: 2026-12-01 · Deciders: engineering, product owner
 
 ## Context and decision drivers
 

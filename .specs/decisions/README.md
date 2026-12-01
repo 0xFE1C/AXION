@@ -6,31 +6,31 @@ delegated decider accepts it in writing. The constitution changes only through a
 
 | ADR | Topic | Status | Gate |
 | --- | --- | --- | --- |
-| [0001](ADR-0001-license.md) | Project license and Slint license option | **Accepted (ratified at G0, 2026-12-01)** | G0 |
-| [0002](ADR-0002-crate-layout.md) | Crate layout and dependency rules | Proposed | G3 |
-| [0003](ADR-0003-async-runtime-slint-threading.md) | Async Runtime and Slint Threading Model | Proposed | G3 |
-| [0004](ADR-0004-event-sourced-sessions.md) | Event-Sourced Session Model | Proposed | G3 |
-| [0005](ADR-0005-redb-schema-search.md) | redb Schema and Search Index | Proposed | G3 |
-| [0006](ADR-0006-canonical-message-model.md) | Canonical Message Model and Provider Abstraction | Proposed | G3 |
+| [0001](ADR-0001-license.md) | Project License and Slint License Option | Accepted (ratified at G0, 2026-12-01) | G0/G2 |
+| [0002](ADR-0002-crate-layout.md) | Workspace Crate Layout and Dependency Rules | Accepted (G3, 2026-12-01) | G3 |
+| [0003](ADR-0003-async-runtime-slint-threading.md) | Async Runtime and Slint Threading Model | Accepted (G3, 2026-12-01) | G3 |
+| [0004](ADR-0004-event-sourced-sessions.md) | Event-Sourced Session Model | Accepted (G3, 2026-12-01) | G3 |
+| [0005](ADR-0005-redb-schema-search.md) | redb Schema and Search Index | Accepted (G3, 2026-12-01) | G3 |
+| [0006](ADR-0006-canonical-message-model.md) | Canonical Message Model and Provider Abstraction | Accepted (G3, 2026-12-01) | G3 |
 | [0007](ADR-0007-subscription-ladder-fingerprints.md) | Subscription Ladder, Credential Reuse, and Fingerprint Registry | Accepted (G0/G2 owner decisions) | G0/G2 |
-| [0008](ADR-0008-tool-mcp-acp.md) | Tool Schema, MCP, and ACP Strategy | Proposed | G3 |
-| [0009](ADR-0009-sandbox-per-os.md) | Sandbox Strategy per OS | Proposed | G3 |
-| [0010](ADR-0010-embedded-browser-cdp.md) | Embedded Browser Approach | Proposed | G3 |
-| [0011](ADR-0011-remote-surface-frame-transport.md) | Remote Surface Abstraction and Frame Transport | Proposed | G3 |
-| [0012](ADR-0012-android-control-path.md) | Android Control Path | Proposed | G3 |
+| [0008](ADR-0008-tool-mcp-acp.md) | Tool Schema, MCP, and ACP Strategy | Accepted (G3, 2026-12-01) | G3 |
+| [0009](ADR-0009-sandbox-per-os.md) | Sandbox Strategy per OS | Accepted (G3, 2026-12-01) | G3 |
+| [0010](ADR-0010-embedded-browser-cdp.md) | Embedded Browser Approach | Accepted (G3, 2026-12-01) | G3 |
+| [0011](ADR-0011-remote-surface-frame-transport.md) | Remote Surface Abstraction and Frame Transport | Accepted (G3, 2026-12-01) | G3 |
+| [0012](ADR-0012-android-control-path.md) | Android Control Path | Accepted (G3, 2026-12-01) | G3 |
 | [0013](ADR-0013-ios-control-path.md) | iOS Control Path and Remote-Mac Transport | Accepted (G2 owner decision) | G0/G2 |
-| [0014](ADR-0014-document-engines.md) | Document Engines | Proposed | G3 |
-| [0015](ADR-0015-latex-typst-strategy.md) | LaTeX Strategy and Typst Fallback | Proposed | G3 |
+| [0014](ADR-0014-document-engines.md) | Document Engines | Accepted (G3, 2026-12-01) | G3 |
+| [0015](ADR-0015-latex-typst-strategy.md) | LaTeX Strategy and Typst Fallback | Accepted (G3, 2026-12-01) | G3 |
 | [0016](ADR-0016-code-intelligence-cpg.md) | Code Intelligence Stack | Accepted (G2 owner decision) | G0/G2 |
-| [0017](ADR-0017-update-signing.md) | Update Channel and Signing | Proposed | G3 |
+| [0017](ADR-0017-update-signing.md) | Update Channel and Signing | Accepted (G3, 2026-12-01) | G3 |
 | [0018](ADR-0018-i18n-gettext.md) | Internationalization | Accepted (G2 owner decision) | G0/G2 |
 | [0019](ADR-0019-skills-trust.md) | Skills Trust Model | Accepted (G2 owner decision) | G0/G2 |
-| [0020](ADR-0020-secrets-vault.md) | Secrets Vault for Test Credentials | Proposed | G3 |
-| [0021](ADR-0021-capability-file.md) | Capability-File Format, Signing, Rollout, and Offline Fallback | Proposed | G3 |
+| [0020](ADR-0020-secrets-vault.md) | Secrets Vault for Test Credentials | Accepted (G3, 2026-12-01) | G3 |
+| [0021](ADR-0021-capability-file.md) | Capability-File Format, Signing, Rollout, and Offline Fallback | Accepted (G3, 2026-12-01) | G3 |
 | [0022](ADR-0022-multi-account-rotation.md) | Multi-Account Rotation and Quota Policy | Accepted (G2 owner decision) | G0/G2 |
-| [0023](ADR-0023-shim-architecture.md) | Shim Architecture, Rule Format, and Threat Model | Proposed | G3 |
-| [0024](ADR-0024-custom-adapter-format.md) | Custom Adapter Format and Template Engine | Proposed | G3 |
-| [0025](ADR-0025-turn-queue-degradation.md) | Turn Queue and Degradation Policy | Proposed | G3 |
+| [0023](ADR-0023-shim-architecture.md) | Shim Architecture, Rule Format, and Threat Model | Accepted (G3, 2026-12-01) | G3 |
+| [0024](ADR-0024-custom-adapter-format.md) | Custom Adapter Format and Template Engine | Accepted (G3, 2026-12-01) | G3 |
+| [0025](ADR-0025-turn-queue-degradation.md) | Turn Queue and Degradation Policy | Accepted (G3, 2026-12-01) | G3 |
 
 ## When an ADR is required
 

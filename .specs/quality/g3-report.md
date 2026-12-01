@@ -1,6 +1,6 @@
 # Gate G3 Report — Plan
 
-Date: 2026-12-01 · Status: **Draft for owner approval** — documents complete; spike execution deferred
+Date: 2026-12-01 · Status: **Approved** — owner decisions recorded 2026-12-01; spike execution deferred
 Template: seed §8.5 · Phase: 3 Plan
 
 ## 1. What was completed
@@ -70,18 +70,23 @@ User loses: no enforceable perf budget until G3 follow-up
 Issue: open decision #7
 ```
 
-## 6. Open questions for the owner (max 5)
+## 6. Owner decisions recorded at G3 (2026-12-01)
 
-1. **Approve the proposed ADRs** listed in §3 as the G3 decision set.
-   *Recommended default: yes.*
-2. **Browser engine (#6):** managed Chromium/CDP primary with installed-browser fallback.
-   *Recommended default: yes (R06).*
-3. **Reference hardware (#7):** approve a baseline (8-core CPU, 16 GB RAM, 1080p, integrated GPU) or
-   provide the machine specs to use. *Recommended default: the stated baseline.*
-4. **Distribution (#14):** GitHub Releases with signed installers (Windows Authenticode, macOS
-   notarization) and Linux packages; no app stores in v1. *Recommended default: yes.*
-5. **CLI bundling (#15) + health probes (#16):** detect installed provider CLIs only (no bundling);
-   probes are opt-in network with a 15-minute interval. *Recommended default: yes.*
+| # | Decision | Answer |
+| --- | --- | --- |
+| 1 | ADR bundle | All proposed ADRs accepted; ADR-0002–0006, 0008–0012, 0014–0015, 0017, 0020–0021, 0023–0025 are now Accepted (G3) |
+| 2 | Browser engine (#6) | Managed Chromium/CDP primary; installed Chrome/Edge fallback |
+| 3 | Reference hardware (#7) | 8-core CPU, 16 GB RAM, 1080p, integrated GPU |
+| 4 | Distribution / CLI / probes (#14/#15/#16) | GitHub Releases signed, no app stores; provider CLIs as managed/bundled runtimes where the license permits (download-on-consent otherwise); health probes opt-in, 15-minute interval |
+
+```
+Blocked: redistributing a provider CLI binary whose license does not permit it
+Tried: license review of Codex/Claude Code/Gemini CLI/Antigravity packages
+Result: redistribution terms are not uniformly permissive
+Ships instead: managed runtime downloaded with consent, pinned/checksummed; bundled only where permitted; detect-only fallback
+User loses: a single offline installer containing every CLI
+Issue: follow-up per provider before M3 packaging
+```
 
 ## 7. Proposed next phase
 
@@ -89,4 +94,4 @@ G4 — validate `backlog.json` (tasks, gates, priorities, dependencies, verify c
 milestone-to-task mapping. Then M0 starts with the test baseline, CI, toolchain pin, and the first
 spikes. No production feature code before G3 approval.
 
-**Approval needed:** written G3 approval, including answers to §6.
+**Gate status: Approved for G3.** Implementation may start at M0 after G4 task approval.

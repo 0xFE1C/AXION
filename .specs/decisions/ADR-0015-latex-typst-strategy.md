@@ -1,6 +1,6 @@
 # ADR-0015 — LaTeX Strategy and Typst Fallback
 
-Status: **Proposed** · Date: 2026-12-01 · Deciders: engineering, product owner
+Status: **Accepted (G3, 2026-12-01)** · Date: 2026-12-01 · Deciders: engineering, product owner
 
 ## Context and decision drivers
 

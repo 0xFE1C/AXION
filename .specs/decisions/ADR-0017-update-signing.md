@@ -1,6 +1,6 @@
 # ADR-0017 — Update Channel and Signing
 
-Status: **Proposed** · Date: 2026-12-01 · Deciders: engineering, product owner
+Status: **Accepted (G3, 2026-12-01)** · Date: 2026-12-01 · Deciders: engineering, product owner
 
 ## Context and decision drivers
 

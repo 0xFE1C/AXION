@@ -26,13 +26,13 @@
     {
       "id": "G3",
       "name": "Plan",
-      "status": "in_progress",
+      "status": "approved",
       "deliverable": "Architecture, data model, contracts, ADRs, spikes, tests, threat model"
     },
     {
       "id": "G4",
       "name": "Tasks",
-      "status": "draft",
+      "status": "in_progress",
       "deliverable": "Ordered tasks with gates, priorities, dependencies, verify_cmd"
     },
     {
@@ -173,14 +173,14 @@
     {
       "id": 6,
       "topic": "Browser engine: bundle vs reuse",
-      "status": "proposed",
+      "status": "accepted",
       "adr": "ADR-0010",
       "ask_at": "G3"
     },
     {
       "id": 7,
       "topic": "Reference hardware for budgets",
-      "status": "proposed",
+      "status": "accepted",
       "adr": "ADR-0003/0011",
       "ask_at": "G3"
     },
@@ -229,29 +229,28 @@
     {
       "id": 14,
       "topic": "Distribution channels and signing",
-      "status": "proposed",
+      "status": "accepted",
       "adr": "ADR-0017",
       "ask_at": "G3"
     },
     {
       "id": 15,
       "topic": "Bundle provider CLIs or detect only",
-      "status": "proposed",
+      "status": "accepted",
       "adr": "ADR-0007/0020",
       "ask_at": "G3"
     },
     {
       "id": 16,
       "topic": "Health-probe policy",
-      "status": "proposed",
+      "status": "accepted",
       "adr": "ADR-0021/0022",
       "ask_at": "G3"
     }
   ],
   "next_actions": [
-    "Owner G3 review of ADRs and the four G3 decisions",
-    "G4: validate backlog tasks and milestone mapping",
-    "M0: baseline tests, CI, toolchain pin, first spikes"
+    "Owner G4 approval of the task plan",
+    "M0 starts only on a separate owner instruction"
   ],
   "features": [
     {
@@ -5351,6 +5350,18 @@
       "title": "G3 documents: architecture, data model, contracts, ADRs 0003-0025, test strategy, threat model, spike briefs, traceability, G3 report",
       "status": "done",
       "evidence": "25 ADRs, 12 spike briefs, 97-row traceability; scripts/validate_specs.py OK"
+    },
+    {
+      "id": "TASK-SDD-007",
+      "title": "G3 approval: ADR bundle, browser engine, reference hardware, distribution/CLI/probes",
+      "status": "done",
+      "evidence": "Owner answers 2026-12-01; ADR statuses updated; G3 report approved"
+    },
+    {
+      "id": "TASK-SDD-008",
+      "title": "G4 milestone-to-task mapping and task validation",
+      "status": "done",
+      "evidence": "milestones.md + validate_specs.py OK (115 tasks)"
     }
   ],
   "g0_answers": {
@@ -5426,7 +5437,7 @@
   },
   "g3_documents": {
     "date": "2026-12-01",
-    "status": "documents_complete_approval_pending",
+    "status": "approved_2026-12-01",
     "architecture": "plan/architecture.md",
     "data_model": "plan/data-model.md",
     "contracts": "plan/contracts.md",
@@ -5437,5 +5448,21 @@
     "traceability": "quality/traceability.md",
     "report": "quality/g3-report.md",
     "spikes_status": "not_started (A-023)"
+  },
+  "g3_answers": {
+    "date": "2026-12-01",
+    "adrs": "all proposed ADRs accepted",
+    "browser": "managed Chromium/CDP primary; installed-browser fallback",
+    "reference_hardware": "8-core CPU, 16 GB RAM, 1080p, integrated GPU",
+    "distribution": "GitHub Releases signed; no app stores",
+    "provider_clis": "managed/bundled runtimes where license permits; download-on-consent otherwise; detect-only fallback",
+    "health_probes": "opt-in network, 15-minute interval"
+  },
+  "g4_plan": {
+    "date": "2026-12-01",
+    "status": "draft_for_approval",
+    "report": "quality/g4-report.md",
+    "milestones": "plan/milestones.md",
+    "tasks": 115
   }
 }
