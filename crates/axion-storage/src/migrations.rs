@@ -196,6 +196,20 @@ pub fn bootstrap_and_migrate_at(
     steps: &[Box<dyn MigrationStep>],
     backup_dir: Option<&Path>,
 ) -> Result<MigrationReport, StorageError> {
+    bootstrap_and_migrate_with_backup(db_path, db, target_version, steps, backup_dir, None)
+}
+
+/// Bootstraps or migrates `db` to `target_version`, optionally reusing a pre-created synced file
+/// backup taken while the `redb` file handle was closed (required on Windows where `redb` holds a
+/// mandatory exclusive file lock).
+pub fn bootstrap_and_migrate_with_backup(
+    db_path: Option<&Path>,
+    db: &Database,
+    target_version: u32,
+    steps: &[Box<dyn MigrationStep>],
+    backup_dir: Option<&Path>,
+    pre_created_backup: Option<PathBuf>,
+) -> Result<MigrationReport, StorageError> {
     let existing_version = read_schema_version(db)?;
 
     match existing_version {
@@ -248,9 +262,12 @@ pub fn bootstrap_and_migrate_at(
         ))),
         Some(initial_ver) => {
             // Mandatory pre-migration file backup before opening any write transaction (REQ-003-01).
-            let backup_path = match db_path {
-                Some(path) => Some(create_migration_backup(path, initial_ver, backup_dir)?),
-                None => None,
+            let backup_path = match pre_created_backup {
+                Some(path) => Some(path),
+                None => match db_path {
+                    Some(path) => Some(create_migration_backup(path, initial_ver, backup_dir)?),
+                    None => None,
+                },
             };
 
             let sp_txn = db
@@ -354,7 +371,8 @@ fn format_migration_failure(
     }
 }
 
-fn read_schema_version(db: &Database) -> Result<Option<u32>, StorageError> {
+/// Reads the current persisted schema version (`TABLE_META["schema_version"]`) if present.
+pub fn read_schema_version(db: &Database) -> Result<Option<u32>, StorageError> {
     let read_txn = db
         .begin_read()
         .map_err(|err| StorageError::Redb(err.to_string()))?;

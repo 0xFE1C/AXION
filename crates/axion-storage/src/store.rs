@@ -5,7 +5,10 @@
 
 use crate::StorageError;
 use crate::codec::{decode_envelope, encode_envelope};
-use crate::migrations::{META_KEY_ONBOARDING_STATE, MigrationReport, bootstrap_and_migrate_at};
+use crate::migrations::{
+    META_KEY_ONBOARDING_STATE, MigrationReport, bootstrap_and_migrate_with_backup,
+    create_migration_backup, read_schema_version,
+};
 use crate::schema::{
     ApprovalRecord, ArtifactIndexRecord, AuditLogRecord, AutomationRecord, AutomationRunRecord,
     BlackboardArtifactRecord, CURRENT_SCHEMA_VERSION, DagNodeRecord, DagRunRecord,
@@ -162,10 +165,31 @@ impl AxionStore {
                 .map_err(|err| StorageError::Open(format!("{}: {err}", parent.display())))?;
         }
 
-        let db = Database::create(path_ref)
+        let mut db = Database::create(path_ref)
             .map_err(|err| StorageError::Open(format!("{}: {err}", path_ref.display())))?;
-        let report =
-            bootstrap_and_migrate_at(Some(path_ref), &db, target_version, steps, backup_dir)?;
+
+        // Take the synced pre-migration file backup while the database handle is closed so
+        // mandatory exclusive locks (Windows `LockFileEx`) never block `fs::copy` and the
+        // copied snapshot is guaranteed quiescent on all platforms.
+        let pre_created_backup = match read_schema_version(&db)? {
+            Some(initial_ver) if initial_ver < target_version => {
+                drop(db);
+                let backup = create_migration_backup(path_ref, initial_ver, backup_dir)?;
+                db = Database::create(path_ref)
+                    .map_err(|err| StorageError::Open(format!("{}: {err}", path_ref.display())))?;
+                Some(backup)
+            }
+            _ => None,
+        };
+
+        let report = bootstrap_and_migrate_with_backup(
+            Some(path_ref),
+            &db,
+            target_version,
+            steps,
+            backup_dir,
+            pre_created_backup,
+        )?;
 
         Ok((
             Self {
