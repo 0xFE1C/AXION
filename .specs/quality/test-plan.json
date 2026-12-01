@@ -538,60 +538,60 @@
       "feature": "007",
       "ac": "AC-007-01",
       "tier": "integration",
-      "planned_path": "tests/features/007-tool-registry-mcp-acp/TST-007-01.rs",
+      "planned_path": "crates/axion-services/tests/tool_registry_mcp_acp.rs",
       "fixture": "tool schema + MCP integration tests",
-      "command": "cargo test --workspace tst_007_01",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test tool_registry_mcp_acp tst_007_01",
+      "status": "passing"
     },
     {
       "id": "TST-007-02",
       "feature": "007",
       "ac": "AC-007-02",
       "tier": "integration",
-      "planned_path": "tests/features/007-tool-registry-mcp-acp/TST-007-02.rs",
+      "planned_path": "crates/axion-services/tests/tool_registry_mcp_acp.rs",
       "fixture": "tool schema + MCP integration tests",
-      "command": "cargo test --workspace tst_007_02",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test tool_registry_mcp_acp tst_007_02",
+      "status": "passing"
     },
     {
       "id": "TST-007-03",
       "feature": "007",
       "ac": "AC-007-03",
       "tier": "integration",
-      "planned_path": "tests/features/007-tool-registry-mcp-acp/TST-007-03.rs",
+      "planned_path": "crates/axion-services/tests/tool_registry_mcp_acp.rs",
       "fixture": "tool schema + MCP integration tests",
-      "command": "cargo test --workspace tst_007_03",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test tool_registry_mcp_acp tst_007_03",
+      "status": "passing"
     },
     {
       "id": "TST-007-04",
       "feature": "007",
       "ac": "AC-007-04",
       "tier": "integration",
-      "planned_path": "tests/features/007-tool-registry-mcp-acp/TST-007-04.rs",
+      "planned_path": "crates/axion-services/tests/tool_registry_mcp_acp.rs",
       "fixture": "tool schema + MCP integration tests",
-      "command": "cargo test --workspace tst_007_04",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test tool_registry_mcp_acp tst_007_04",
+      "status": "passing"
     },
     {
       "id": "TST-007-05",
       "feature": "007",
       "ac": "AC-007-05",
       "tier": "contract",
-      "planned_path": "tests/features/007-tool-registry-mcp-acp/TST-007-05.rs",
+      "planned_path": "crates/axion-services/tests/tool_registry_mcp_acp.rs",
       "fixture": "schema fuzz test",
-      "command": "cargo test --workspace tst_007_05",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test tool_registry_mcp_acp tst_007_05",
+      "status": "passing"
     },
     {
       "id": "TST-007-06",
       "feature": "007",
       "ac": "AC-007-06",
       "tier": "integration",
-      "planned_path": "tests/features/007-tool-registry-mcp-acp/TST-007-06.rs",
+      "planned_path": "crates/axion-services/tests/tool_registry_mcp_acp.rs",
       "fixture": "failure isolation test",
-      "command": "cargo test --workspace tst_007_06",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test tool_registry_mcp_acp tst_007_06",
+      "status": "passing"
     },
     {
       "id": "TST-008-01",

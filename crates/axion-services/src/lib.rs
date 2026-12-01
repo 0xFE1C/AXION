@@ -9,6 +9,7 @@
 //! (`axion-agent`, `axion-tools`, `axion-mcp`, `axion-skills`, `axion-automation`) when each
 //! owning feature starts.
 
+pub mod acp;
 pub mod agent;
 pub mod automations;
 pub mod boot;

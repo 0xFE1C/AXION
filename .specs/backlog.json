@@ -1953,7 +1953,7 @@
         "006",
         "008"
       ],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/007-tool-registry-mcp-acp/spec.md",
       "requirements": [
         {
@@ -2073,7 +2073,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-007-01, AC-007-02, AC-007-03, AC-007-04, AC-007-05, AC-007-06",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-007-01",
@@ -2091,7 +2091,7 @@
           "blocked_by": [
             "TASK-007-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-007-01",
@@ -2107,7 +2107,7 @@
           "blocked_by": [
             "TASK-007-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-007-01",
@@ -2124,7 +2124,7 @@
             "TASK-007-02",
             "TASK-007-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-007-01",
@@ -2142,7 +2142,7 @@
           "blocked_by": [
             "TASK-007-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-007-01",

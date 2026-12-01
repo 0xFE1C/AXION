@@ -50,7 +50,9 @@ for line in sys.stdin:
     assert_eq!(tools[0].namespaced_id, "mcp::github::deploy_prod");
     assert!(tools[0].mutates_external_state);
     assert_eq!(tools[1].namespaced_id, "mcp::github::read_status");
-    assert!(!tools[1].mutates_external_state);
+    // Per ADR-0008 / Issue #1, server-supplied `readOnlyHint` is NEVER trusted by default!
+    assert!(tools[1].server_declared_read_only_hint);
+    assert!(tools[1].mutates_external_state);
 
     let resources = client.list_resources().await?;
     assert_eq!(resources.len(), 1);

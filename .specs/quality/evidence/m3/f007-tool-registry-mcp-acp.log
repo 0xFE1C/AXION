@@ -1,0 +1,26 @@
+=== Feature 007 Tool Registry, MCP, and ACP Verification ===
+2026-12-01T12:16:01Z
+    Checking axion-services v1.0.0 (/home/felix/MyProject/AXION/crates/axion-services)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.05s
+   Compiling axion-services v1.0.0 (/home/felix/MyProject/AXION/crates/axion-services)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.37s
+     Running tests/mcp_client.rs (target/debug/build/axion-services/91fe79fa88fedb03/out/mcp_client-91fe79fa88fedb03)
+
+running 1 test
+test mcp_client_supports_stdio_http_permissions_and_crash_isolation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/tool_registry_mcp_acp.rs (target/debug/build/axion-services/da8452fb7f2a400a/out/tool_registry_mcp_acp-da8452fb7f2a400a)
+
+running 6 tests
+NFR-007-01 tool registration latency: 0 ms (budget < 10 ms)
+test tst_007_01_tool_registration_validates_five_declarations_under_10ms ... ok
+test tst_007_02_registry_lists_all_ten_builtin_tool_families ... ok
+test tst_007_05_malicious_schema_fuzz_rejected_without_crash ... ok
+test tst_007_03_mcp_stdio_and_streamable_http_sse_with_host_overrides ... ok
+test tst_007_06_failing_mcp_server_isolated_from_healthy_tools ... ok
+test tst_007_04_acp_hosts_external_agent_with_permissions_cancel_and_fallback ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
