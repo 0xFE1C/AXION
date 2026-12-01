@@ -317,8 +317,10 @@ fn tst_004_07_recorded_fixtures_replay_identically_under_arbitrary_chunk_splits(
         );
     }
 
-    // Verify CRLF line endings normalize identically to LF.
-    let ant_crlf = String::from_utf8(ant_raw)?.replace('\n', "\r\n");
+    // Verify CRLF line endings normalize identically to LF (normalize first in case checkout used CRLF).
+    let ant_lf = String::from_utf8(ant_raw)?.replace("\r\n", "\n");
+    let ant_crlf = ant_lf.replace('\n', "\r\n");
+    assert_eq!(replay_anthropic(ant_lf.as_bytes(), 3)?, ant_ref);
     assert_eq!(replay_anthropic(ant_crlf.as_bytes(), 3)?, ant_ref);
     Ok(())
 }

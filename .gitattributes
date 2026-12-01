@@ -1,0 +1,2 @@
+# Keep recorded wire fixtures byte-exact across Windows, macOS, and Linux checkouts.
+tests/fixtures/** text eol=lf

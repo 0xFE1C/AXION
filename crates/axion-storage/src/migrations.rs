@@ -148,21 +148,29 @@ pub fn create_migration_backup(
     let backup_name = format!("{file_name}.bak-v{from_version}-{}", crate::now_ms());
     let backup_path = target_dir.join(backup_name);
 
-    std::fs::copy(db_path, &backup_path).map_err(|err| {
+    let mut src = std::fs::File::open(db_path).map_err(|err| {
+        StorageError::Migration(format!(
+            "pre-migration backup open source {} failed (migration aborted, database untouched): {err}",
+            db_path.display()
+        ))
+    })?;
+    let mut dst = std::fs::File::create(&backup_path).map_err(|err| {
         StorageError::Migration(format!(
             "pre-migration backup to {} failed (migration aborted, database untouched): {err}",
             backup_path.display()
         ))
     })?;
-
-    // Flush copied backup file to durable storage before mutating the primary database.
-    let file = std::fs::File::open(&backup_path).map_err(|err| {
-        StorageError::Migration(format!(
-            "pre-migration backup open for sync failed ({}): {err}",
+    if let Err(err) = std::io::copy(&mut src, &mut dst) {
+        drop(dst);
+        let _ = std::fs::remove_file(&backup_path);
+        return Err(StorageError::Migration(format!(
+            "pre-migration backup write to {} failed (migration aborted, database untouched): {err}",
             backup_path.display()
-        ))
-    })?;
-    file.sync_all().map_err(|err| {
+        )));
+    }
+
+    // Flush copied backup file on the writable handle (required by Windows FlushFileBuffers).
+    dst.sync_all().map_err(|err| {
         StorageError::Migration(format!(
             "pre-migration backup fsync failed ({}): {err}",
             backup_path.display()
