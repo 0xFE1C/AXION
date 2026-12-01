@@ -125,7 +125,23 @@ must not be treated as gates.
    cleanly and the "core has no I/O" rule is violated (A-001, ADR-0002). This is the largest
    architectural debt found.
 
-## 8. Immediate evidence to collect
+## 8. Correctness defects found by Phase 0 research
+
+These are evidence-backed defects in the current baseline. None is fixed in Phase 0; each becomes a
+task under the owning feature after G3.
+
+| Area | Defect | Finding |
+| --- | --- | --- |
+| MCP client | Declares 2025-03-26, no `_meta`, no SSE, no response correlation, trusts `readOnlyHint`, no timeout | R04 |
+| Codegraph | Call edges broadcast by bare symbol name; stale edges never deleted; full re-read/hash each run | R12 |
+| Browser | Compositor primary is Wry, but CDP/picker code assumes CDP; no screencast/input/AX | R06 |
+| Android | Windows hypervisor always reported as WHPX; no provisioning/license/checksum/QR | R07 |
+| iOS | No Xcode detection; blocking std::process; fabricated cloud adapter id | R08 |
+| Safety | Kill switch flips an `AtomicBool`, times a store call, never terminates a tree | R09 |
+| Storage | No backup before migration; restore swallows errors; double postcode decode | R10 |
+| Transcript | Eager `for` in `Flickable`, not virtualized | R05 |
+
+## 9. Immediate evidence to collect
 
 - [ ] Run `cargo test --workspace` and record pass/fail per crate.
 - [ ] Run `cargo fmt --check` and `cargo clippy --workspace --all-targets -D warnings`.

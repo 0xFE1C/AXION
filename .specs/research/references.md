@@ -21,10 +21,10 @@ Batch A (foundations and connectivity):
 
 | ID | Project | Area | Expected license | Mode | Read scope |
 | --- | --- | --- | --- | --- | --- |
-| REF-010 | [block/goose](https://github.com/block/goose) | R1 | verify (Apache-2.0 expected) | study | Agent loop, extensions, MCP usage, session store. |
+| REF-010 | [aaif-goose/goose](https://github.com/aaif-goose/goose) | R1 | Apache-2.0 (verify) | study | Agent loop and ACP hosting; the Rust component library is now `oi-kit` (alpha). Formerly block/goose. |
 | REF-011 | [cline/cline](https://github.com/cline/cline) | R1 | verify (Apache-2.0 expected) | study | Plan/act separation, approvals, checkpoints. |
 | REF-012 | [All-Hands-AI/OpenHands](https://github.com/All-Hands-AI/OpenHands) | R1, R9 | verify (MIT expected) | study | Sandboxed execution, event stream, browser agent. |
-| REF-013 | [google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli) | R1, R3 | verify (Apache-2.0 expected) | study | OAuth creds path, subprocess/stream-json, tool loop. |
+| REF-013 | [google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli) | R1, R3 | verify (Apache-2.0 expected) | study | **Consumer login ended 2026-06-18**; use API-key/ACP paths, not consumer credentials. |
 | REF-014 | [zed-industries/zed](https://github.com/zed-industries/zed) | R1, R13 | GPL-3.0 expected | **READ-ONLY** | Agent panel UX, LSP client architecture. |
 | REF-015 | [anthropics/claude-code](https://github.com/anthropics/claude-code) | R3 | source-available / proprietary | **READ-ONLY** | Docs, issue tracker, CLI surface; no code copying. |
 | REF-016 | [charmbracelet/crush](https://github.com/charmbracelet/crush) | R3 | verify | study | Provider auth paths, TUI agent loop. |
@@ -93,7 +93,48 @@ Access-dated when read; re-verify before G0.
 | OWASP LLM Top 10 | R9 | not yet | pending |
 | redb docs; tantivy docs | R10 | not yet | pending |
 
-## D. Registry rules
+## D. Confirmed in the 2026-12-01 research batch
+
+Versions and licenses below were read from crates.io metadata, repository LICENSE files, or official
+release pages on 2026-12-01. "verify" means the source did not clearly state a usable SPDX license.
+
+| ID | Project | Version / pin | License | Used by | Notes |
+| --- | --- | --- | --- | --- | --- |
+| REF-070 | MCP specification | 2026-07-28 | MIT (spec repo, verify) | R4 | Stateless protocol; tools/transports. |
+| REF-071 | rmcp (modelcontextprotocol/rust-sdk) | 3.12.0 (2026-11-26), MSRV 1.88 | Apache-2.0 | R4 | MCP client/server SDK; 2026-07-28 + 2025-11-25. |
+| REF-072 | Agent Client Protocol | v1 stable | **verify** | R4 | `agent-client-protocol` Rust crate 1.0. |
+| REF-073 | Slint | 1.19.1 | GPL-3.0-only OR Royalty-free-2.0 OR Software-3.0 | R5 | ADR-0001; attribution required. |
+| REF-074 | chromiumoxide | 0.9.1 (2026-02-25) | MIT OR Apache-2.0 | R6 | CDP client. |
+| REF-075 | Playwright MCP | 0.0.86 | Apache-2.0 | R6 | Tool-surface reference. |
+| REF-076 | wry | 0.58.2 (2026-11-26) | Apache-2.0 OR MIT | R6 | Fallback native webview. |
+| REF-077 | Servo | 0.8.0 | MPL-2.0 | R6 | **READ-ONLY**; no CDP parity. |
+| REF-078 | CEF | untagged master | BSD-3-Clause text; GitHub NOASSERTION | R6 | **READ-ONLY**; rejected as dependency. |
+| REF-079 | scrcpy | 5.0.1 | Apache-2.0 | R7 | Android frame/input fallback. |
+| REF-080 | Maestro | 2.13.0 | Apache-2.0 | R7 | Optional test framework. |
+| REF-081 | Appium | 4.0.2 | Apache-2.0 | R7 | Optional test framework. |
+| REF-082 | Chrome for Testing | 158.0.8127.88 | Chromium BSD-3-Clause; redistribution **verify** | R6 | Managed browser artifact. |
+| REF-083 | rust_xlsxwriter | 0.105.0 | MIT OR Apache-2.0 | R11 | New workbooks only. |
+| REF-084 | calamine | 0.39.0 | MIT | R11 | XLSX reader. |
+| REF-085 | docx-rs | 0.4.22 | MIT | R11 | DOCX read/write. |
+| REF-086 | lopdf | 0.47.0 | MIT | R11 | Structural PDF. |
+| REF-087 | pdfium-render / PDFium | 0.9.6 / native | MIT OR Apache-2.0 / BSD-3-Clause | R11 | Form fill; ship binary. |
+| REF-088 | typst | 0.15.1 | Apache-2.0 | R11 | Compilation + bibliography. |
+| REF-089 | tectonic | 0.17.0 | MIT | R11 | Downloads support files; offline risk. |
+| REF-090 | tree-sitter | 0.27.2 upstream (repo 0.25) | MIT | R12 | Incremental parsing. |
+| REF-091 | rust-analyzer internals (`ra_ap_*`) | 0.0.369 | MIT OR Apache-2.0 | R12 | 0.x; avoid linking. |
+| REF-092 | LiteLLM | current | MIT (core) + separate enterprise | R14 | Design reference. |
+| REF-093 | one-api | current | MIT | R14 | Relay design reference. |
+| REF-094 | browserless | current | SSPL-1.0 OR commercial | R14 | **REJECT** as dependency. |
+| REF-095 | IronCalc | 0.9.1 | Apache-2.0 (verify; crates.io blank) | R11 | In-process recalculation fallback. |
+| REF-096 | Microsoft Copilot SDK | v2 GA | MIT | R3 | Rust crate; in-process runtime has no sandbox. |
+| REF-097 | facebook/idb | 1.8.0 (2026-11-30) | MIT | R8 | Remote simulator control; optional. |
+| REF-098 | cameroncooke/AXe | 2.2.0 (2026-11-25) | **GPL-3.0** | R8 | **READ-ONLY / never bundle**; user-installed only. |
+| REF-099 | cameroncooke/XcodeBuildMCP | 2.7.1 (2026-09-23) | MIT | R8 | MCP surface for build/simctl. |
+| REF-100 | mobile-next/mobile-mcp | main 2026-11-30 (tag verify) | Apache-2.0 | R8 | iOS-on-Linux claim contradicts Xcode requirement. |
+| REF-101 | redb | 5.0.0 upstream (2026-11-18); repo pins 2.6.4 | MIT OR Apache-2.0 | R10 | Major key-encoding changes; upgrade plan required. |
+| REF-102 | tantivy | 0.27.0 (2026-10-17) | MIT | R10 | Lexical FTS; 100k latency unproven. |
+
+## E. Registry rules
 
 1. One row per repository; one row per official-docs source.
 2. Record `git rev-parse HEAD` at clone time, never a branch name.

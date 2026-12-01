@@ -1,74 +1,97 @@
-# R05 — Slint at Scale (in progress)
+# R05 - Slint at Scale
 
-Status: **In progress** · Started 2026-12-01 · Acceptance bar not yet met (see §6)
-Owner: research lead · Consumed by: M0, G1 UI deliverables, ADR-0001/0003/0018, spike S-01
+Status: **Covered** for APIs and constraints; performance is **unmeasured** (S-01 required).
+Access date for all sources: 2026-12-01.
 
 ## 1. Questions
 
-1. How do Slint 1.19 and tokio share threads without blocking the UI?
-2. How do we virtualize a 10,000-message transcript and keep scrolling smooth?
-3. How do themes switch live, and what does snapshot testing look like for nine themes?
-4. What is the i18n workflow (source strings, catalogs, RTL, font scaling)?
-5. What accessibility does Slint expose today, and what is missing?
-6. What are the viable code-editor and terminal widget options?
-7. What are the licensing options and their obligations (ADR-0001)?
-8. What are realistic startup, memory, and frame-rate budgets for S-01?
+How do Slint 1.19 and tokio share threads; how do we virtualize a 10k-message transcript; how do
+themes, i18n, accessibility, and snapshot testing work; what are the licensing obligations?
 
-## 2. Verified locally (2026-12-01)
+## 2. Threading and async
 
-| Fact | Evidence |
-| --- | --- |
-| Slint 1.19.1; license expression `GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0` | `cargo metadata` |
-| Renderers present: winit backend, FemtoVG and software renderer | `cargo check` output (`i-slint-backend-winit`, `femtovg`, `software`); `Cargo.lock` |
-| UI updates from async work go through `slint::invoke_from_event_loop` | `crates/axion-app/src/main.rs:213`, `boot_bridge.rs:153,182,210` |
-| Nine themes: 8 palettes + System Sync (`-1`), 320 ms palette cross-fade | `ui/theme.slint`, `ui/components/theme_card.slint` |
-| i18n uses bundled gettext catalogs built by `build.rs` (`with_bundled_translations`) and `select_bundled_translation`; 271 `@tr()` call sites across 21 `.slint` files; 11 locales | `crates/axion-app/build.rs:17–33`, `appearance.rs:70–118`, `ui/**/*.slint`, `translations/` |
-| UI tests run headless with `MinimalSoftwareWindow` and a custom `Platform` | `crates/axion-app/tests/home_view_shell.rs:1–40` |
-| A startup benchmark test exists | `crates/axion-app/tests/startup_benchmark.rs` |
-| **The transcript is not virtualized**: `WorkbenchView.slint:305` renders `for entry in timeline-entries` inside a `Flickable`, so all entries are instantiated | `ui/WorkbenchView.slint:246,305` |
-| No image-snapshot comparison harness was found; tests assert properties/states, not rendered pixels | test sources inspected |
+- The Slint event loop runs on the **main thread**; every component is created there.
+- Cross-thread updates use `slint::invoke_from_event_loop` or `Weak::upgrade_in_event_loop`.
+- `ModelRc` is **not `Send`**. UI models must be mutated on the UI thread; data from tokio is
+  marshalled back.
+- Tokio integration is constrained: Tokio futures need a runtime context and may never complete
+  because the Slint runtime cannot drive the Tokio runtime; a current-thread scheduler cannot run on
+  the Slint thread. Use `slint::spawn_local` for UI-side futures and `async_compat::Compat` where
+  needed, with a multi-thread Tokio runtime off-thread.
+- Local baseline already uses `invoke_from_event_loop` at
+  `crates/axion-app/src/main.rs:213` and `boot_bridge.rs:153,182,210`.
 
-## 3. License summary (feeds ADR-0001)
+## 3. Virtualization
 
-| Option | Obligation | Cost | Compatibility with Apache-2.0 project |
-| --- | --- | --- | --- |
-| GPL-3.0 | Copyleft on the distributed combined work | Free | Project would need to be GPLv3 |
-| Royalty-free 2.0 | Attribution via `AboutSlint` in About/splash **or** badge on a public download page; no embedded; no standalone; keep notices; no source obligation | Free | Yes, application license unconstrained |
-| Software License 3.0 | Paid per-seat plan; audit rights; no attribution | Subscription | Yes, but recurring cost |
+- `ListView` should contain a `for` element; elements are instantiated only when visible, which gives
+  stable performance for a practically unlimited number of items. Each item must set `height`.
+- `ensure-row-visible(row, behavior)` (1.19) and `Flickable.scroll-to()`/`ensure-visible()` exist.
+- **Local gap:** `ui/WorkbenchView.slint:305` renders `for entry in timeline-entries` inside a
+  `Flickable` (line 246), instantiating every entry. Replace it with `ListView`; keep `Flickable`
+  only for free-form content.
+- Variable-height rows (markdown, tool cards, error strips) need a spike before committing.
 
-Full analysis: [`../../decisions/ADR-0001-license.md`](../../decisions/ADR-0001-license.md).
+## 4. i18n and accessibility
 
-## 4. Preliminary adopt / reject
+- i18n uses the `gettext` feature with `@tr` → `dgettext` and `init_translations!`, or bundled `.po`
+  at `path/<lang>/LC_MESSAGES/<domain>.po`. Local baseline uses bundled gettext in
+  `crates/axion-app/build.rs` with 271 `@tr()` call sites and 11 locales.
+- Accessibility is a default cargo feature; a full per-OS screen-reader audit is still required.
 
-- **Adopt:** separate tokio runtime off the UI thread; `invoke_from_event_loop` for all UI
-  mutations; headless `MinimalSoftwareWindow` for deterministic tests; bundled gettext catalogs;
-  theme tokens in a Slint global.
-- **Adopt with work:** a virtualized transcript (replace the eager `for` with a list view and a
-  paged model); rendered snapshot tests per theme; accessibility audit.
-- **Reject:** rendering streamed frames by rebuilding the whole model each tick; unbatched
-  per-token model updates (must batch at ≤ 60 Hz per seed §5.3).
+## 5. Testing and rendering
 
-## 5. Open questions (must be closed by primary sources or S-01)
+- `system-testing` feature + `SLINT_TEST_SERVER` enables driver-based UI tests.
+- `Window::take_snapshot()` returns RGBA8 pixels, suitable for snapshot assertions.
+- `renderer-skia-software` gives CPU-only Skia rendering; the local tests already use
+  `MinimalSoftwareWindow` headless (`crates/axion-app/tests/home_view_shell.rs`).
+- **Edition 1.19 changes `if`/`for` sizing semantics (#407) and state-default semantics (#8852).**
+  `WorkbenchView.slint` has many `if` blocks; evaluate per screen before upgrading.
+- No official Slint code-editor or terminal widget was found in std-widgets (unverified negative);
+  assume a spike is needed.
 
-- [ ] Exact Slint list-view virtualization API in 1.19 and measured behavior at 10k rows.
-- [ ] Official threading guidance and the cost of `invoke_from_event_loop` under token streaming.
-- [ ] Snapshot-testing approach (image capture in CI across three OSes).
-- [ ] Accessibility tree support and screen-reader behavior per OS.
-- [ ] Code editor and terminal widget choices (native Slint text input vs embedding).
-- [ ] Binary size and cold-start cost with each renderer.
-- [ ] RTL and font-scaling behavior across the 11 locales.
+## 6. Licensing (verified)
 
-## 6. Acceptance bar (not yet met)
+Slint 1.19.1: `GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0`.
+The royalty-free option requires attribution (`AboutSlint` in About/splash or a badge on a public
+download page), forbids embedded systems and standalone distribution, forbids exposing Slint APIs,
+and imposes no source-code obligation. AXION uses Apache-2.0 + royalty-free (ADR-0001, accepted
+provisional). Full analysis: [ADR-0001](../../decisions/ADR-0001-license.md).
 
-Finding is complete when each open question is answered from Slint documentation/source with an
-access date, the transcript virtualization approach is specified for S-01, and the licensing table
-is confirmed against the license text (done) and reviewed for ADR-0001. Until then this file stays
-**In progress**; no performance claim is made.
+## 7. Recommendation
 
-## 7. References
+- **Adopt** ListView virtualization for the transcript, with a variable-height spike.
+- **Adopt** `invoke_from_event_loop` + `spawn_local` as the only cross-thread UI path; batch model
+  updates at <= 60 Hz.
+- **Adopt-with-work** snapshot testing via `take_snapshot()` for all nine themes and the headless
+  `MinimalSoftwareWindow` harness.
+- **Adopt-with-work** gettext catalogs; keep English and Indonesian first, and audit the existing 11
+  locales (open decision #12).
+- **Reject** the eager `for`-in-`Flickable` transcript.
+- **Defer** editor/terminal widget choice to a spike; do not assume a built-in.
 
-- Slint pricing, https://slint.dev/pricing (accessed 2026-12-01).
-- Slint Terms and Conditions, Royalty-free License 2.0, https://slint.dev/terms-and-conditions.html
-  (accessed 2026-12-01).
-- `slint-ui/slint` source at the 1.19.1 tag (planned; registry row REF-030).
+## 8. Risks and open questions
+
+- 10k-message virtualization with variable heights is unmeasured; S-01 must cover scroll smoothness,
+  memory, and `ensure-row-visible` accuracy.
+- Edition 1.19 layout changes may alter existing screens; upgrade screen by screen.
+- Accessibility behavior per OS is unverified.
+- No measured binary size or startup numbers yet; background font loading and software rendering are
+  qualitative options only.
+- `slint::testing` module details were not confirmed in this pass.
+
+## 9. References
+
+- Slint 1.19 release: https://slint.dev/blog/slint-1.19-released
+- ListView: https://docs.slint.dev/latest/docs/slint/reference/std-widgets/views/listview/
+- `invoke_from_event_loop`: https://docs.slint.dev/latest/docs/rust/slint/fn.invoke_from_event_loop
+- `spawn_local`: https://docs.slint.dev/latest/docs/rust/slint/fn.spawn_local
+- `ModelRc`: https://docs.slint.dev/latest/docs/rust/slint/struct.ModelRc
+- Cargo features: https://docs.slint.dev/latest/docs/rust/slint/docs/cargo_features/index.html
+- Translations: https://docs.slint.dev/latest/docs/slint/guide/development/translations/
+- Licensing: https://slint.dev/pricing and https://slint.dev/terms-and-conditions.html
 - Local: `ui/`, `crates/axion-app/{build.rs,src/appearance.rs,tests/*}`.
+
+## 10. Acceptance bar
+
+Complete for API constraints. The area stays **In progress** until S-01 measures virtualization and
+the Edition 1.19 layout audit is done; no performance claim is made yet.

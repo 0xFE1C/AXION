@@ -1,134 +1,134 @@
 # Provider Compliance Map
 
-Status: Draft (Phase 0 map, not a verdict) · Last structural update: 2026-12-01
+Status: Draft (Phase 0 map, not a verdict) · Structural update: 2026-12-01
 Rules: seed §1.7/§8.6 · [constitution](../constitution.md) Article IV
 
-**Nothing in this file is a live verification.** "Documented" means prior research or official
-docs describe the path; it does not mean AXION has a passing end-to-end test. Green status
-requires S-09 evidence (Phase 3) and is a release gate (seed §2.5). The release-blocking provider
-list and accounts-per-provider count are open decision #4 (G1) and are not decided here.
+**Nothing in this file is a live verification.** "Documented" means official docs or prior research
+describe the path; it does not mean AXION has a passing end-to-end test. Green status requires S-09
+evidence (Phase 3) and is a release gate (seed §2.5). The release-blocking provider list and
+accounts-per-provider count are open decision #4 (G1) and are not decided here.
 
 Status labels: `official` · `tolerated` · `unofficial` · `fragile` · `untested` · `n/a`.
-Prior evidence: [`docs/research/03-provider-integrations.md`](../../docs/research/03-provider-integrations.md)
-(sources accessed 2026-11-30; not re-verified by this session).
+Compliance is recorded and shown but never blocks a working level (Article IV.3); the owner decides
+the release stance.
+
+## Verified updates (2026-12-01)
+
+1. **Gemini CLI consumer login ended 18 June 2026.** The `~/.gemini/oauth_creds.json` consumer path is
+   obsolete. Use API keys, Gemini CLI with an API key, the Antigravity/ACP family, or an own GCP OAuth
+   client.
+2. **Anthropic policy:** hosting an unmodified Claude Code binary is allowed; third-party Claude.ai
+   login, token collection/intermediation, and routing through Free/Pro/Max credentials are not.
+   L3 is the recommended default; L0/L1/L2 subscription reuse is `unofficial` with disclosure only.
+3. **OpenAI SIWC uses dynamic client registration** (`dynamic_agent_client`, per-host
+   `ext_agent_host_id`, PKCE S256, loopback `127.0.0.1`); the callback issues an `oaiapp_...` client ID
+   stored per account. Preview requires `store:false`, `stream:true`, and rejects several parameters.
+4. **Microsoft Copilot SDK** is MIT with a Rust crate; its in-process runtime has no crash isolation
+   or sandbox, so AXION must wrap it in a process/port boundary.
 
 ## OpenAI
 
-Last verified: never live · Prior evidence: 2026-11-30 · Spike: S-09 (planned) · Green level: none
+Last verified: never live · Prior evidence: 2026-11-30, refreshed 2026-12-01 · Spike: S-09 · Green: none
 
 | Level | Technique | Status | Evidence pointer | Last worked | Notes |
 | --- | --- | --- | --- | --- | --- |
-| L0 | Official OAuth / device flow ("Sign in with ChatGPT") | `official` (documented) | OpenAI SIWC docs; `docs/research/03` | unknown | Eligibility and consent flow must be verified. |
-| L1 | Local credential reuse (`~/.codex/auth.json`) | `unofficial` (documented) | Codex CLI docs; `docs/research/03` | unknown | Read-only copy; refresh via provider endpoint. |
-| L2 | Manual capture (API key or session token) | `official` (API key) | OpenAI API docs | unknown | API-key mode is unconditional (Art. IV.1). |
-| L3 | Codex binary as subprocess (app-server) | `tolerated` (documented) | `openai/codex@ae78265…`; app-server README | unknown | Needs process-tree kill and session resume. |
-| L4 | Own OAuth client | `untested` | — | — | Public client registration availability unknown. |
-| L5 | Client fingerprint matching | `fragile` | Codex headers/source | unknown | Versioned per-provider fingerprint table (ADR-0007). |
-| L6 | Local translation shim over web surface | `fragile` | — | — | Feeds R14/ADR-0023; ToS risk disclosure required. |
+| L0 | Official OAuth / device flow (SIWC) | `official` (documented) | OpenAI SIWC sign-in docs | unknown | Dynamic registration; eligibility/quota unverified. |
+| L1 | Local credential reuse (`~/.codex/auth.json`) | `unofficial` (documented) | Codex CLI docs; prior research | unknown | Read-only copy; refresh via provider endpoint. |
+| L2 | Manual capture (API key) | `official` | OpenAI API docs | unknown | API-key mode is unconditional (Art. IV.1). |
+| L3 | Codex binary as subprocess (app-server) | `tolerated` (documented) | `openai/codex` app-server docs | unknown | JSON-RPC/JSONL; interrupt/steer/compact. |
+| L4 | Own OAuth client | `n/a` | — | — | Subsumed by SIWC dynamic registration. |
+| L5 | Client fingerprint matching | `fragile` | Codex headers/source | unknown | Versioned table (ADR-0007). |
+| L6 | Local translation shim over web surface | `fragile` | — | — | R14/ADR-0023; disclosure required. |
 | L7 | Browser-driven transport | `fragile` | — | — | Slowest; survives while the web UI exists. |
 
-ToS excerpt: not captured. Disclosure text: pending. Open issues: quota semantics per plan; SIWC
-preview limitations.
+Preview restrictions: `store:false`, `stream:true`; rejects `max_output_tokens`, `temperature`,
+`previous_response_id`, `background`, hosted tools/MCP/file search/code interpreter/computer use.
 
 ## Anthropic
 
-Last verified: never live · Prior evidence: 2026-11-30 · Spike: S-09 (planned) · Green level: none
+Last verified: never live · Prior evidence: 2026-11-30, policy refreshed 2026-12-01 · Spike: S-09 · Green: none
 
 | Level | Technique | Status | Evidence pointer | Last worked | Notes |
 | --- | --- | --- | --- | --- | --- |
-| L0 | Official third-party OAuth | `untested` | Anthropic docs | — | Third-party subscription OAuth availability unclear. |
-| L1 | Local credential reuse (`~/.claude/.credentials.json`, macOS Keychain) | `unofficial` (documented) | `docs/research/03` | unknown | Source CLI must keep working after copy (REQ-005-03). |
-| L2 | Manual capture (API key or session token) | `official` (API key) | Anthropic API docs | unknown | API-key mode unconditional. |
-| L3 | Claude Code binary as subprocess | `tolerated` (documented) | Claude Code docs | unknown | Interface: interactive/stream-json; ACP adapter TBD. |
-| L4 | Own OAuth client | `untested` | — | — | Self-registration unlikely; verify. |
-| L5 | Fingerprint matching (`anthropic-version`, beta, UA) | `fragile` | Claude Code source/docs (READ-ONLY) | unknown | Header set is versioned and server-gated. |
-| L6 | Shim over claude.ai | `fragile` | — | — | R14; disclosure required. |
-| L7 | Browser transport | `fragile` | — | — | Requires logged-in profile and DOM extraction. |
+| L0 | Official third-party OAuth | `unofficial` (policy-prohibited) | Claude compliance docs | unknown | Third-party Claude.ai login is not allowed. |
+| L1 | Local credential reuse | `unofficial` (policy-prohibited) | Prior research | unknown | Never move/write back; disclosure required if shipped. |
+| L2 | Manual capture | `official` (API key) / prohibited (Claude.ai token) | Anthropic API docs | unknown | API-key mode is the clean path. |
+| L3 | Unmodified Claude Code binary as subprocess | `tolerated` (recommended) | Claude compliance docs | unknown | Host the unmodified binary; no token routing. |
+| L4 | Own OAuth client | `untested` | — | — | Availability unlikely; verify. |
+| L5 | Fingerprint matching | `fragile` | Claude Code docs (READ-ONLY) | unknown | Versioned and server-gated. |
+| L6 | Shim over claude.ai | `unofficial` | — | — | R14; disclosure required. |
+| L7 | Browser transport | `fragile` | — | — | Logged-in profile + DOM extraction. |
 
-ToS excerpt: not captured. Open issues: subscription-use policy, rate-limit semantics per plan.
+Policy excerpt (paraphrase, access 2026-12-01): third parties may not offer Claude.ai login, collect
+or intermediate Claude.ai tokens, or route through subscription credentials; Agent SDK use requires
+API keys. Record the exact ToS text at G1.
 
 ## Google Gemini
 
-Last verified: never live · Prior evidence: 2026-11-30 · Spike: S-09 (planned) · Green level: none
+Last verified: never live · Prior evidence: 2026-11-30, refreshed 2026-12-01 · Spike: S-09 · Green: none
 
 | Level | Technique | Status | Evidence pointer | Last worked | Notes |
 | --- | --- | --- | --- | --- | --- |
-| L0 | Google OAuth (installed-app/public client) | `official` (documented) | Google OAuth native-app docs; Gemini CLI | unknown | Scopes and client constants must be current. |
-| L1 | Local credential reuse (`~/.gemini/oauth_creds.json`) | `unofficial` (documented) | Gemini CLI docs; `docs/research/03` | unknown | Copy + refresh; never write back. |
-| L2 | Manual capture (API key) | `official` | AI Studio / Gemini API docs | unknown | API key unconditional. |
-| L3 | Gemini CLI as subprocess | `tolerated` (documented) | `google-gemini/gemini-cli` (verify) | unknown | subprocess/stream-json. |
-| L4 | Own OAuth client in GCP | `official` (documented) | GCP console; Entra-style self-registration | unknown | Requires project setup and consent screen. |
+| L0 | Google OAuth (consumer) | `n/a` (removed 2026-06-18) | Gemini CLI deprecation page | — | Consumer login no longer exists. |
+| L1 | Local credential reuse (`~/.gemini/oauth_creds.json`) | `n/a` (obsolete) | Same | — | Do not present as available. |
+| L2 | Manual API key | `official` | AI Studio / Gemini API docs | unknown | Clean path. |
+| L3 | Gemini CLI with API key / Antigravity ACP | `tolerated` (documented) | Gemini CLI / Antigravity docs | unknown | Verify the current CLI surface. |
+| L4 | Own GCP OAuth client | `official` (documented) | Google OAuth native-app docs | unknown | Requires GCP project + consent screen. |
 | L5 | Fingerprint matching | `fragile` | Gemini CLI source/docs | unknown | Versioned headers. |
 | L6 | Shim over Gemini web | `fragile` | — | — | R14. |
 | L7 | Browser transport | `fragile` | — | — | — |
 
-Open issues: Terms for subscription use; code-assist plan changes noted in `docs/research/03`.
-
 ## GitHub Copilot
 
-Last verified: never live · Prior evidence: 2026-11-30 · Spike: S-09 (planned) · Green level: none
+Last verified: never live · Prior evidence: 2026-11-30, refreshed 2026-12-01 · Spike: S-09 · Green: none
 
 | Level | Technique | Status | Evidence pointer | Last worked | Notes |
 | --- | --- | --- | --- | --- | --- |
-| L0 | GitHub OAuth / device flow | `official` (documented) | GitHub OAuth docs; Copilot SDK auth | unknown | Scopes and Copilot entitlement checks. |
-| L1 | Local credential reuse (gh/copilot stores) | `untested` | — | — | Store locations need verification. |
+| L0 | GitHub OAuth / device flow | `official` (documented) | GitHub OAuth docs; Copilot SDK auth | unknown | Scopes and entitlement unverified. |
+| L1 | Local credential reuse (copilot CLI OAuth) | `untested` | Copilot SDK README | — | Store location needs verification. |
 | L2 | Manual capture (PAT) | `official` (documented) | GitHub token docs | unknown | Fine-grained PAT scopes. |
-| L3 | Copilot CLI/extension as subprocess | `untested` | Copilot SDK docs | — | Platform/runtime support must be checked. |
-| L4 | GitHub App | `official` (documented) | GitHub App docs | unknown | App installation and user token flow. |
-| L5 | Fingerprint matching | `untested` | — | — | Copilot Chat extension (verify license) may inform. |
-| L6 | Shim | `n/a` | — | — | Prefer API/CLI paths. |
+| L3 | Microsoft Copilot SDK (MIT) | `tolerated` (documented) | `copilot-sdk` Rust crate | unknown | In-process runtime has no isolation; wrap in a process/sandbox. |
+| L4 | GitHub App | `official` (documented) | GitHub App docs | unknown | App installation + user token flow. |
+| L5 | Fingerprint matching | `untested` | — | — | Verify. |
+| L6 | Shim | `n/a` | — | — | Prefer API/SDK paths. |
 | L7 | Browser transport | `fragile` | — | — | Last resort. |
 
 ## Ollama (local)
 
-Last verified: never live · Prior evidence: 2026-11-30 · Spike: none · Green level: none
+| Path | Status | Evidence | Notes |
+| --- | --- | --- | --- |
+| Local OpenAI-compatible API | `official` (documented) | Ollama compatibility docs | Degradation target (REQ-023-01/03). |
 
-| Level | Technique | Status | Evidence pointer | Last worked | Notes |
-| --- | --- | --- | --- | --- | --- |
-| L0–L7 | Subscription ladder | `n/a` | — | — | Local runtime; no subscription ladder. |
-| — | Local API (OpenAI-compatible) | `official` (documented) | Ollama OpenAI compatibility docs | unknown | Used as degradation target (REQ-023-01/03). |
-
-Open issues: hardware capability check and curated model list (REQ-002-05); no green claim until
-a local end-to-end turn is recorded.
+No green claim until a local end-to-end turn is recorded.
 
 ## OpenRouter (API-key relay)
 
-Last verified: never live · Prior evidence: 2026-11-30 · Spike: S-09 (not required) · Green level: none
-
-| Level | Technique | Status | Evidence pointer | Last worked | Notes |
-| --- | --- | --- | --- | --- | --- |
-| L2 | Manual API key | `official` (documented) | OpenRouter docs | unknown | Treated as OpenAI-compatible base URL + headers. |
-| L2 | Custom base URL/headers | `official` | Feature 004/022 | unknown | Relay profiles. |
-| L0/L1/L3–L7 | Subscription paths | `n/a` | — | — | Not applicable unless OpenRouter adds a subscription. |
+| Path | Status | Evidence | Notes |
+| --- | --- | --- | --- |
+| API key + custom base URL/headers | `official` (documented) | OpenRouter docs | Feature 004/022. |
+| Subscription ladder | `n/a` | — | Not applicable unless OpenRouter adds one. |
 
 ## Token Harbor
 
-Last verified: never live · Prior evidence: none · Spike: none · Green level: none
-
-| Level | Technique | Status | Evidence pointer | Last worked | Notes |
-| --- | --- | --- | --- | --- | --- |
-| all | Unknown | `untested` | — | — | **[NEEDS CLARIFICATION: API style, base URL, auth, and whether a subscription path exists — open decision #3, G1]** |
+| Level | Status | Evidence | Notes |
+| --- | --- | --- | --- |
+| all | `untested` | — | **[NEEDS CLARIFICATION: API style, base URL, auth, and whether a subscription path exists - open decision #3, G1]** |
 
 ## Microsoft Graph (data connector, not a model provider)
 
-Last verified: never live · Prior evidence: 2026-11-30 · Spike: none
-
-| Path | Status | Evidence pointer | Notes |
+| Path | Status | Evidence | Notes |
 | --- | --- | --- | --- |
-| Entra public client + PKCE, delegated scopes | `official` (documented) | Microsoft Entra docs; `docs/research/03` | `Files.Read` grants reference-based file access; AXION broker must bound selections. |
-| Write paths | `official` (documented) | Graph docs | Require separate consent per tenant/admin policy. |
-
-Not part of the model ladder; tracked here because `docs/research/03` covers it. Belongs to the
-tool/connector feature, not the Connection Center ladder.
+| Entra public client + PKCE, delegated scopes | `official` (documented) | Microsoft Entra docs; `docs/research/03` | `Files.Read` is reference-based; AXION must bound selections. |
+| Write paths | `official` (documented) | Graph docs | Separate consent per tenant/admin policy. |
 
 ## Custom relay / user-defined adapter
 
-Always available as the escape hatch (REQ-022-01): base URL, method, header template, body
-transform, response mapping, live test. Status `official` by design because it is user-owned.
-Import/export is JSON without secrets.
+Always available as the escape hatch (REQ-022-01): base URL, method, header template, body transform,
+response mapping, live test. User-owned, so no provider status applies. Export/import is JSON without
+secrets.
 
 ## Release gate
 
 Every provider on the final release-blocking list must show at least one level with a passing
-end-to-end test at release time (seed §2.5, Article IV.7). This file must be re-verified before
-release; provider terms and endpoints change without notice.
+end-to-end test at release time (seed §2.5, Article IV.7). Re-verify before release; provider terms and
+endpoints change without notice.

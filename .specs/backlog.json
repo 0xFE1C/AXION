@@ -5325,6 +5325,12 @@
       "title": "Establish the SDD baseline: constitution, research plan, 23 feature specs, backlog, architecture, delivery plan, validator, git bootstrap",
       "status": "done",
       "evidence": "scripts/validate_specs.py OK (23 features, 97 requirements, 132 acceptance criteria, 115 tasks); cargo check --workspace exit 0, 0 warnings"
+    },
+    {
+      "id": "TASK-SDD-002",
+      "title": "Phase 0 research batch: R01-R14 findings, provider map refresh, references expansion, baseline defect register",
+      "status": "done",
+      "evidence": "23 findings files (R00-R14); provider-compliance updated for SIWC/Anthropic/Gemini/Copilot; references REF-070..REF-102; scripts/validate_specs.py OK"
     }
   ]
 }
