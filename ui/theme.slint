@@ -40,6 +40,11 @@ export global Theme {
     out property <int> active-index: follow-system ? (system-prefers-dark ? 0 : 1) : palette-index;
     out property <bool> dark-mode: palettes[active-index].is-dark;
 
+    /// Updates Slint's native `Palette.color-scheme` so System Sync reacts live to OS dark/light shifts.
+    public function set-os-color-scheme(dark: bool) {
+        Palette.color-scheme = dark ? ColorScheme.dark : ColorScheme.light;
+    }
+
     out property <[ThemePalette]> palettes: [
         {
             name: "Obsidian Dark",

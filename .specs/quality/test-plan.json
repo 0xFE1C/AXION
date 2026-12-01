@@ -18,10 +18,10 @@
       "feature": "001",
       "ac": "AC-001-02",
       "tier": "ui",
-      "planned_path": "tests/features/001-app-shell-design-system/TST-001-02.rs",
-      "fixture": "UI snapshot + keyboard traversal",
+      "planned_path": "crates/axion-app/tests/theme_snapshots.rs",
+      "fixture": "UI snapshot + live switch timing (< 100 ms)",
       "command": "cargo test --workspace tst_001_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-001-03",
@@ -58,10 +58,10 @@
       "feature": "001",
       "ac": "AC-001-06",
       "tier": "ui",
-      "planned_path": "tests/features/001-app-shell-design-system/TST-001-06.rs",
-      "fixture": "automated contrast check",
+      "planned_path": "crates/axion-app/tests/theme_snapshots.rs",
+      "fixture": "automated contrast check + 9-theme snapshots",
       "command": "cargo test --workspace tst_001_06",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-001-07",

@@ -1,0 +1,23 @@
+
+running 1 test
+test theme_components_match_design_tokens_and_render_headlessly ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 2 tests
+test tst_001_06_nine_themes_wcag_aa_contrast_and_snapshots ... ok
+M0-05 switch 01-obsidian-dark: 48 ms
+M0-05 switch 02-crisp-light: 49 ms
+M0-05 switch 03-nord-frost: 49 ms
+M0-05 switch 04-aurora-violet: 49 ms
+M0-05 switch 05-emerald-terminal: 49 ms
+M0-05 switch 06-ember-dusk: 50 ms
+M0-05 switch 07-paper-sand: 49 ms
+M0-05 switch 08-sakura-rose: 54 ms
+M0-05 switch 09-system-sync-dark: 50 ms
+M0-05 switch 10-system-sync-light: 49 ms
+test tst_001_02_theme_switch_live_under_100ms ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.00s
+
