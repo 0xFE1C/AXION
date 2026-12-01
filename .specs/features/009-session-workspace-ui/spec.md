@@ -49,7 +49,7 @@ The transcript is the center. It must render every event type smoothly at 10k me
 
 | ID | Requirement | Verification |
 | --- | --- | --- |
-| NFR-009-01 | Smooth scrolling at 10k messages on reference hardware. | Measured per test strategy and the feature plan |
+| NFR-009-01 | Scrolling at 10,000 messages meets the reference-hardware frame budget (target 60 fps) with no dropped-frame spikes longer than one frame. | Virtualization performance test (S-01) |
 | NFR-009-02 | Composer input latency under 100 ms. | Measured per test strategy and the feature plan |
 | NFR-009-03 | Dock state persists per session. | Measured per test strategy and the feature plan |
 | NFR-009-04 | Streaming content does not reset scroll position unless the user is at the bottom. | Measured per test strategy and the feature plan |

@@ -14,7 +14,7 @@
     {
       "id": "G1",
       "name": "Constitution and Spec",
-      "status": "draft",
+      "status": "in_progress",
       "deliverable": "Constitution + product docs + all feature specs"
     },
     {
@@ -1122,6 +1122,15 @@
           ],
           "verify": "end-to-end mock provider",
           "kind": "scenario"
+        },
+        {
+          "id": "AC-004-10",
+          "text": "Given a model whose Chat Completions adapter cannot use tools with a non-none reasoning effort, when selected, then the model chip marks that tool/effort combination unavailable and the gateway refuses to send it.",
+          "reqs": [
+            "REQ-004-02"
+          ],
+          "verify": "contract test",
+          "kind": "scenario"
         }
       ],
       "nfrs": [
@@ -1159,7 +1168,8 @@
             "AC-004-06",
             "AC-004-07",
             "AC-004-08",
-            "AC-004-09"
+            "AC-004-09",
+            "AC-004-10"
           ]
         },
         {
@@ -1217,7 +1227,8 @@
             "AC-004-06",
             "AC-004-07",
             "AC-004-08",
-            "AC-004-09"
+            "AC-004-09",
+            "AC-004-10"
           ]
         },
         {
@@ -1238,7 +1249,8 @@
             "AC-004-06",
             "AC-004-07",
             "AC-004-08",
-            "AC-004-09"
+            "AC-004-09",
+            "AC-004-10"
           ]
         }
       ],
@@ -5351,5 +5363,21 @@
     "token_harbor": "pending #3",
     "anthropic_stance": "all ladder levels equal; disclosure mandatory for non-official levels",
     "g1_order": "001-009 first, then 010-023 in batches"
+  },
+  "g1_review": {
+    "scope": [
+      "001",
+      "002",
+      "003",
+      "004",
+      "005",
+      "006",
+      "007",
+      "008",
+      "009"
+    ],
+    "status": "in_review",
+    "report": "quality/g1-review-001-009.md",
+    "date": "2026-12-01"
   }
 }

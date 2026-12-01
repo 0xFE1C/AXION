@@ -53,6 +53,7 @@ One provider interface normalizes Chat Completions, Responses, Messages, Gemini,
 | AC-004-07 | Given recorded fixtures for every adapter, when replayed, then normalized events match the expected snapshots. | REQ-004-03, REQ-004-06 | recorded-fixture contract tests |
 | AC-004-08 | Given fuzzed stream chunks, when parsed, then no panic occurs and malformed events surface as errors. | REQ-004-03 | fuzzed stream parser tests |
 | AC-004-09 | Given the deterministic mock provider, when an end-to-end test runs, then a full turn with a tool call completes. | REQ-004-01, REQ-004-03 | end-to-end mock provider |
+| AC-004-10 | Given a model whose Chat Completions adapter cannot use tools with a non-none reasoning effort, when selected, then the model chip marks that tool/effort combination unavailable and the gateway refuses to send it. | REQ-004-02 | contract test |
 
 ## 6. Non-functional requirements
 
@@ -105,4 +106,4 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 - [NEEDS CLARIFICATION: Canonical part types for future providers (ADR-0006).]
 
 ---
-Traceability: REQ-004-01, REQ-004-02, REQ-004-03, REQ-004-04, REQ-004-05, REQ-004-06 -> AC-004-01, AC-004-02, AC-004-03, AC-004-04, AC-004-05, AC-004-06, AC-004-07, AC-004-08, AC-004-09. Tasks: [tasks.md](tasks.md). Plan: [plan.md](plan.md).
+Traceability: REQ-004-01, REQ-004-02, REQ-004-03, REQ-004-04, REQ-004-05, REQ-004-06 -> AC-004-01, AC-004-02, AC-004-03, AC-004-04, AC-004-05, AC-004-06, AC-004-07, AC-004-08, AC-004-09, AC-004-10. Tasks: [tasks.md](tasks.md). Plan: [plan.md](plan.md).

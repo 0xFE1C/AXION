@@ -5,7 +5,7 @@ Legend: [P] can run in parallel · (REQ-..., AC-...) traceability
 
 ## Phase A - Contracts and failing tests
 
-- [ ] TASK-004-01 [P] Write failing acceptance tests for AC-004-01, AC-004-02, AC-004-03, AC-004-04, AC-004-05, AC-004-06, AC-004-07, AC-004-08, AC-004-09  (AC-004-01, AC-004-02, AC-004-03, AC-004-04, AC-004-05, AC-004-06, AC-004-07, AC-004-08, AC-004-09)
+- [ ] TASK-004-01 [P] Write failing acceptance tests for AC-004-01, AC-004-02, AC-004-03, AC-004-04, AC-004-05, AC-004-06, AC-004-07, AC-004-08, AC-004-09, AC-004-10  (AC-004-01, AC-004-02, AC-004-03, AC-004-04, AC-004-05, AC-004-06, AC-004-07, AC-004-08, AC-004-09, AC-004-10)
   - blocked by: none · verify: `cargo test --workspace` · status: pending-g4
 
 ## Phase B - Preferred implementation
@@ -20,12 +20,12 @@ Legend: [P] can run in parallel · (REQ-..., AC-...) traceability
 
 ## Phase D - Integration and UI
 
-- [ ] TASK-004-04 Integrate UI/contracts and enforce permissions  (AC-004-01, AC-004-02, AC-004-03, AC-004-04, AC-004-05, AC-004-06, AC-004-07, AC-004-08, AC-004-09)
+- [ ] TASK-004-04 Integrate UI/contracts and enforce permissions  (AC-004-01, AC-004-02, AC-004-03, AC-004-04, AC-004-05, AC-004-06, AC-004-07, AC-004-08, AC-004-09, AC-004-10)
   - blocked by: TASK-004-02, TASK-004-03 · verify: `cargo test --workspace` · status: pending-g4
 
 ## Phase E - Hardening, docs, evidence
 
-- [ ] TASK-004-05 Evidence: fmt, clippy, tests, docs, traceability  (AC-004-01, AC-004-02, AC-004-03, AC-004-04, AC-004-05, AC-004-06, AC-004-07, AC-004-08, AC-004-09)
+- [ ] TASK-004-05 Evidence: fmt, clippy, tests, docs, traceability  (AC-004-01, AC-004-02, AC-004-03, AC-004-04, AC-004-05, AC-004-06, AC-004-07, AC-004-08, AC-004-09, AC-004-10)
   - blocked by: TASK-004-04 · verify: `cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace` · status: pending-g4
 
 Task Definition of Done: code + tests + docs + traceability updated; clippy and fmt clean; AC evidence attached.

@@ -93,7 +93,7 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 
 ## 12. Open questions
 
-- [NEEDS CLARIFICATION: Per-OS minimums (A-019).]
+- Per-OS minimums are decided at G0 (A-019): Windows 10 22H2+/11, macOS 13+, Linux x86_64 kernel 5.13+.
 - [NEEDS CLARIFICATION: Sandbox strategy details (ADR-0009).]
 
 ---
