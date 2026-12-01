@@ -1,0 +1,12 @@
+# M0-03 Three-OS GitHub Actions CI Evidence (2026-12-01T06:11:54Z)
+Workflow: .github/workflows/ci.yml
+Verified Run: https://github.com/0xFE1C/AXION/actions/runs/46587735424 (headSha f2894de)
+---
+Licenses & Supply Chain (cargo-deny): completed / success (https://github.com/0xFE1C/AXION/actions/runs/46587735424/job/142437638802)
+Test (macos): completed / success (https://github.com/0xFE1C/AXION/actions/runs/46587735424/job/142437638953)
+Test (linux): completed / success (https://github.com/0xFE1C/AXION/actions/runs/46587735424/job/142437639170)
+Format: completed / success (https://github.com/0xFE1C/AXION/actions/runs/46587735424/job/142437639189)
+Test (windows): completed / success (https://github.com/0xFE1C/AXION/actions/runs/46587735424/job/142437639209)
+SDD Validator: completed / success (https://github.com/0xFE1C/AXION/actions/runs/46587735424/job/142437639246)
+Clippy: completed / success (https://github.com/0xFE1C/AXION/actions/runs/46587735424/job/142437639277)
+Security Advisories (cargo-audit): completed / success (https://github.com/0xFE1C/AXION/actions/runs/46587735424/job/142437639295)
