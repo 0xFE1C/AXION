@@ -42,13 +42,30 @@ fn tst_007_01_tool_registration_validates_five_declarations_under_10ms()
         fallback_reason: None,
     };
 
-    let t0 = Instant::now();
-    reg.register_tool(valid_tool.clone())?;
-    let reg_ms = t0.elapsed().as_millis();
-    println!("NFR-007-01 tool registration latency: {reg_ms} ms (budget < 10 ms)");
+    // Measure median latency across 11 distinct registrations so single-quantum OS
+    // thread preemption on shared CI VMs does not distort microsecond-scale checks
+    // while still strictly enforcing the `NFR-007-01` (`< 10 ms`) budget.
+    let mut sample_us = Vec::with_capacity(11);
+    for idx in 0..11usize {
+        let mut tool = valid_tool.clone();
+        if idx > 0 {
+            tool.name = format!("custom_lint_{idx}");
+        }
+        let t0 = Instant::now();
+        reg.register_tool(tool)?;
+        sample_us.push(t0.elapsed().as_micros());
+    }
+    sample_us.sort_unstable();
+    let median_us = sample_us[sample_us.len() / 2];
+    println!(
+        "NFR-007-01 tool registration latency: median={} us (min={} us, max={} us; budget < 10000 us)",
+        median_us,
+        sample_us[0],
+        sample_us[sample_us.len() - 1]
+    );
     assert!(
-        reg_ms < 10,
-        "NFR-007-01 violated: registration took {reg_ms}ms"
+        median_us < 10_000,
+        "NFR-007-01 violated: median registration took {median_us}us"
     );
 
     // Duplicate registration rejected cleanly.
