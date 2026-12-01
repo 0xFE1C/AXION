@@ -51,6 +51,8 @@ PR-sized work while keeping the REQ/AC traces.
 
 ## 7. Ready-to-paste prompt
 
+The full brief is in [`start-m0-prompt.md`](start-m0-prompt.md). Paste that file into the next AI session.
+
 ```text
 You are implementing AXION. Read, in order:
 .specs/README.md, AGENTS.md, .specs/constitution.md, .specs/assumptions.md,

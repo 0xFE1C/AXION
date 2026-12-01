@@ -29,6 +29,7 @@ the documents in the order below and stop at the first gate that is not approved
 | 15 | [quality/test-plan.md](quality/test-plan.md) + [test-plan.json](quality/test-plan.json) | One planned test per AC (134) |
 | 16 | [quality/evidence-ledger.md](quality/evidence-ledger.md) + [ledger](quality/evidence-ledger.jsonl) | Proof rules for every DONE task |
 | 17 | [plan/m0-tasks.md](plan/m0-tasks.md) | PR-sized M0 breakdown (start here for implementation) |
+| 17a | [process/start-m0-prompt.md](process/start-m0-prompt.md) | Ready-to-paste English prompt for the next AI |
 | 18 | [plan/code-map.md](plan/code-map.md) | Feature → existing code map and known defects |
 | 19 | [process/handoff.md](process/handoff.md) | Ready-to-paste prompt for the next AI |
 | 20 | [quality/risk-register.md](quality/risk-register.md), [ci-contract.md](quality/ci-contract.md) | Risks and CI requirements |
