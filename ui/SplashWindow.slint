@@ -1,18 +1,20 @@
+import { AboutSlint } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { BrandMedia, Icons } from "assets.slint";
 import { AxionButton, StatusBadge } from "components/components.slint";
 
 /// Screen 1 — Frameless Theme-Adaptive Orbital Splash Window (`04-uiux.md` §3.1, `< 1.2s` warm launch).
 /// Dynamically inherits the user's persisted `ThemeMode` (all 9 palettes + System Sync) and `ui_language`.
+/// Renders the official `AboutSlint` attribution widget per ADR-0001 Option B (Slint Royalty-free 2.0).
 export component SplashWindow inherits Window {
     title: "AXION";
     no-frame: true;
     min-width: 560px;
     max-width: 560px;
     preferred-width: 560px;
-    min-height: 368px;
-    max-height: 368px;
-    preferred-height: 368px;
+    min-height: 468px;
+    max-height: 468px;
+    preferred-height: 468px;
     background: Theme.bg-canvas;
     animate background { duration: 320ms; easing: ease-in-out; }
 
@@ -440,6 +442,27 @@ export component SplashWindow inherits Window {
                             variant: "primary";
                             clicked => { root.retry-boot(); }
                         }
+                    }
+                }
+            }
+
+            // ADR-0001 Option B attribution footer: official Slint `AboutSlint` widget.
+            HorizontalLayout {
+                alignment: center;
+                padding-top: 2px;
+
+                Rectangle {
+                    width: 248px;
+                    height: 98px;
+                    border-radius: Theme.radius-md;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    background: Theme.bg-surface;
+                    animate background, border-color { duration: 320ms; easing: ease-in-out; }
+
+                    AboutSlint {
+                        width: 100%;
+                        height: 100%;
                     }
                 }
             }
