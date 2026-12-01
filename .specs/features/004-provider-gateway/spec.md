@@ -102,7 +102,7 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 
 ## 12. Open questions
 
-- [NEEDS CLARIFICATION: Token Harbor details and default gateways (open decision #3).]
+- Deferred to G3: Token Harbor is not on the v1 release list; use the custom-adapter escape hatch until its API is specified.
 - [NEEDS CLARIFICATION: Canonical part types for future providers (ADR-0006).]
 
 ---

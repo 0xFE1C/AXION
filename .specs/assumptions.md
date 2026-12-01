@@ -36,3 +36,7 @@ ADRs. Update status as evidence arrives. Source: [seed package](product/seed-pac
 | A-029 | **Languages (G2):** all 11 bundled locales are first-class at launch and must pass QA. | Owner G2 2026-12-01; A-007 | QA/translation workload increases for every UI change. | product owner | accepted |
 | A-030 | **Rotation (G2):** rotate only on hard quota exhaustion; transient 429s do not rotate. At least 2 accounts required; maximum provisionally 5. | Owner G2 2026-12-01 | Lower ban risk; some 429 turns fail rather than switch accounts. | product owner | accepted |
 | A-031 | **G1 complete:** all 23 feature specs are approved (batch 001–009 and 010–023, 2026-12-01). | Owner G1 answers; review packs | Next gate is G2 (clarify) then G3 (plan); no code before G3. | product owner | accepted |
+| A-032 | **Token Harbor (G2):** deferred to G3; not on the v1 release list; the custom-adapter escape hatch covers relays until the API is specified. | Owner G2 2026-12-01 | No v1 blocker. | product owner | accepted |
+| A-033 | **Marketplace (G2):** curated Git registry with signed entries for v1. | Owner G2 2026-12-01 | Trust model and cost are bounded. | product owner | accepted |
+| A-034 | **iOS non-macOS (G2):** remote Mac over SSH in v1; cloud device MCP after M7. | Owner G2 2026-12-01 | Scope/testing cost bounded. | product owner | accepted |
+| A-035 | **CPG scope (G2):** bounded 3-layer CPG (R12); no interprocedural or taint analysis in v1. | Owner G2 2026-12-01; R12 | Code-intelligence depth fixed. | product owner | accepted |

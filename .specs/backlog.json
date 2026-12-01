@@ -20,7 +20,7 @@
     {
       "id": "G2",
       "name": "Clarify",
-      "status": "in_progress",
+      "status": "approved",
       "deliverable": "Every [NEEDS CLARIFICATION] resolved or deferred"
     },
     {
@@ -152,7 +152,7 @@
     {
       "id": 3,
       "topic": "Token Harbor details and default gateways",
-      "status": "open",
+      "status": "deferred_g3",
       "adr": "",
       "ask_at": "G1"
     },
@@ -187,7 +187,7 @@
     {
       "id": 8,
       "topic": "Marketplace hosting",
-      "status": "open",
+      "status": "accepted",
       "adr": "ADR-0019",
       "ask_at": "G1"
     },
@@ -208,7 +208,7 @@
     {
       "id": 11,
       "topic": "Remote Mac / cloud device in v1",
-      "status": "open",
+      "status": "accepted",
       "adr": "ADR-0013",
       "ask_at": "G1"
     },
@@ -222,7 +222,7 @@
     {
       "id": 13,
       "topic": "Meaning/scope of CPG",
-      "status": "open",
+      "status": "accepted",
       "adr": "ADR-0016",
       "ask_at": "G1"
     },
@@ -249,9 +249,8 @@
     }
   ],
   "next_actions": [
-    "Start G1 review of specs 001-009",
-    "M0: run cargo test --workspace and record the baseline (deferred during SDD authoring by owner)",
-    "G2: resolve remaining [NEEDS CLARIFICATION] items (Token Harbor #3, browser engine #6, reference hardware #7, etc.)"
+    "Start G3: finalize architecture, ADRs 0003-0025, spike briefs, data model, test strategy, threat model",
+    "M0: run cargo test --workspace and record the baseline (deferred during SDD authoring by owner)"
   ],
   "features": [
     {
@@ -1259,7 +1258,7 @@
         }
       ],
       "open_questions": [
-        "Token Harbor details and default gateways (open decision #3).",
+        "Token Harbor deferred to G3; not on the v1 release list.",
         "Canonical part types for future providers (ADR-0006)."
       ],
       "verify_cmd": "cargo test --workspace"
@@ -1705,7 +1704,7 @@
         }
       ],
       "open_questions": [
-        "Token Harbor details (open decision #3)."
+        "Token Harbor deferred to G3; not on the v1 release list."
       ],
       "verify_cmd": "cargo test --workspace"
     },
@@ -3415,8 +3414,7 @@
         }
       ],
       "open_questions": [
-        "Remote Mac and cloud paths in v1 (open decision #11).",
-        "ADR-0013."
+        "ADR-0013 (iOS control path)."
       ],
       "verify_cmd": "cargo test --workspace"
     },
@@ -3576,7 +3574,6 @@
         }
       ],
       "open_questions": [
-        "Marketplace hosting model (open decision #8).",
         "Skills trust model (ADR-0019)."
       ],
       "verify_cmd": "cargo test --workspace"
@@ -4409,8 +4406,7 @@
         }
       ],
       "open_questions": [
-        "Meaning and scope of CPG (open decision #13).",
-        "ADR-0016."
+        "ADR-0016 (code intelligence stack)."
       ],
       "verify_cmd": "cargo test --workspace"
     },
@@ -5415,6 +5411,10 @@
     "telemetry": "off by default, opt-in",
     "languages": "all 11 bundled locales first-class at launch",
     "rotation": "only on hard quota exhaustion; no rotation on transient 429",
-    "accounts": "at least 2 required; maximum 5 provisional"
+    "accounts": "at least 2 required; maximum 5 provisional",
+    "token_harbor": "deferred to G3; not on the v1 release list; use the custom-adapter escape hatch",
+    "marketplace": "curated Git registry with signed entries",
+    "ios_non_macos": "remote Mac over SSH in v1; cloud device MCP after M7",
+    "cpg": "bounded 3-layer CPG from R12; no interprocedural or taint analysis in v1"
   }
 }

@@ -95,7 +95,7 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 
 ## 12. Open questions
 
-- [NEEDS CLARIFICATION: Remote Mac and cloud paths in v1 (open decision #11).]
+- Resolved at G2 (2026-12-01): remote Mac over SSH in v1; cloud device MCP after M7.
 - [NEEDS CLARIFICATION: ADR-0013.]
 
 ---

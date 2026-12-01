@@ -1,6 +1,6 @@
 # Gate G2 Report — Clarify
 
-Date: 2026-12-01 · Status: **In progress** · Phase: 2 Clarify · Approver: product owner
+Date: 2026-12-01 · Status: **Approved** — owner decisions recorded 2026-12-01 · Phase: 2 Clarify · Approver: product owner
 
 Scope: every `[NEEDS CLARIFICATION]` item and open decision across the 23 approved feature specs.
 Rule: each item is resolved, or explicitly deferred to G3 with a recommended default (seed §1.6).
@@ -18,14 +18,14 @@ Rule: each item is resolved, or explicitly deferred to G3 with a recommended def
 | License (#1, G0) | Apache-2.0 + Slint Royalty-free 2.0 | ADR-0001 |
 | Platforms (#2, G0) | A-019 | CI/sandbox/packaging |
 
-## 2. Product decisions pending (this G2 batch)
+## 2. Product decisions resolved (this G2 batch)
 
-| Item | Recommended default | Why it matters |
+| Item | Decision | Gate |
 | --- | --- | --- |
-| Token Harbor (#3) | Defer to G3; use the custom-adapter escape hatch; not on the v1 release list | No API details yet |
-| Marketplace hosting (#8) | Curated Git registry for v1 | Trust model and cost |
-| Remote Mac / cloud devices (#11) | Remote Mac over SSH in v1; cloud MCP after M7 | Scope and testing cost |
-| CPG scope (#13) | Bounded 3-layer CPG from R12 | Code-intelligence depth |
+| Token Harbor (#3) | Deferred to G3; not on the v1 release list; custom-adapter escape hatch | G3 |
+| Marketplace hosting (#8) | Curated Git registry with signed entries | G1/G2 closed |
+| Remote Mac / cloud (#11) | Remote Mac over SSH in v1; cloud device MCP after M7 | G1/G2 closed |
+| CPG scope (#13) | Bounded 3-layer CPG from R12; no interprocedural or taint analysis | G1/G2 closed |
 
 ## 3. Deferred to G3 (technical, with defaults)
 
@@ -49,7 +49,7 @@ Rule: each item is resolved, or explicitly deferred to G3 with a recommended def
 
 ## 4. Recommendation
 
-Resolve the four product decisions in §2 with the recommended defaults, then mark G2 approved. The G3
+**Approved by the product owner on 2026-12-01** for all four decisions above. G2 is closed. The G3
 batch is technical and can proceed with the defaults above unless the owner overrides them.
 
-No production code starts before G3.
+**Gate status: Approved for G2.** No production code starts before G3.

@@ -83,7 +83,7 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 
 ## 12. Open questions
 
-- [NEEDS CLARIFICATION: Marketplace hosting model (open decision #8).]
+- Resolved at G2 (2026-12-01): curated Git registry with signed entries for v1.
 - [NEEDS CLARIFICATION: Skills trust model (ADR-0019).]
 
 ---

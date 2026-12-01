@@ -40,7 +40,7 @@ Spikes → G4 Tasks → G5 per Milestone → G6 Release. See
 | --- | --- | --- |
 | G0 Research | **Approved 2026-12-01** | Findings R00–R14; [G0 report](quality/g0-report.md); owner decisions recorded |
 | G1 Spec | **Approved for all 23 features (2026-12-01)** | [batch 1](quality/g1-review-001-009.md) · [batch 2](quality/g1-review-010-023.md) |
-| G2 Clarify | **In progress** — 4 product decisions left; G3 technical items deferred with defaults | [G2 record](quality/g2-report.md) (pending) |
+| G2 Clarify | **Approved 2026-12-01** | [G2 report](quality/g2-report.md) |
 | G3 Plan | Draft — architecture and delivery plan ready for review | `plan/`, `decisions/` |
 | G4 Tasks | Draft — `backlog.json` with phases, gates, and dependency rules | `backlog.json` |
 | G5 Implementation | **Not started** — no production feature work before G3 is approved | — |

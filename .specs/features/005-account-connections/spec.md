@@ -129,7 +129,7 @@ Owner decision at G0 (2026-12-01): all ladder levels are presented equally; the 
 
 - Decided at G0: v1 release-blocking providers are OpenAI, Anthropic, Gemini, Ollama, OpenRouter; Copilot is tolerated; Token Harbor pending decision #3. Accounts per provider remains open.
 - Rotation policy resolved at G2 (2026-12-01): rotate only on hard quota exhaustion.
-- [NEEDS CLARIFICATION: Token Harbor details (open decision #3).]
+- Deferred to G3: Token Harbor is not on the v1 release list; use the custom-adapter escape hatch until its API is specified.
 
 ---
 Traceability: REQ-005-01, REQ-005-02, REQ-005-03, REQ-005-04, REQ-005-05, REQ-005-06, REQ-005-07, REQ-005-08, REQ-005-09, REQ-005-10, REQ-005-11, REQ-005-12 -> AC-005-01, AC-005-02, AC-005-03, AC-005-04, AC-005-05, AC-005-06, AC-005-07, AC-005-08, AC-005-09, AC-005-10, AC-005-11, AC-005-12, AC-005-13, AC-005-14, AC-005-15, AC-005-16, AC-005-17. Tasks: [tasks.md](tasks.md). Plan: [plan.md](plan.md).

@@ -83,7 +83,7 @@ All tool output, web pages, emulator text, documents, and MCP results are untrus
 
 ## 12. Open questions
 
-- [NEEDS CLARIFICATION: Meaning and scope of CPG (open decision #13).]
+- Resolved at G2 (2026-12-01): bounded 3-layer CPG (contains/declares; calls/imports lexical + LSP fallback with unresolved markers; intraprocedural def-use). No interprocedural or taint analysis in v1.
 - [NEEDS CLARIFICATION: ADR-0016.]
 
 ---
