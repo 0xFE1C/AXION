@@ -1,0 +1,11 @@
+   Compiling s01-transcript-virtualization v0.1.0 (/home/felix/MyProject/AXION/spikes/s01-transcript-virtualization)
+    Finished `release` profile [optimized] target(s) in 5.48s
+     Running `spikes/s01-transcript-virtualization/target/release/s01-transcript-virtualization .specs/quality/evidence/s01`
+=== S-01 Virtualized 10k-Message ListView Benchmark (Release, Software Renderer) ===
+rows=10000 initial_mounted_delegates=8 total_height_px=960000.0 first_paint_ms=1.63
+scroll_frames=240 avg_ms=0.85 avg_fps=1170.1 p50_ms=0.85 p95_ms=0.93 p99_ms=0.95 max_ms=1.05
+dropped_frames_gt_16_67ms=0 max_consecutive_drops=0
+histogram_ms: <4ms=240 4-8ms=0 8-12ms=0 12-16.67ms=0 >16.67ms=0
+ensure_row_visible_max_error_rows=0 (budget: <= 1 row) detail=[(0, 8, 0), (1234, 8, 0), (5000, 8, 0), (8765, 8, 0), (9990, 8, 0)]
+batch_60hz_60_ticks_avg_ms=0.80
+rss_mb: start=9.33 after_10k=14.23 after_scroll=16.47 after_60hz_batch=16.47

@@ -92,5 +92,11 @@ and imposes no source-code obligation. AXION uses Apache-2.0 + royalty-free (ADR
 
 ## 10. Acceptance bar
 
-Complete for API constraints. The area stays **In progress** until S-01 measures virtualization and
-the Edition 1.19 layout audit is done; no performance claim is made yet.
+Complete for API constraints and S-01 virtualization measurement (2026-12-01, M0-06).
+
+## 11. S-01 Spike Result (2026-12-01, M0-06)
+
+- Migrated `ui/WorkbenchView.slint` from eager `for`-in-`Flickable` to Slint `ListView` (`content-y` / `content-height`).
+- Release-mode 10,000-row variable-height spike (`spikes/s01-transcript-virtualization`, software renderer): **8 initial mounted delegates**, **1.63 ms** first paint, **0.85 ms avg (1170.1 fps, p99 0.95 ms, max 1.05 ms, 0 dropped frames)** across 240 scroll frames, **0-row jump error** using Slint 1.19 `ListView::ensure-row-visible(row, ScrollBehavior.instant)`, **0.80 ms/tick** at 60 Hz batched appends, and **16.47 MB** peak RSS (+7.14 MB delta).
+- Production `AppWindow` debug test (`tst_009_01_virtualized_10k_transcript_scroll_and_memory`): 10,000 heterogeneous `TimelineEntryModel` rows bound+painted in 126 ms, +62.4 MB RSS delta (86.1 MB total < 250 MB budget).
+- Finding: direct `content-y` pixel jumps drift on unmeasured variable-height rows due to Slint's dynamic height estimate; always use `ensure-row-visible` for index-based jumps. Full log: [S-01](../../plan/spikes/S-01.md).

@@ -1,0 +1,17 @@
+   Compiling axion-app v1.0.0 (/home/felix/MyProject/AXION/crates/axion-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.97s
+     Running tests/transcript_virtualization.rs (target/debug/build/axion-app/f31197356a02541a/out/transcript_virtualization-f31197356a02541a)
+
+running 1 test
+TST-009-01: first_paint=126ms scroll_ms=[56, 56, 56, 55, 55] rss_before=Some(23.765625)MB rss_after=Some(86.140625)MB
+test tst_009_01_virtualized_10k_transcript_scroll_and_memory ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.09s
+
+     Running tests/workbench_split_pane.rs (target/debug/build/axion-app/676e63382d79db21/out/workbench_split_pane-676e63382d79db21)
+
+running 1 test
+test workbench_split_pane_updates_context_health_hitl_and_savepoint_rollback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.50s
+

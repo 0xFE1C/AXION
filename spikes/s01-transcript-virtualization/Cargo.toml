@@ -1,0 +1,14 @@
+[workspace]
+
+[package]
+name = "s01-transcript-virtualization"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
+slint = { version = "1.19", default-features = false, features = ["compat-1-2", "renderer-software", "std"] }
+
+[build-dependencies]
+slint-build = "1.19"

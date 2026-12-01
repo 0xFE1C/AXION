@@ -658,10 +658,10 @@
       "feature": "009",
       "ac": "AC-009-01",
       "tier": "ui",
-      "planned_path": "tests/features/009-session-workspace-ui/TST-009-01.rs",
-      "fixture": "UI snapshot + virtualization test",
+      "planned_path": "crates/axion-app/tests/transcript_virtualization.rs",
+      "fixture": "UI snapshot + 10,000-row ListView virtualization test (S-01)",
       "command": "cargo test --workspace tst_009_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-009-02",

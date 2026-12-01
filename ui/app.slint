@@ -198,6 +198,7 @@ export component AppWindow inherits Window {
     in-out property <int> wb-compaction-gen: 0;
     in-out property <bool> wb-compacting: false;
     in-out property <[TimelineEntryModel]> wb-timeline: [];
+    in-out property <length> wb-viewport-y: 0px;
     in-out property <bool> wb-has-approval: false;
     in-out property <string> wb-approval-id: "";
     in-out property <string> wb-approval-title: "";
@@ -375,6 +376,7 @@ export component AppWindow inherits Window {
                     compacting-in-background: root.wb-compacting;
                     right-pane-open: root.right-pane-open;
                     timeline-entries: root.wb-timeline;
+                    transcript-viewport-y <=> root.wb-viewport-y;
                     has-pending-approval: root.wb-has-approval;
                     pending-approval-id: root.wb-approval-id;
                     pending-approval-title: root.wb-approval-title;

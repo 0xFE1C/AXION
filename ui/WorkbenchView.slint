@@ -1,3 +1,4 @@
+import { ListView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { BrandMedia, Icons } from "assets.slint";
 import {
@@ -112,8 +113,11 @@ export component WorkbenchView inherits Rectangle {
     // Right viewport tabs: "browser" | "mobile" | "desktop" | "document" | "quick_context"
     in-out property <string> active-viewport-tab: "browser";
 
-    // Continuous Thread & DAG Timeline
+    // Continuous Thread & DAG Timeline (virtualized via Slint ListView for 10k+ rows; S-01 / AC-009-01)
     in-out property <[TimelineEntryModel]> timeline-entries: [];
+    in-out property <length> transcript-viewport-y <=> thread-list.content-y;
+    out property <length> transcript-viewport-height: thread-list.content-height;
+    out property <length> transcript-visible-height: thread-list.visible-height;
     in-out property <string> streaming-buffer: "";
     in-out property <bool> streaming: false;
 
@@ -242,24 +246,20 @@ export component WorkbenchView inherits Rectangle {
                     }
                 }
 
-                // Scrollable Editorial Conversation & DAG Execution Timeline
-                thread-scroll := Flickable {
+                // Clean empty-thread state when no entries exist yet
+                if root.timeline-entries.length == 0 && !root.streaming : Rectangle {
                     vertical-stretch: 1;
-                    content-width: self.width;
-                    content-height: max(self.height, thread-col.preferred-height);
+                    background: transparent;
 
-                    thread-col := VerticalLayout {
-                        x: (thread-scroll.width - self.width) / 2;
+                    VerticalLayout {
+                        x: (parent.width - self.width) / 2;
                         y: 0px;
                         width: root.reading-width;
-                        height: self.preferred-height;
                         padding-top: 24px;
                         padding-bottom: 20px;
                         alignment: start;
-                        spacing: 24px;
 
-                        // Clean empty-thread state when no entries exist yet
-                        if root.timeline-entries.length == 0 && !root.streaming : Rectangle {
+                        Rectangle {
                             border-radius: Theme.radius-lg;
                             border-width: 1px;
                             border-color: Theme.border-subtle;
@@ -301,8 +301,23 @@ export component WorkbenchView inherits Rectangle {
                                 }
                             }
                         }
+                    }
+                }
 
-                        for entry in root.timeline-entries : VerticalLayout {
+                // Virtualized Editorial Conversation & DAG Execution Timeline (S-01 / AC-009-01)
+                thread-list := ListView {
+                    vertical-stretch: root.timeline-entries.length > 0 ? 1 : 0;
+                    height: root.timeline-entries.length > 0 ? self.preferred-height : 0px;
+                    visible: root.timeline-entries.length > 0;
+
+                    for entry in root.timeline-entries : Rectangle {
+                        background: transparent;
+
+                        VerticalLayout {
+                            padding-left: max(root.chat-gutter, (root.chat-pane-w - root.reading-width) / 2);
+                            padding-right: max(root.chat-gutter, (root.chat-pane-w - root.reading-width) / 2);
+                            padding-top: 10px;
+                            padding-bottom: 10px;
                             alignment: start;
 
                             // -----------------------------------------------------
@@ -345,7 +360,7 @@ export component WorkbenchView inherits Rectangle {
                             }
 
                             // -----------------------------------------------------
-                            // Specialist Agent Turn: Flows Directly on Obsidian Canvas
+                            // Specialist Agent Turn: Flows Directly on Canvas
                             // -----------------------------------------------------
                             if entry.author-role != "user" : VerticalLayout {
                                 alignment: start;
@@ -405,7 +420,7 @@ export component WorkbenchView inherits Rectangle {
 
                                     if entry.status != "" : VerticalLayout {
                                         alignment: start;
-                                    horizontal-stretch: 0;
+                                        horizontal-stretch: 0;
                                         StatusBadge {
                                             status: entry.status;
                                             label: entry.status == "done" ? @tr("Done")
@@ -529,28 +544,34 @@ export component WorkbenchView inherits Rectangle {
                                 }
                             }
                         }
+                    }
+                }
 
-                        // Live Streaming Buffer Block
-                        if root.streaming && root.streaming-buffer != "" : Rectangle {
-                            border-radius: Theme.radius-md;
-                            border-width: 1px;
-                            border-color: Theme.accent-cyan;
-                            background: Theme.bg-surface-deep;
+                // Live Streaming Buffer Block anchored cleanly below virtualized ListView
+                if root.streaming && root.streaming-buffer != "" : VerticalLayout {
+                    padding-left: max(root.chat-gutter, (root.chat-pane-w - root.reading-width) / 2);
+                    padding-right: max(root.chat-gutter, (root.chat-pane-w - root.reading-width) / 2);
+                    padding-top: 8px;
 
-                            VerticalLayout {
-                                padding: 12px;
-                                spacing: 8px;
-                                HorizontalLayout {
-                                    alignment: start;
-                                    StatusBadge { status: "running"; label: @tr("Streaming Response"); }
-                                }
-                                Text {
-                                    text: root.streaming-buffer;
-                                    color: Theme.text-primary;
-                                    font-family: Theme.font-ui;
-                                    font-size: 13px;
-                                    wrap: word-wrap;
-                                }
+                    Rectangle {
+                        border-radius: Theme.radius-md;
+                        border-width: 1px;
+                        border-color: Theme.accent-cyan;
+                        background: Theme.bg-surface-deep;
+
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 8px;
+                            HorizontalLayout {
+                                alignment: start;
+                                StatusBadge { status: "running"; label: @tr("Streaming Response"); }
+                            }
+                            Text {
+                                text: root.streaming-buffer;
+                                color: Theme.text-primary;
+                                font-family: Theme.font-ui;
+                                font-size: 13px;
+                                wrap: word-wrap;
                             }
                         }
                     }
