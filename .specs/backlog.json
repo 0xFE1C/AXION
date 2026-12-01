@@ -5140,7 +5140,7 @@
         "005",
         "021"
       ],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/024-provider-connection-playbooks/spec.md",
       "requirements": [
         {
@@ -5298,7 +5298,7 @@
           "phase": "A",
           "title": "Write the doc test for required playbook sections and the secret scan",
           "blocked_by": [],
-          "status": "pending",
+          "status": "done",
           "verify_cmd": "python3 scripts/validate_specs.py",
           "traces": [
             "AC-024-01",
@@ -5312,7 +5312,7 @@
           "blocked_by": [
             "TASK-024-01"
           ],
-          "status": "pending",
+          "status": "done",
           "verify_cmd": "doc test",
           "traces": [
             "REQ-024-01",
@@ -5329,7 +5329,7 @@
           "blocked_by": [
             "TASK-024-02"
           ],
-          "status": "pending",
+          "status": "done",
           "verify_cmd": "fixture replay",
           "traces": [
             "REQ-024-03",
@@ -5343,7 +5343,7 @@
           "blocked_by": [
             "TASK-024-02"
           ],
-          "status": "pending",
+          "status": "done",
           "verify_cmd": "shim/browser rule tests",
           "traces": [
             "REQ-024-03",
@@ -5359,7 +5359,7 @@
           "blocked_by": [
             "TASK-024-02"
           ],
-          "status": "pending",
+          "status": "done",
           "verify_cmd": "UI test",
           "traces": [
             "REQ-024-05",
@@ -5374,7 +5374,7 @@
           "blocked_by": [
             "TASK-024-05"
           ],
-          "status": "pending",
+          "status": "done",
           "verify_cmd": "release checklist",
           "traces": [
             "AC-024-05"

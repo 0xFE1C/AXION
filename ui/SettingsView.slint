@@ -35,6 +35,15 @@ export struct ModelListItemModel {
     enabled: bool,
 }
 
+export struct ConnectionLevelItemModel {
+    level-code: string,
+    technique: string,
+    compliance-badge: string,
+    health-state: string, // "ok" | "warn" | "error" | "manual" | "unknown"
+    last-verified: string,
+    source-link: string,
+}
+
 component SettingsChoice inherits Rectangle {
     in property <string> label;
     in property <bool> selected;
@@ -158,6 +167,7 @@ export component SettingsView inherits Rectangle {
     in-out property <[SettingsNavItemModel]> nav-items: [
         { id: "appearance", group: "Basics", label: @tr("Appearance") },
         { id: "model_settings", group: "Basics", label: @tr("Model Settings") },
+        { id: "connections", group: "Basics", label: @tr("Connection Center") },
         { id: "browser_use", group: "Basics", label: @tr("Browser") },
         { id: "computer_use", group: "Basics", label: @tr("Desktop") },
         { id: "remote_devices", group: "Basics", label: @tr("Mobile") },
@@ -174,6 +184,16 @@ export component SettingsView inherits Rectangle {
     in-out property <string> test-connection-status: "";
     in-out property <bool> test-connection-ok: false;
 
+    // Connection Center & Provider Playbooks (`Feature 005`, `Feature 024`, `REQ-024-05`)
+    in-out property <[ConnectionLevelItemModel]> cc-levels: [];
+    in-out property <string> cc-release-badge: "Release-blocking (v1)";
+    in-out property <string> cc-last-verified: "2026-12-01";
+    in-out property <string> cc-serving-account: "Primary account (L1)";
+    in-out property <string> cc-playbook-instructions: "";
+    in-out property <string> cc-disclosure-text: "";
+    in-out property <string> cc-probe-mode: "Manual-only probes (privacy default)";
+    in-out property <string> cc-excluded-notice: "L6/L7 & cookie/storageState capture permanently removed (ADR-0026).";
+
     callback back-to-workspace();
     callback search-changed(string);
     callback select-section(string);
@@ -185,6 +205,9 @@ export component SettingsView inherits Rectangle {
     callback toggle-model(string, bool);
     callback language-selected(string);
     callback toggle-theme(string);
+    callback cc-try-next-level(string);
+    callback cc-run-diagnostics(string);
+    callback cc-wire-it-yourself(string);
 
     function choose-provider(id: string) {
         root.selected-provider-id = id;
@@ -347,6 +370,7 @@ export component SettingsView inherits Rectangle {
                             horizontal-stretch: 1;
                             text: root.active-section == "model_settings" ? @tr("Model Settings")
                                 : root.active-section == "appearance" ? @tr("Appearance")
+                                : root.active-section == "connections" ? @tr("Connection Center")
                                 : root.active-section;
                             color: Theme.text-primary;
                             font-family: Theme.font-ui;
@@ -356,7 +380,28 @@ export component SettingsView inherits Rectangle {
                             vertical-alignment: center;
                         }
 
-                        if root.active-section != "appearance" : AxionButton {
+                        if root.active-section == "connections" : AxionButton {
+                            height: 40px;
+                            label: @tr("Run Diagnostics");
+                            variant: "secondary";
+                            clicked => { root.cc-run-diagnostics(root.selected-provider-id); }
+                        }
+
+                        if root.active-section == "connections" : AxionButton {
+                            height: 40px;
+                            label: @tr("Try Next Level");
+                            variant: "secondary";
+                            clicked => { root.cc-try-next-level(root.selected-provider-id); }
+                        }
+
+                        if root.active-section == "connections" : AxionButton {
+                            height: 40px;
+                            label: @tr("Wire It Yourself");
+                            variant: "primary";
+                            clicked => { root.cc-wire-it-yourself(root.selected-provider-id); }
+                        }
+
+                        if root.active-section != "appearance" && root.active-section != "connections" : AxionButton {
                             height: 40px;
                             label: @tr("Refresh");
                             icon: Icons.action-refresh;
@@ -365,7 +410,7 @@ export component SettingsView inherits Rectangle {
                             clicked => { root.test-connection(root.selected-provider-id); }
                         }
 
-                        if root.active-section != "appearance" : AxionButton {
+                        if root.active-section != "appearance" && root.active-section != "connections" : AxionButton {
                             height: 40px;
                             label: @tr("+ Add provider");
                             variant: "primary";
@@ -376,6 +421,8 @@ export component SettingsView inherits Rectangle {
                     Text {
                         text: root.active-section == "appearance"
                             ? @tr("Choose from 9 native palettes with smooth animated cross-fade and switch interface language live.")
+                            : root.active-section == "connections"
+                            ? @tr("Supported L0-L5 ladder, provider playbooks, mandatory disclosure, and opt-in health probes.")
                             : @tr("Manage AI providers, wire protocols, OS Keychain credentials, and capability badges.");
                         color: Theme.text-secondary;
                         font-size: 14px;
@@ -459,7 +506,247 @@ export component SettingsView inherits Rectangle {
                     }
                 }
 
-                if root.active-section != "appearance" : Rectangle {
+                if root.active-section == "connections" : Rectangle {
+                    vertical-stretch: 1;
+                    clip: true;
+
+                    Rectangle {
+                        x: 0px;
+                        y: 0px;
+                        width: root.stack-providers ? parent.width : root.prov-list-w;
+                        height: root.stack-providers ? root.prov-list-h : parent.height;
+                        border-radius: Theme.radius-lg;
+                        border-width: 1px;
+                        border-color: Theme.border-subtle;
+                        background: Theme.bg-surface;
+                        clip: true;
+
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 8px;
+
+                            Text {
+                                text: @tr("Providers & Playbooks");
+                                color: Theme.text-primary;
+                                font-size: 15px;
+                                font-weight: 600;
+                            }
+
+                            cc-prov-scroll := ScrollView {
+                                vertical-stretch: 1;
+                                horizontal-scrollbar-policy: always-off;
+                                content-width: self.visible-width;
+                                content-height: max(self.visible-height, cc-prov-col.preferred-height);
+
+                                cc-prov-col := VerticalLayout {
+                                    x: 0px;
+                                    y: 0px;
+                                    width: cc-prov-scroll.visible-width;
+                                    height: self.preferred-height;
+                                    spacing: 4px;
+
+                                    for provider in root.providers : SettingsProviderChoice {
+                                        provider: provider;
+                                        selected: provider.provider-id == root.selected-provider-id;
+                                        clicked => { root.choose-provider(provider.provider-id); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        x: root.stack-providers ? 0px : root.prov-list-w + 16px;
+                        y: root.stack-providers ? root.prov-list-h + 12px : 0px;
+                        width: parent.width - self.x;
+                        height: parent.height - self.y;
+                        border-radius: Theme.radius-lg;
+                        border-width: 1px;
+                        border-color: Theme.border-subtle;
+                        background: Theme.bg-surface;
+                        clip: true;
+
+                        cc-scroll := ScrollView {
+                            width: 100%;
+                            height: 100%;
+                            horizontal-scrollbar-policy: always-off;
+                            content-width: self.visible-width;
+                            content-height: max(self.visible-height, cc-col.preferred-height);
+
+                            cc-col := VerticalLayout {
+                                x: 0px;
+                                y: 0px;
+                                width: cc-scroll.visible-width;
+                                height: self.preferred-height;
+                                padding: root.stack-providers ? 16px : 24px;
+                                spacing: 14px;
+
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    alignment: space-between;
+
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: root.selected-provider-name;
+                                        color: Theme.text-primary;
+                                        font-size: 20px;
+                                        font-weight: 650;
+                                        overflow: elide;
+                                        vertical-alignment: center;
+                                    }
+
+                                    CapabilityBadge {
+                                        label: root.cc-release-badge;
+                                        highlighted: true;
+                                    }
+                                }
+
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    alignment: start;
+
+                                    Text {
+                                        text: "Last verified: " + root.cc-last-verified;
+                                        color: Theme.text-secondary;
+                                        font-size: 12px;
+                                    }
+
+                                    Text {
+                                        text: "· Serving: " + root.cc-serving-account;
+                                        color: Theme.text-secondary;
+                                        font-size: 12px;
+                                    }
+
+                                    Text {
+                                        text: "· " + root.cc-probe-mode;
+                                        color: Theme.text-muted;
+                                        font-size: 12px;
+                                    }
+                                }
+
+                                Rectangle { height: 1px; background: Theme.border-subtle; }
+
+                                Text {
+                                    text: @tr("Supported Ladder (L0-L5)");
+                                    color: Theme.text-primary;
+                                    font-size: 15px;
+                                    font-weight: 600;
+                                }
+
+                                for lvl in root.cc-levels : Rectangle {
+                                    min-height: 48px;
+                                    border-radius: Theme.radius-md;
+                                    border-width: 1px;
+                                    border-color: Theme.border-subtle;
+                                    background: Theme.bg-surface-deep;
+
+                                    HorizontalLayout {
+                                        padding: 8px;
+                                        spacing: 10px;
+
+                                        CapabilityBadge {
+                                            label: lvl.level-code;
+                                            highlighted: lvl.health-state != "unavailable";
+                                        }
+
+                                        VerticalLayout {
+                                            horizontal-stretch: 1;
+                                            spacing: 2px;
+
+                                            Text {
+                                                text: lvl.technique;
+                                                color: lvl.health-state == "unavailable" ? Theme.text-secondary : Theme.text-primary;
+                                                font-size: 13px;
+                                                font-weight: 600;
+                                                overflow: elide;
+                                            }
+
+                                            Text {
+                                                text: lvl.compliance-badge + " · Verified " + lvl.last-verified;
+                                                color: Theme.text-secondary;
+                                                font-size: 11px;
+                                                overflow: elide;
+                                            }
+                                        }
+
+                                        StatusBadge {
+                                            width: 96px;
+                                            status: lvl.health-state == "ok" ? "done"
+                                                : lvl.health-state == "error" ? "error"
+                                                : "offline";
+                                            label: lvl.health-state == "ok" ? @tr("Healthy")
+                                                : lvl.health-state == "manual" ? @tr("Manual")
+                                                : lvl.health-state == "error" ? @tr("Demoted")
+                                                : lvl.health-state == "unavailable" ? @tr("N/A")
+                                                : @tr("Untested");
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    border-radius: Theme.radius-md;
+                                    border-width: 1px;
+                                    border-color: Theme.border-subtle;
+                                    background: Theme.bg-surface-deep;
+
+                                    VerticalLayout {
+                                        padding: 12px;
+                                        spacing: 6px;
+
+                                        Text {
+                                            text: @tr("Playbook Instructions");
+                                            color: Theme.text-primary;
+                                            font-size: 14px;
+                                            font-weight: 600;
+                                        }
+
+                                        Text {
+                                            text: root.cc-playbook-instructions;
+                                            color: Theme.text-secondary;
+                                            font-size: 12px;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                }
+
+                                if root.cc-disclosure-text != "" : Rectangle {
+                                    border-radius: Theme.radius-md;
+                                    border-width: 1px;
+                                    border-color: Theme.status-warning;
+                                    background: Theme.bg-surface-deep;
+
+                                    VerticalLayout {
+                                        padding: 12px;
+                                        spacing: 4px;
+
+                                        Text {
+                                            text: @tr("Disclosure & Policy Notice");
+                                            color: Theme.status-warning;
+                                            font-size: 13px;
+                                            font-weight: 600;
+                                        }
+
+                                        Text {
+                                            text: root.cc-disclosure-text;
+                                            color: Theme.text-secondary;
+                                            font-size: 12px;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                }
+
+                                Text {
+                                    text: root.cc-excluded-notice;
+                                    color: Theme.text-muted;
+                                    font-size: 11px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.active-section != "appearance" && root.active-section != "connections" : Rectangle {
                     vertical-stretch: 1;
                     clip: true;
 

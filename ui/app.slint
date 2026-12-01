@@ -15,6 +15,7 @@ import {
     SettingsNavItemModel,
     ProviderListItemModel,
     ModelListItemModel,
+    ConnectionLevelItemModel,
 } from "SettingsView.slint";
 import { CustomTitlebar, SessionTabModel } from "components/titlebar.slint";
 import { MainSidebar, WorkspaceTreeItemModel } from "components/sidebar.slint";
@@ -37,6 +38,7 @@ export {
     SettingsNavItemModel,
     ProviderListItemModel,
     ModelListItemModel,
+    ConnectionLevelItemModel,
     SessionTabModel,
     WorkspaceTreeItemModel,
     TimelineEntryModel,
@@ -151,9 +153,22 @@ export component SettingsWindow inherits Window {
     in-out property <string> test-connection-status <=> view.test-connection-status;
     in-out property <bool> test-connection-ok <=> view.test-connection-ok;
     /// Active settings section, exposed so deep links and headless render tests can open
-    /// `appearance` (the language + palette surface) directly.
+    /// `appearance` (the language + palette surface) or `connections` (Connection Center) directly.
     in-out property <string> active-section <=> view.active-section;
     in-out property <string> ui-language <=> view.ui-language;
+    in-out property <string> selected-provider-id <=> view.selected-provider-id;
+    in-out property <string> selected-provider-name <=> view.selected-provider-name;
+    in-out property <[ConnectionLevelItemModel]> cc-levels <=> view.cc-levels;
+    in-out property <string> cc-release-badge <=> view.cc-release-badge;
+    in-out property <string> cc-last-verified <=> view.cc-last-verified;
+    in-out property <string> cc-serving-account <=> view.cc-serving-account;
+    in-out property <string> cc-playbook-instructions <=> view.cc-playbook-instructions;
+    in-out property <string> cc-disclosure-text <=> view.cc-disclosure-text;
+    in-out property <string> cc-probe-mode <=> view.cc-probe-mode;
+    in-out property <string> cc-excluded-notice <=> view.cc-excluded-notice;
+    callback cc-try-next-level <=> view.cc-try-next-level;
+    callback cc-run-diagnostics <=> view.cc-run-diagnostics;
+    callback cc-wire-it-yourself <=> view.cc-wire-it-yourself;
 
     view := SettingsView {
         width: 100%;
@@ -236,6 +251,23 @@ export component AppWindow inherits Window {
     in-out property <[ApprovalQueueItemModel]> mc-needs-action: [];
     in-out property <[RunningTeamItemModel]> mc-running: [];
     in-out property <[DeliveredTaskItemModel]> mc-delivered: [];
+
+    // Settings / Connection Center bindings (`Feature 005`, `Feature 024`)
+    in-out property <string> settings-active-section: "model_settings";
+    in-out property <[ProviderListItemModel]> cc-providers: [];
+    in-out property <string> cc-selected-provider-id: "openai";
+    in-out property <string> cc-selected-provider-name: "OpenAI / ChatGPT";
+    in-out property <[ConnectionLevelItemModel]> cc-levels: [];
+    in-out property <string> cc-release-badge: "Release-blocking (v1)";
+    in-out property <string> cc-last-verified: "2026-12-01";
+    in-out property <string> cc-serving-account: "Primary account (L1)";
+    in-out property <string> cc-playbook-instructions: "";
+    in-out property <string> cc-disclosure-text: "";
+    in-out property <string> cc-probe-mode: "Manual-only probes (privacy default)";
+    callback cc-select-provider(string);
+    callback cc-try-next-level(string);
+    callback cc-run-diagnostics(string);
+    callback cc-wire-it-yourself(string);
 
     callback language-selected(string);
     callback theme-selected(string);
@@ -329,6 +361,21 @@ export component AppWindow inherits Window {
 
             if root.active-route == "settings" : SettingsView {
                 vertical-stretch: 1;
+                active-section <=> root.settings-active-section;
+                providers: root.cc-providers;
+                selected-provider-id <=> root.cc-selected-provider-id;
+                selected-provider-name: root.cc-selected-provider-name;
+                cc-levels: root.cc-levels;
+                cc-release-badge: root.cc-release-badge;
+                cc-last-verified: root.cc-last-verified;
+                cc-serving-account: root.cc-serving-account;
+                cc-playbook-instructions: root.cc-playbook-instructions;
+                cc-disclosure-text: root.cc-disclosure-text;
+                cc-probe-mode: root.cc-probe-mode;
+                select-provider(id) => { root.cc-select-provider(id); }
+                cc-try-next-level(id) => { root.cc-try-next-level(id); }
+                cc-run-diagnostics(id) => { root.cc-run-diagnostics(id); }
+                cc-wire-it-yourself(id) => { root.cc-wire-it-yourself(id); }
                 user-display-name: root.user-display-name;
                 ui-language <=> root.ui-language;
                 theme-choice <=> root.theme-choice;

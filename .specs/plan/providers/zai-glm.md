@@ -1,6 +1,6 @@
 # Provider Playbook — Z.ai / Zhipu GLM
 
-Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute@cc595e5; not live-tested by AXION) · Release: supported, not release-blocking; web unofficial, default off
+Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute@cc595e5; not live-tested by AXION) · Release: supported, not release-blocking in v1 (API-only; web excluded per ADR-0026)
 > **Owner decision CR-002 (2026-12-01):** cookie, localStorage-token, and storageState capture are excluded (A-049). L6 and L7 are removed permanently (ADR-0026).
 
 
@@ -25,29 +25,26 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 ### How to connect (manual capture)
 
 1. **API (clean path):** console → create Standard or Coding Plan key → paste into keychain → test.
-2. **Web:** excluded by A-049; use the GLM API.
-   The token is a JWT; AXION derives/checks the userId from the payload. Do not paste a raw cookie as a token.
+2. **Web:** permanently excluded by ADR-0026 / A-049; do not capture cookies, localStorage tokens, or web JWTs. Use the GLM API (L2).
 3. **Claude Code-compatible Coding Plan:** set `ANTHROPIC_AUTH_TOKEN` and `ANTHROPIC_BASE_URL=https://api.z.ai/api/anthropic` in the managed process, not in logs.
 
 ### Wire facts
 - Auth: `Authorization: Bearer ZAI_API_KEY`; Claude Code uses `ANTHROPIC_AUTH_TOKEN` + `ANTHROPIC_BASE_URL`.
 - Models: `glm-5.4`, `glm-5.3`, `glm-5.3-flash`, `glm-5.3-flashx`, `glm-5.2`, `glm-5-turbo`; suffixed `[1m]` ids in Claude Code docs.
 - Errors: 1302 rate limit, 1305 overloaded, 1309 plan expired, 1310 weekly/monthly exhausted, 1311 model not in plan, 1313 fair-use, 1315 wrong key type; SSE failures in `finish_reason`.
-- Web: JWT userId required; `captchaVerifyParam` supported; frontend version probed from the homepage; caller tools disabled.
 
 ## 3. Diagnostics checklist
 - Key type (Standard/Coding/Team), plan expiry, quota
 - Model included in the plan
 - Region/console
-- Web JWT expiry and captcha
 - Error business code / `finish_reason`
 
 ## 4. Disclosure and ToS
 - Coding Plan is restricted to officially supported tools; automated access and unauthorized third-party software are prohibited.
-- Web levels are excluded (A-049); the GLM API is the only supported path.
+- Web levels are excluded (A-049 / ADR-0026); the GLM API is the only supported path.
 
 ## 5. Fixtures and tests
-- Standard API stream; Anthropic Messages; OpenAI Responses; key-type error; web JWT (unofficial)
+- Standard API stream (`tests/fixtures/providers/zai_glm_chat.sse`); Anthropic Messages; OpenAI Responses; key-type error mapping
 
 ## 6. Open unknowns
 - Rate-limit tiers; `open.bigmodel.cn/api/paas/v4` base URL; ZCode headless mode.

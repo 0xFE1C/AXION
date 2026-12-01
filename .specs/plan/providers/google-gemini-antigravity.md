@@ -67,7 +67,6 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented; no live log
 - Antigravity keyring entry naming and token lifetime
 - ACP auth-method coverage beyond the listed IDs
 - Coding-plan entitlements
-- Coding-plan entitlements
 
 ## 7. Sources (accessed 2026-12-01)
 

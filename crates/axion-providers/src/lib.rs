@@ -18,6 +18,7 @@ pub mod keychain;
 pub mod mock;
 pub mod openai_chat;
 pub mod openai_responses;
+pub mod playbooks;
 pub mod sse;
 
 use serde::{Deserialize, Serialize};

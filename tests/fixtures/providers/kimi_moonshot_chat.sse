@@ -1,0 +1,9 @@
+data: {"id":"chatcmpl-kimi-m3-001","object":"chat.completion.chunk","model":"kimi-k3.1-pro","choices":[{"index":0,"delta":{"role":"assistant","reasoning_content":"Checking Moonshot API compatibility..."}}]}
+
+data: {"id":"chatcmpl-kimi-m3-001","object":"chat.completion.chunk","model":"kimi-k3.1-pro","choices":[{"index":0,"delta":{"content":"Moonshot Kimi K3.1 stream "}}]}
+
+data: {"id":"chatcmpl-kimi-m3-001","object":"chat.completion.chunk","model":"kimi-k3.1-pro","choices":[{"index":0,"delta":{"content":"normalized OK."},"finish_reason":"stop"}]}
+
+data: {"id":"chatcmpl-kimi-m3-001","object":"chat.completion.chunk","model":"kimi-k3.1-pro","choices":[],"usage":{"prompt_tokens":48,"completion_tokens":14,"completion_tokens_details":{"reasoning_tokens":8}}}
+
+data: [DONE]

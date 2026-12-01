@@ -1,0 +1,7 @@
+data: {"id":"chatcmpl-zai-glm-m3-001","object":"chat.completion.chunk","model":"glm-5.3","choices":[{"index":0,"delta":{"role":"assistant","content":"Z.ai GLM-5.3 API stream "}}]}
+
+data: {"id":"chatcmpl-zai-glm-m3-001","object":"chat.completion.chunk","model":"glm-5.3","choices":[{"index":0,"delta":{"content":"normalized OK."},"finish_reason":"stop"}]}
+
+data: {"id":"chatcmpl-zai-glm-m3-001","object":"chat.completion.chunk","model":"glm-5.3","choices":[],"usage":{"prompt_tokens":42,"completion_tokens":11}}
+
+data: [DONE]

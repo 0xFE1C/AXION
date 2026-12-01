@@ -29,7 +29,6 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 
 ### Wire facts
 
-- Web Connect-RPC body uses `scenario: SCENARIO_K2D5`, `thinking: true`, `enable_plugin: false`; models `k3`/`k2d6`; OpenAI function tools are rejected.
 - Coding API uses `X-Msh-Platform`, `X-Msh-Version`, `X-Msh-Device-Name`, `X-Msh-Device-Model`, `X-Msh-Os-Version`, `X-Msh-Device-Id`, UA `kimi-code-cli/<version>`.
 - Chat Completions SSE ends with `[DONE]`; Anthropic Messages ends with `message_stop` (no `[DONE]`).
 - Models: `kimi-k3.1-pro`, `kimi-k3.1-pro-highspeed`, `kimi-k3` (1M context). China/global keys are separate.
@@ -39,23 +38,19 @@ Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented by OmniRoute
 - Model and quota
 - SSE terminator per protocol
 - Kimi Code device flow / token refresh
-- Web token expiry and challenge
 
 ## 4. Disclosure and ToS
 - Kimi API is pay-as-you-go; Kimi Code is a separate subscription.
-- Web extraction is excluded (A-049); use the Moonshot API or Kimi Code device flow.
+- Web extraction and cookie/JWT capture are permanently excluded (A-049 / ADR-0026); use the Moonshot API (L2) or Kimi Code device flow / CLI / ACP (L0/L3).
 
 ## 5. Fixtures and tests
-- Moonshot Chat/Responses/Messages fixtures
+- Moonshot Chat/Responses/Messages fixtures (`tests/fixtures/providers/kimi_moonshot_chat.sse`)
 - Coding API OpenAI/Anthropic fixtures
 - Device-flow fixture
-- Kimi web Connect-RPC fixture (unofficial)
 
 ## 6. Open unknowns
-- Exact web selectors for browser transport.
 - Kimi Code OAuth token filename inside `~/.kimi-code/`.
 - Whether other third-party client ids are accepted.
-- Exact web selectors for browser transport.
 
 ## 7. Sources (accessed 2026-12-01)
 - https://platform.kimi.ai/docs/api/overview

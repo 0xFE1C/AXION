@@ -1278,70 +1278,70 @@
       "feature": "024",
       "ac": "AC-024-01",
       "tier": "docs",
-      "planned_path": "tests/features/024-provider-connection-playbooks/TST-024-01.rs",
+      "planned_path": "crates/axion-providers/tests/provider_playbooks_acceptance.rs",
       "fixture": "fixture defined in the feature plan",
       "command": "cargo test --workspace tst_024_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-024-02",
       "feature": "024",
       "ac": "AC-024-02",
       "tier": "docs",
-      "planned_path": "tests/features/024-provider-connection-playbooks/TST-024-02.rs",
+      "planned_path": "crates/axion-providers/tests/provider_playbooks_acceptance.rs",
       "fixture": "doc test + review",
       "command": "cargo test --workspace tst_024_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-024-03",
       "feature": "024",
       "ac": "AC-024-03",
       "tier": "contract",
-      "planned_path": "tests/features/024-provider-connection-playbooks/TST-024-03.rs",
+      "planned_path": "crates/axion-providers/tests/provider_playbooks_acceptance.rs",
       "fixture": "contract fixture",
       "command": "cargo test --workspace tst_024_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-024-04",
       "feature": "024",
       "ac": "AC-024-04",
       "tier": "security",
-      "planned_path": "tests/features/024-provider-connection-playbooks/TST-024-04.rs",
+      "planned_path": "crates/axion-providers/tests/provider_playbooks_acceptance.rs",
       "fixture": "secret scan",
       "command": "cargo test --workspace tst_024_04",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-024-05",
       "feature": "024",
       "ac": "AC-024-05",
       "tier": "ui",
-      "planned_path": "tests/features/024-provider-connection-playbooks/TST-024-05.rs",
+      "planned_path": "crates/axion-app/tests/connection_center_ui.rs",
       "fixture": "doc test + UI test",
       "command": "cargo test --workspace tst_024_05",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-024-06",
       "feature": "024",
       "ac": "AC-024-06",
       "tier": "docs",
-      "planned_path": "tests/features/024-provider-connection-playbooks/TST-024-06.rs",
+      "planned_path": "crates/axion-providers/tests/provider_playbooks_acceptance.rs",
       "fixture": "doc test + review",
       "command": "cargo test --workspace tst_024_06",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-024-07",
       "feature": "024",
       "ac": "AC-024-07",
       "tier": "docs",
-      "planned_path": "tests/features/024-provider-connection-playbooks/TST-024-07.rs",
+      "planned_path": "crates/axion-providers/tests/provider_playbooks_acceptance.rs",
       "fixture": "doc test + review",
       "command": "cargo test --workspace tst_024_07",
-      "status": "planned"
+      "status": "passing"
     }
   ]
 }

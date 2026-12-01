@@ -1,0 +1,17 @@
+
+running 6 tests
+test tst_024_02_kimi_and_zai_only_api_device_cli_exclude_cookies ... ok
+test tst_024_06_antigravity_and_zai_label_prohibited_and_compliant_paths ... ok
+test tst_024_01_all_playbooks_have_required_sections_and_l0_l5_matrix ... ok
+test tst_024_07_zero_cookie_jwt_storagestate_or_l6_l7_across_all_playbooks ... ok
+test tst_024_04_playbooks_pass_secret_scan ... ok
+test tst_024_03_moonshot_and_glm_fixtures_stream_normalized_events ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+
+running 1 test
+test tst_024_05_connection_center_renders_release_list_and_nonblocking_kimi_zai ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+
