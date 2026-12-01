@@ -27,3 +27,4 @@ Generated from `backlog.json`. Status: spec draft for every feature.
 | 021 | Connectivity shim | M3 | 004 | spec-draft | [021-connectivity-shim](021-connectivity-shim/spec.md) |
 | 022 | Custom adapters | M3 | 004 | spec-draft | [022-custom-adapters](022-custom-adapters/spec.md) |
 | 023 | Degradation and continuity | M4 | 004, 005, 006 | spec-draft | [023-degradation-continuity](023-degradation-continuity/spec.md) |
+| 024 | Provider connection playbooks | M3 | 005, 021 | spec-draft-cr | [024-provider-connection-playbooks](024-provider-connection-playbooks/spec.md) |

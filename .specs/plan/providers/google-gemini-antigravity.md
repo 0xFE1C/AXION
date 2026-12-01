@@ -1,0 +1,76 @@
+# Provider Playbook — Google / Gemini / Antigravity
+
+Status: **Draft (CR-001)** · Last verified: 2026-12-01 (documented; no live login) · Release: release-blocking v1 (Gemini); Antigravity is L3-only
+
+## 1. Products and accounts
+
+- Gemini API (`generateContent`, OpenAI-compatible endpoints where documented).
+- GCP OAuth client (installed app).
+- Antigravity CLI/ACP (`agy acp`, `agy -p`) — a separate product from the Gemini API.
+- Gemini web (browser path only; consumer CLI login removed).
+
+## 2. L0-L7 matrix
+
+| Level | Technique | Status | Exact steps | Credential location | Endpoint/protocol | Verification | Fallback |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| L0 | Consumer Google OAuth | `n/a (removed 2026-06-18)` | Consumer Gemini CLI/Code Assist login no longer exists; do not present it. | - | - | - | L2/L3 |
+| L1 | Local credential reuse | `n/a for Gemini; prohibited for Antigravity` | `~/.gemini/oauth_creds.json` consumer path is obsolete. Antigravity ToS forbids extracting OAuth tokens/entitlements for third-party use. | - | - | - | L2/L3 |
+| L2 | Manual API key | `official` (Gemini API) | Create an AI Studio API key; store in keychain; choose a model. This calls the Gemini API, **not** the Antigravity entitlement. | OS keychain | `https://generativelanguage.googleapis.com` | A streamed generateContent turn with a function call and thoughtSignature replay. | L3 |
+| L3 | CLI/ACP subprocess | `official (documented)` | Antigravity: run `agy acp` (ACP v1 over stdio) or `agy -p --output-format stream-json`; complete an auth method. Gemini CLI: use an API key. | Antigravity OS keyring (ACP handles auth) | ACP v1 stdio; `agy -p` | `agy --version`; ACP initialize returns `agentInfo.name = "Antigravity ACP Server"`; a turn completes. | L2 |
+| L4 | Own OAuth client | `official (Gemini)` | Create a GCP OAuth client (installed app); PKCE; consent screen; scopes per docs. | GCP client id + refresh token in keychain | Google OAuth 2.0 | OAuth fixture completes; refresh works. | L2 |
+| L5 | Fingerprint matching | `fragile (Gemini); prohibited (Antigravity)` | Apply versioned headers for Gemini only. Antigravity ToS §6 forbids token extraction and raw-proxy use. | Same credential as the target level | Gemini headers | Request succeeds; mismatch logged. | L2/L3 |
+| L6 | Shim over Gemini web | `fragile` | Cookie jar + SSE/DOM rules; challenge solve; disclosure. Antigravity has no web-surface chat product for this path. | Keychain cookie jar | Gemini web | Fixture replay identical. | L7 |
+| L7 | Browser transport | `fragile` | Drive the logged-in Gemini web UI. | Browser profile | Gemini web | A turn streams; takeover works. | Manual capture |
+
+### Antigravity specifics
+
+- Commands: `agy acp` (ACP v1, stdio, agent name "Antigravity ACP Server"); `agy -p` with
+  `--output-format text|json|stream-json` (JSON envelope with `conversation_id`, `status`, `usage`).
+- Auth methods: `oauth-personal`, Gemini Enterprise, ADC; auth failure returns `-32000`.
+- Config: `~/.gemini/antigravity-cli/settings.json`, `~/.gemini/config/config.json`,
+  `~/.jetbrains/acp.json`; `GOOGLE_GEMINI_BASE_URL` override.
+- **ToS:** wrapping Antigravity with a third-party UI via ACP, calling it as a tool/subagent, and
+  headless mode are permitted. Extracting OAuth tokens/entitlements for direct third-party use and
+  using it as a raw model proxy are prohibited. AXION ships **L3 only**.
+
+## 3. Diagnostics checklist
+
+- Gemini API key validity and quota
+- GCP client consent/scopes
+- Antigravity CLI version and ACP handshake
+- Auth method availability (oauth-personal/Enterprise/ADC)
+- Provider status
+- Challenge (web paths)
+
+## 4. Disclosure and ToS
+
+- Antigravity is connected via ACP/headless only; token extraction is prohibited.
+- Gemini web/shim levels reuse a browser session; quota and account risk apply.
+- Antigravity terms must be re-checked before release.
+
+## 5. Fixtures and tests
+
+- generateContent stream fixture with functionCall/thoughtSignature
+- GCP OAuth fixture
+- Antigravity ACP initialize fixture
+- `agy -p` stream-json fixture
+
+## 6. Open unknowns
+
+- Antigravity keyring entry naming and token lifetime
+- ACP auth-method coverage beyond the listed IDs
+- Gemini web selectors
+- Coding-plan entitlements
+
+## 7. Sources (accessed 2026-12-01)
+
+- https://ai.google.dev/gemini-api/docs
+- https://aistudio.google.com/api-reference/generate-content
+- https://developers.google.com/identity/protocols/oauth2/native-app
+- https://antigravity.google/docs/cli/acp/
+- https://antigravity.google/docs/cli/headless/
+- https://antigravity.google/docs/install/
+- https://antigravity.google/terms
+
+---
+No credential value, cookie, or token belongs in this file. A missing step is a blocked report, not a guess.

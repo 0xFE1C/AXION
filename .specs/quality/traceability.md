@@ -2,7 +2,7 @@
 
 Generated from `backlog.json` on 2026-12-01. Source of truth: the backlog; this file is a view.
 
-Summary: **23 features, 97 requirements, 133 acceptance criteria, 115 tasks**. Every requirement has at least one AC; every AC maps to a requirement; every task names its traces. Tasks are G4 drafts until the gate is approved.
+Summary: **24 features, 103 requirements, 139 acceptance criteria, 121 tasks**. CR-001 (feature 024) is a post-G4 delta pending review.
 
 | Feature | REQ | Priority | Acceptance criteria | Tasks |
 | --- | --- | --- | --- | --- |
@@ -103,9 +103,14 @@ Summary: **23 features, 97 requirements, 133 acceptance criteria, 115 tasks**. E
 | 023 degradation-continuity | REQ-023-02 | MUST | AC-023-02 | TASK-023-02, TASK-023-03 |
 | 023 degradation-continuity | REQ-023-03 | MUST | AC-023-03 | TASK-023-02, TASK-023-03 |
 | 023 degradation-continuity | REQ-023-04 | MUST | AC-023-04 | TASK-023-02, TASK-023-03 |
+| 024 provider-connection-playbooks | REQ-024-01 | MUST | AC-024-01 | TASK-024-02 |
+| 024 provider-connection-playbooks | REQ-024-02 | MUST | AC-024-02 | TASK-024-02 |
+| 024 provider-connection-playbooks | REQ-024-03 | MUST | AC-024-03 | TASK-024-02, TASK-024-03, TASK-024-04 |
+| 024 provider-connection-playbooks | REQ-024-04 | MUST | AC-024-04 | TASK-024-04 |
+| 024 provider-connection-playbooks | REQ-024-05 | MUST | AC-024-05 | TASK-024-05 |
+| 024 provider-connection-playbooks | REQ-024-06 | MUST | AC-024-06 | TASK-024-02 |
 
 ## Rules
 
 - `xtask traceability` replaces this generated file at M0.
 - CI fails on an orphan requirement, an AC with no test, or a task with no requirement.
-- A task is `DONE` only with passing tests and evidence attached.

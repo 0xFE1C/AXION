@@ -133,6 +133,14 @@ release pages on 2026-12-01. "verify" means the source did not clearly state a u
 | REF-100 | mobile-next/mobile-mcp | main 2026-11-30 (tag verify) | Apache-2.0 | R8 | iOS-on-Linux claim contradicts Xcode requirement. |
 | REF-101 | redb | 5.0.0 upstream (2026-11-18); repo pins 2.6.4 | MIT OR Apache-2.0 | R10 | Major key-encoding changes; upgrade plan required. |
 | REF-102 | tantivy | 0.27.0 (2026-10-17) | MIT | R10 | Lexical FTS; 100k latency unproven. |
+| REF-103 | Kimi API docs | current | docs | R03a | platform.kimi.ai endpoints/models/errors/limits. |
+| REF-104 | Kimi Code CLI/ACP docs | current | docs | R03a | `kimi login`, `kimi acp`, `kimi -p`, `kimi web`. |
+| REF-105 | Kimi OpenPlatform ToS | 2026-12-01 | terms | R03a | 3.4(9) extraction restriction. |
+| REF-106 | Z.ai API docs | current | docs | R03a | Standard/Coding Plan endpoints, models, errors. |
+| REF-107 | Z.ai Terms of Use | 2026-12-01 | terms | R03a | Automated access/third-party software prohibited. |
+| REF-108 | Antigravity ACP/headless docs | current | docs | R03a | `agy acp`, `agy -p`, auth methods. |
+| REF-109 | Antigravity Terms | 2026-12-01 | terms | R03a | ACP/headless allowed; token extraction prohibited. |
+
 
 ## E. Registry rules
 

@@ -6,7 +6,7 @@ Rules: seed §1.7/§8.6 · [constitution](../constitution.md) Article IV
 **Nothing in this file is a live verification.** "Documented" means official docs or prior research
 describe the path; it does not mean AXION has a passing end-to-end test. Green status requires S-09
 evidence (Phase 3) and is a release gate (seed §2.5). The v1 release-blocking list is decided at G0: OpenAI, Anthropic, Gemini, Ollama, and OpenRouter.
-Accounts per provider remains open.
+Kimi and Z.ai are supported but **not release-blocking** in v1 (CR-001). Accounts per provider remains open.
 
 Status labels: `official` · `tolerated` · `unofficial` · `fragile` · `untested` · `n/a`.
 Compliance is recorded and shown but never blocks a working level (Article IV.3); the owner decides
@@ -79,6 +79,38 @@ Last verified: never live · Prior evidence: 2026-11-30, refreshed 2026-12-01 ·
 | L5 | Fingerprint matching | `fragile` | Gemini CLI source/docs | unknown | Versioned headers. |
 | L6 | Shim over Gemini web | `fragile` | — | — | R14. |
 | L7 | Browser transport | `fragile` | — | — | — |
+
+## Kimi / Moonshot AI
+
+Last verified: never live · Evidence: R03a (2026-12-01) · Release: supported, not release-blocking v1
+
+| Level | Technique | Status | Evidence pointer | Notes |
+| --- | --- | --- | --- | --- |
+| L0 | First-party Kimi Code device flow (`kimi login`) | `official` (first-party only) | R03a; Kimi Code docs | No third-party client registration documented. |
+| L1 | Local credential reuse (`~/.kimi-code/`) | `partial` | R03a | Exact token file not documented; manual capture required. |
+| L2 | Moonshot API key | `official` | R03a; platform.kimi.ai docs | Chat/Responses/Messages endpoints; `.ai` and `.cn` keys are separate. |
+| L3 | `kimi acp` / `kimi -p` / `kimi web` | `tolerated` (documented) | R03a; Kimi Code CLI/ACP docs | ACP v1 stdio; stream-json; local REST/WS bearer. |
+| L4 | Own OAuth client | `unknown` | R03a | No public client registration documented. |
+| L5 | Fingerprint matching | `n/a` | R03a | Do not present. |
+| L6 | Shim over kimi.com | `unknown/unofficial` | R03a; Kimi ToS 3.4(9) | Web surface undocumented; ToS-risky; disclosure if exposed. |
+| L7 | Browser transport | `unknown/unofficial` | R03a | Same. |
+
+## Z.ai / Zhipu GLM
+
+Last verified: never live · Evidence: R03a (2026-12-01) · Release: supported, not release-blocking v1
+
+| Level | Technique | Status | Evidence pointer | Notes |
+| --- | --- | --- | --- | --- |
+| L0 | Official OAuth/device | `unknown` | R03a | No OAuth/device flow documented; keys only. |
+| L1 | Local credential reuse | `not publicly documented` | R03a | Manual capture required. |
+| L2 | GLM API key (Standard/Coding Plan) | `official` | R03a; docs.z.ai | Standard `api.z.ai/api/paas/v4`; Coding Plan Anthropic/OpenAI endpoints; key type determines billing. |
+| L3 | Provider binary | `unknown` | R03a | ZCode is a GUI ADE; no CLI/ACP documented. |
+| L4 | Own OAuth client | `unknown` | R03a | None documented. |
+| L5 | Fingerprint matching | `n/a` | R03a | Do not present. |
+| L6 | Shim over chat.z.ai | `prohibited (ToS)` | R03a; Z.ai ToS | Automated access/third-party software prohibited; do not ship by default. |
+| L7 | Browser transport | `prohibited (ToS)` | R03a; Z.ai ToS | Same. |
+
+**Antigravity (R03a):** connect only via `agy acp`/`agy -p` (L3); extracting OAuth tokens/entitlements for direct third-party use is prohibited by ToS §6. The Gemini API key is a separate product, not an Antigravity entitlement.
 
 ## GitHub Copilot
 

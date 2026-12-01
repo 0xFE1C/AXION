@@ -12,7 +12,7 @@ SPECS = ROOT / ".specs"
 BACKLOG = SPECS / "backlog.json"
 REQUIRED = ["spec.md", "plan.md", "tasks.md", "data-model.md", "contracts/README.md", "quickstart.md", "checklist.md"]
 GATE_STATUS = {"in_progress", "draft", "approved", "not_started", "blocked"}
-TASK_STATUS = {"pending-g4", "pending", "in_progress", "blocked", "done"}
+TASK_STATUS = {"pending-g4", "pending-cr", "pending", "in_progress", "blocked", "done"}
 
 
 def link_errors() -> list[str]:
@@ -40,8 +40,9 @@ def main() -> int:
     milestones = {m["id"] for m in backlog["milestones"]}
     ids = [f["id"] for f in features]
 
-    if ids != [f"{i:03d}" for i in range(1, 24)]:
-        errors.append("feature ids must be exactly 001..023 in order")
+    expected_ids = [f"{i:03d}" for i in range(1, len(features) + 1)]
+    if ids != expected_ids:
+        errors.append("feature ids must be contiguous from 001 in order")
     if len(ids) != len(set(ids)):
         errors.append("duplicate feature id")
     for g in gates.values():

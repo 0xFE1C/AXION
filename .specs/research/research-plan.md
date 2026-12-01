@@ -371,7 +371,8 @@ where the sandbox boundary sits, not for the OS mechanics.
 | 2026-12-01 | Phase 0 execution: parallel research batch for R01–R14 with official-doc verification; test run cancelled by owner (deferred to M0) | Findings written; no test claim |
 | 2026-12-01 | Findings written for R01–R14: R01/R02/R04/R13 covered; R03 partial (documented only, no live token); R05/R06/R07 in progress pending spikes; R08/R09/R10 researched; R11 partial; R12/R14 decided. Provider map and references updated; 8 baseline defects recorded. | [findings index](findings/README.md); [provider map](provider-compliance.md); [references](references.md); R00 §8 |
 | 2026-12-01 | G0 approved: license B, platforms A-019, provider list (OpenAI, Anthropic, Gemini, Ollama, OpenRouter), Anthropic all levels equal, G1 order 001-009 | [G0 report](../quality/g0-report.md); [assumptions](../assumptions.md) A-016/A-024/A-025 |
-| Next | G1 review of specs 001-009; M0 records the test baseline | Pending |
+| 2026-12-01 | CR-001: added feature 024 provider playbooks; R03a researched Kimi/Z.ai/Antigravity. Kimi API+CLI/ACP documented; Z.ai web ToS-prohibited; Antigravity ACP/headless only | [R03a](findings/R03a-kimi-zai-antigravity.md); [playbooks](../plan/providers/README.md) |
+| Next | CR-001 delta review; M0 records the test baseline | Pending |
 
 ## 11. Out of scope
 

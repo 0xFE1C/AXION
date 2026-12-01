@@ -1,15 +1,13 @@
 # Milestone Plan (G4)
 
-Status: **Draft for G4 approval** · Generated from `backlog.json` on 2026-12-01.
-
-Every feature is mapped to one milestone; every task belongs to a feature; dependencies never point to a later milestone.
+Status: **Approved baseline; CR-001 delta pending** · Generated from `backlog.json` on 2026-12-01.
 
 | Milestone | Features | Tasks | REQ | AC | Exit criteria |
 | --- | --- | --- | --- | --- | --- |
 | M0 Foundations | 001, 002, 003 | 15 | 15 | 20 | CI green on 3 OSs; themes switch live; crash-recovery test passes |
 | M1 Chat core | 004, 009 | 10 | 9 | 15 | Chat with three providers; sessions persist across restarts |
 | M2 Agent and tools | 006, 008 | 10 | 9 | 12 | Agent edits a repo with approvals; undo restores state |
-| M3 Connectivity | 005, 007, 021, 022 | 20 | 23 | 33 | Every listed provider has one green level; fallback, diagnostics, manual capture, shim replay demonstrated; MCP tool used |
+| M3 Connectivity | 005, 007, 021, 022, 024 | 26 | 29 | 39 | Every listed provider has one green level; fallback, diagnostics, manual capture, shim replay demonstrated; MCP tool used |
 | M4 Degradation and sandbox | 023 | 5 | 4 | 5 | Network pull mid-turn queues and resolves; escape attempts blocked |
 | M5 Browser | 010 | 5 | 8 | 9 | Agent builds a page, tests five viewports, logs in through a recorded flow |
 | M6 Android | 011 | 5 | 8 | 9 | On a host without virtualization, an app builds, installs, and is tapped by the agent |
@@ -57,6 +55,7 @@ Every feature is mapped to one milestone; every task belongs to a feature; depen
 - **007 Tool registry, MCP, and ACP** — deps: 006, 008; tasks: TASK-007-01, TASK-007-02, TASK-007-03, TASK-007-04, TASK-007-05
 - **021 Connectivity shim** — deps: 004; tasks: TASK-021-01, TASK-021-02, TASK-021-03, TASK-021-04, TASK-021-05
 - **022 Custom adapters** — deps: 004; tasks: TASK-022-01, TASK-022-02, TASK-022-03, TASK-022-04, TASK-022-05
+- **024 Provider connection playbooks** — deps: 005, 021; tasks: TASK-024-01, TASK-024-02, TASK-024-03, TASK-024-04, TASK-024-05, TASK-024-06
 
 ## M4 — Degradation and sandbox
 
@@ -128,4 +127,5 @@ Every feature is mapped to one milestone; every task belongs to a feature; depen
 
 ## Task granularity note
 
-Each feature currently has five phase tasks (contracts/tests, preferred path, fallback, integration, evidence). They are milestone-level umbrellas; the implementing agent splits them into PR-sized tasks while keeping the REQ/AC trace. The verify command is `cargo test --workspace` until the feature test names are added at implementation.
+Each feature has five or six phase tasks; they are milestone-level umbrellas split into PR-sized tasks at implementation while keeping REQ/AC traces.
+

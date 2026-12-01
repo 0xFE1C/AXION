@@ -50,6 +50,9 @@ refactored under ADR-0002, not a justification to skip gates.
 
 **The SDD document set is complete through G4 (2026-12-01). M0 is not started; it begins only on an explicit owner instruction.**
 
+**CR-001 (post-G4):** feature 024 adds per-provider connection playbooks, including Kimi and Z.ai. The baseline gates remain approved; the CR-001 delta review is pending.
+
+
 ## Rules that apply to every document here
 
 - Specs state WHAT and WHY; plans state HOW. A plan never silently changes a spec.

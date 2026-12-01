@@ -101,6 +101,12 @@ Every functional requirement in the SDD. Source: seed section 4.4, refined in ea
 | REQ-023-02 | 023 degradation-continuity | MUST | M4 | AC-023-02 |
 | REQ-023-03 | 023 degradation-continuity | MUST | M4 | AC-023-03 |
 | REQ-023-04 | 023 degradation-continuity | MUST | M4 | AC-023-04 |
+| REQ-024-01 | 024 provider-connection-playbooks | MUST | M3 | AC-024-01 |
+| REQ-024-02 | 024 provider-connection-playbooks | MUST | M3 | AC-024-02 |
+| REQ-024-03 | 024 provider-connection-playbooks | MUST | M3 | AC-024-03 |
+| REQ-024-04 | 024 provider-connection-playbooks | MUST | M3 | AC-024-04 |
+| REQ-024-05 | 024 provider-connection-playbooks | MUST | M3 | AC-024-05 |
+| REQ-024-06 | 024 provider-connection-playbooks | MUST | M3 | AC-024-06 |
 
 ## Non-functional requirements
 
@@ -198,3 +204,7 @@ Every functional requirement in the SDD. Source: seed section 4.4, refined in ea
 | NFR-023-02 | 023 | Retry uses backoff. |
 | NFR-023-03 | 023 | Degradation is visible, never silent. |
 | NFR-023-04 | 023 | Offline tools work without network calls. |
+| NFR-024-01 | 024 | Every playbook is re-verified within 30 days before a release. |
+| NFR-024-02 | 024 | A verification step completes in under 60 seconds or reports a timeout with a next action. |
+| NFR-024-03 | 024 | Playbooks contain no secrets. |
+| NFR-024-04 | 024 | Playbooks are versioned with the capability file. |

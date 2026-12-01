@@ -249,8 +249,9 @@
     }
   ],
   "next_actions": [
-    "M0 awaits explicit owner instruction",
-    "When M0 starts: toolchain pin, CI matrix, test baseline, theme snapshots, crash recovery, spikes S-01/S-07/S-08"
+    "Owner delta review of CR-001 (feature 024)",
+    "Fill Kimi/Z.ai playbooks from R03a",
+    "M0 awaits explicit owner instruction"
   ],
   "features": [
     {
@@ -5324,6 +5325,250 @@
         "Turn queue and degradation policy (ADR-0025)."
       ],
       "verify_cmd": "cargo test --workspace"
+    },
+    {
+      "id": "024",
+      "slug": "provider-connection-playbooks",
+      "title": "Provider connection playbooks",
+      "milestone": "M3",
+      "personas": [
+        "P1",
+        "P2",
+        "P4",
+        "P6"
+      ],
+      "depends_on": [
+        "005",
+        "021"
+      ],
+      "status": "spec-draft-cr",
+      "spec_path": "features/024-provider-connection-playbooks/spec.md",
+      "requirements": [
+        {
+          "id": "REQ-024-01",
+          "priority": "MUST",
+          "statement": "Each supported provider shall have a playbook with products, an L0-L7 matrix, exact steps, credential locations, endpoints/protocols, model IDs, verification, status, disclosure, and sources.",
+          "acceptance": [
+            "AC-024-01"
+          ],
+          "blocked": "If a step is unknown, ship the playbook with the closest working level and an explicit unknown."
+        },
+        {
+          "id": "REQ-024-02",
+          "priority": "MUST",
+          "statement": "Every step shall cite a primary source with an access date; unverifiable steps shall be marked [NEEDS CLARIFICATION], never invented.",
+          "acceptance": [
+            "AC-024-02"
+          ],
+          "blocked": "Mark the step, link the source, and open an issue; never guess."
+        },
+        {
+          "id": "REQ-024-03",
+          "priority": "MUST",
+          "statement": "Kimi shall support the Moonshot API (L2) and Kimi Code CLI/ACP (L3); Kimi web (L6/L7) only where documented and compliant. Z.ai shall support the GLM API (L2); Z.ai web is marked ToS-prohibited and is not shipped by default. Other levels only when documented.",
+          "acceptance": [
+            "AC-024-03"
+          ],
+          "blocked": "If web is blocked, keep the API path; if API is blocked, keep the web path; else manual capture with disclosure."
+        },
+        {
+          "id": "REQ-024-04",
+          "priority": "MUST",
+          "statement": "Each playbook shall include a diagnostics checklist and a verification command or fixture per implemented level; a missing step shall produce a blocked report and the next ladder path.",
+          "acceptance": [
+            "AC-024-04"
+          ],
+          "blocked": "Run diagnostics and move to the next level; show the failing step."
+        },
+        {
+          "id": "REQ-024-05",
+          "priority": "MUST",
+          "statement": "The Connection Center shall render playbook status, last-verified date, instructions card, try-next-level, and wire-it-yourself; Kimi and Z.ai shall be marked supported but not release-blocking in v1.",
+          "acceptance": [
+            "AC-024-05"
+          ],
+          "blocked": "Show the supported status and next action; never hide the provider."
+        },
+        {
+          "id": "REQ-024-06",
+          "priority": "MUST",
+          "statement": "Playbooks shall mark ToS-prohibited levels explicitly and never present them as compliant; Antigravity shall be connected via ACP/headless only, never by token extraction.",
+          "acceptance": [
+            "AC-024-06"
+          ],
+          "blocked": "If a compliant path is unavailable, show the prohibited label and the nearest compliant path; never claim compliance."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-024-01",
+          "text": "Given a supported provider, when the playbook is checked, then it contains products, the L0-L7 table, credential locations, verification, fallback, disclosure, and sources.",
+          "reqs": [
+            "REQ-024-01"
+          ],
+          "verify": "doc test",
+          "kind": "requirement"
+        },
+        {
+          "id": "AC-024-02",
+          "text": "Given Kimi or Z.ai, when the playbook is read, then the API path is documented, the web path is documented or marked unknown/prohibited, and every unknown is marked.",
+          "reqs": [
+            "REQ-024-02",
+            "REQ-024-03"
+          ],
+          "verify": "doc test + review",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-024-03",
+          "text": "Given Moonshot or GLM API credentials in a test fixture, when a stream runs, then normalized events are produced.",
+          "reqs": [
+            "REQ-024-03"
+          ],
+          "verify": "contract fixture",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-024-04",
+          "text": "Given the playbook set, when a secret scan runs, then no credential, cookie, or token value is present.",
+          "reqs": [
+            "REQ-024-01",
+            "REQ-024-02"
+          ],
+          "verify": "secret scan",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-024-05",
+          "text": "Given the release provider list, when rendered, then Kimi and Z.ai are supported but not release-blocking, and the provider map matches.",
+          "reqs": [
+            "REQ-024-05"
+          ],
+          "verify": "doc test + UI test",
+          "kind": "scenario"
+        },
+        {
+          "id": "AC-024-06",
+          "text": "Given Antigravity or Z.ai, when the playbook renders, then prohibited levels are labeled and the compliant path (ACP/API) is shown.",
+          "reqs": [
+            "REQ-024-06"
+          ],
+          "verify": "doc test + review",
+          "kind": "scenario"
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-024-01",
+          "text": "Every playbook is re-verified within 30 days before a release."
+        },
+        {
+          "id": "NFR-024-02",
+          "text": "A verification step completes in under 60 seconds or reports a timeout with a next action."
+        },
+        {
+          "id": "NFR-024-03",
+          "text": "Playbooks contain no secrets."
+        },
+        {
+          "id": "NFR-024-04",
+          "text": "Playbooks are versioned with the capability file."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "TASK-024-01",
+          "phase": "A",
+          "title": "Write the doc test for required playbook sections and the secret scan",
+          "blocked_by": [],
+          "status": "pending-cr",
+          "verify_cmd": "python3 scripts/validate_specs.py",
+          "traces": [
+            "AC-024-01",
+            "AC-024-04"
+          ]
+        },
+        {
+          "id": "TASK-024-02",
+          "phase": "B",
+          "title": "Author playbooks for all supported providers, including Kimi and Z.ai",
+          "blocked_by": [
+            "TASK-024-01"
+          ],
+          "status": "pending-cr",
+          "verify_cmd": "doc test",
+          "traces": [
+            "REQ-024-01",
+            "REQ-024-02",
+            "REQ-024-03",
+            "REQ-024-06",
+            "AC-024-06"
+          ]
+        },
+        {
+          "id": "TASK-024-03",
+          "phase": "B",
+          "title": "Record Moonshot and GLM API fixtures and verification steps",
+          "blocked_by": [
+            "TASK-024-02"
+          ],
+          "status": "pending-cr",
+          "verify_cmd": "fixture replay",
+          "traces": [
+            "REQ-024-03",
+            "AC-024-03"
+          ]
+        },
+        {
+          "id": "TASK-024-04",
+          "phase": "C",
+          "title": "Implement web-path rules and fallbacks for Kimi/Z.ai",
+          "blocked_by": [
+            "TASK-024-02"
+          ],
+          "status": "pending-cr",
+          "verify_cmd": "shim/browser rule tests",
+          "traces": [
+            "REQ-024-03",
+            "REQ-024-04"
+          ]
+        },
+        {
+          "id": "TASK-024-05",
+          "phase": "D",
+          "title": "Render playbooks in the Connection Center",
+          "blocked_by": [
+            "TASK-024-02"
+          ],
+          "status": "pending-cr",
+          "verify_cmd": "UI test",
+          "traces": [
+            "REQ-024-05",
+            "AC-024-05",
+            "AC-024-06"
+          ]
+        },
+        {
+          "id": "TASK-024-06",
+          "phase": "E",
+          "title": "Freshness check and release-list alignment",
+          "blocked_by": [
+            "TASK-024-05"
+          ],
+          "status": "pending-cr",
+          "verify_cmd": "release checklist",
+          "traces": [
+            "AC-024-05"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Kimi Code OAuth token filename inside ~/.kimi-code/.",
+        "Z.ai rate-limit tiers and China-host base URL.",
+        "Antigravity keyring entry naming and token lifetime.",
+        "Token Harbor API details (deferred to G3)."
+      ],
+      "verify_cmd": "python3 scripts/validate_specs.py"
     }
   ],
   "bootstrap_tasks": [
@@ -5470,5 +5715,20 @@
     "report": "quality/g4-report.md",
     "milestones": "plan/milestones.md",
     "tasks": 115
-  }
+  },
+  "change_requests": [
+    {
+      "id": "CR-001",
+      "title": "Provider connection playbooks incl. Kimi and Z.ai",
+      "status": "in_review",
+      "scope": "Adds feature 024; Kimi and Z.ai supported, not release-blocking in v1.",
+      "affects_gates": [
+        "G1",
+        "G2",
+        "G3",
+        "G4"
+      ],
+      "report": "plan/providers/README.md"
+    }
+  ]
 }
