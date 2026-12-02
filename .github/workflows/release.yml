@@ -39,7 +39,7 @@ jobs:
       - name: Run cargo deny and cargo audit
         run: |
           cargo deny check
-          cargo audit
+          cargo audit --db "${RUNNER_TEMP}/cargo-audit-db"
       - name: Run Feature 020 signing, rollback, SBOM, telemetry, and crash tests
         run: cargo test -p axion-services --test release_m11_acceptance
 
