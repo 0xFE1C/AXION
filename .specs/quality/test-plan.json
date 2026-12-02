@@ -1048,60 +1048,60 @@
       "feature": "016",
       "ac": "AC-016-01",
       "tier": "contract",
-      "planned_path": "tests/features/016-office-documents/TST-016-01.rs",
+      "planned_path": "crates/axion-runtime-office/tests/office_m9_acceptance.rs::tst_016_01_surgical_edits_visible_in_preview_and_unmodified_parts_byte_stable",
       "fixture": "round-trip fidelity fixtures",
-      "command": "cargo test --workspace tst_016_01",
-      "status": "planned"
+      "command": "cargo test -p axion-runtime-office --test office_m9_acceptance tst_016_01",
+      "status": "passing"
     },
     {
       "id": "TST-016-02",
       "feature": "016",
       "ac": "AC-016-02",
       "tier": "contract",
-      "planned_path": "tests/features/016-office-documents/TST-016-02.rs",
+      "planned_path": "crates/axion-runtime-office/tests/office_m9_acceptance.rs::tst_016_02_reference_library_round_trip_fixtures_and_license_adr_registry",
       "fixture": "round-trip fidelity fixtures",
-      "command": "cargo test --workspace tst_016_02",
-      "status": "planned"
+      "command": "cargo test -p axion-runtime-office --test office_m9_acceptance tst_016_02",
+      "status": "passing"
     },
     {
       "id": "TST-016-03",
       "feature": "016",
       "ac": "AC-016-03",
       "tier": "integration",
-      "planned_path": "tests/features/016-office-documents/TST-016-03.rs",
+      "planned_path": "crates/axion-runtime-office/tests/office_m9_acceptance.rs::tst_016_03_template_with_styles_and_charts_preserved_on_edit_and_reopen",
       "fixture": "template round-trip",
-      "command": "cargo test --workspace tst_016_03",
-      "status": "planned"
+      "command": "cargo test -p axion-runtime-office --test office_m9_acceptance tst_016_03",
+      "status": "passing"
     },
     {
       "id": "TST-017-01",
       "feature": "017",
       "ac": "AC-017-01",
       "tier": "e2e",
-      "planned_path": "tests/features/017-scientific-writing/TST-017-01.rs",
+      "planned_path": "crates/axion-app/tests/documents_science_m9_e2e_ui.rs::tst_017_01_compiled_paper_and_office_workbench_demo",
       "fixture": "compiled paper demo",
-      "command": "cargo test --workspace tst_017_01",
-      "status": "planned"
+      "command": "cargo test -p axion-app --test documents_science_m9_e2e_ui tst_017_01",
+      "status": "passing"
     },
     {
       "id": "TST-017-02",
       "feature": "017",
       "ac": "AC-017-02",
       "tier": "e2e",
-      "planned_path": "tests/features/017-scientific-writing/TST-017-02.rs",
+      "planned_path": "crates/axion-runtime-office/tests/scientific_m9_acceptance.rs::tst_017_02_missing_tex_falls_back_to_typst_preserving_source_and_documenting_loss",
       "fixture": "compiled paper demo",
-      "command": "cargo test --workspace tst_017_02",
-      "status": "planned"
+      "command": "cargo test -p axion-runtime-office --test scientific_m9_acceptance tst_017_02",
+      "status": "passing"
     },
     {
       "id": "TST-017-03",
       "feature": "017",
       "ac": "AC-017-03",
       "tier": "contract",
-      "planned_path": "tests/features/017-scientific-writing/TST-017-03.rs",
+      "planned_path": "crates/axion-runtime-office/tests/scientific_m9_acceptance.rs::tst_017_03_fifty_citation_paper_resolves_all_and_matches_csl",
       "fixture": "citation fixture",
-      "command": "cargo test --workspace tst_017_03",
-      "status": "planned"
+      "command": "cargo test -p axion-runtime-office --test scientific_m9_acceptance tst_017_03",
+      "status": "passing"
     },
     {
       "id": "TST-018-01",

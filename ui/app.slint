@@ -260,6 +260,10 @@ export component AppWindow inherits Window {
     in-out property <string> wb-emulator-transport-badge: "gRPC";
     in-out property <string> wb-emulator-warning-banner: "";
     in-out property <string> wb-emulator-status-summary: "";
+    in-out property <[string]> wb-dock-artifacts-list: [];
+    in-out property <string> wb-document-critique-summary: "Visual Critique: Ready";
+    in-out property <bool> wb-has-artifact-preview: false;
+    in-out property <string> wb-artifact-preview-caption: "";
     in-out property <bool> wb-degraded-active: false;
     in-out property <string> wb-degraded-what-failed: "";
     in-out property <string> wb-degraded-running-instead: "";
@@ -541,6 +545,10 @@ export component AppWindow inherits Window {
                     emulator-transport-badge: root.wb-emulator-transport-badge;
                     emulator-warning-banner: root.wb-emulator-warning-banner;
                     emulator-status-summary: root.wb-emulator-status-summary;
+                    dock-artifacts-list: root.wb-dock-artifacts-list;
+                    document-critique-summary: root.wb-document-critique-summary;
+                    has-artifact-preview: root.wb-has-artifact-preview;
+                    artifact-preview-caption: root.wb-artifact-preview-caption;
                     emulator-tap(x, y) => { root.workbench-emulator-tap(x, y); }
                     emulator-key(k) => { root.workbench-emulator-key(k); }
                     emulator-hot-reload => { root.workbench-emulator-hot-reload(); }

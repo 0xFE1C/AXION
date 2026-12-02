@@ -95,6 +95,22 @@ Verified from `cargo metadata --format-version 1` against `Cargo.lock` (2026-12-
 | `tree-sitter-rust` | `0.24.2` | `MIT` | https://github.com/tree-sitter/tree-sitter-rust |
 | `tree-sitter-typescript` | `0.23.2` | `MIT` | https://github.com/tree-sitter/tree-sitter-typescript |
 | `ulid` | `1.2.1` | `MIT` | https://github.com/dylanhart/ulid-rs |
+| `biblatex` | `0.12.0` | `MIT OR Apache-2.0` | https://github.com/typst/biblatex |
+| `calamine` | `0.39.0` | `MIT` | https://github.com/tafia/calamine |
+| `lopdf` | `0.47.0` | `MIT` | https://github.com/J-F-Liu/lopdf |
+| `quick-xml` | `0.42.0` | `MIT` | https://github.com/tafia/quick-xml |
+| `rust_xlsxwriter` | `0.105.0` | `MIT OR Apache-2.0` | https://github.com/jmcnamara/rust_xlsxwriter |
+| `zip` | `9.9.0` | `MIT` | https://github.com/zip-rs/zip2 |
+
+### 2.1 Optional External CLI Boundary Tools (Never Statically Linked — ADR-0014 / ADR-0015 / NFR-016-04)
+
+| Tool | Boundary | License | Accepted ADR | Note |
+| --- | --- | --- | --- | --- |
+| LibreOffice (`soffice --headless`) | External CLI subprocess | `MPL-2.0` | `ADR-0014` | Optional recalc/render engine; pure-Rust fallback ships offline |
+| Pandoc | External CLI subprocess | `GPL-2.0-or-later` | `ADR-0014` / `ADR-0015` | Strictly CLI-only; NEVER linked or bundled |
+| Tectonic / System TeX | External CLI subprocess | `MIT` / LPPL | `ADR-0015` | Offline pinned bundle only (`--only-cached`, `--no-shell-escape`) |
+| Typst CLI | External CLI subprocess | `Apache-2.0` | `ADR-0015` | Optional CLI; pure-Rust native compiler ships offline |
+| PDFium / Tesseract OCR | Optional external CLI | `BSD-3-Clause` / `Apache-2.0` | `ADR-0014` | Optional CLI; `lopdf` structural + text-layer fallback ships offline |
 
 ## 3. Transitive Dependency License Summary (654 Resolved External Packages)
 

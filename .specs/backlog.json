@@ -3938,7 +3938,7 @@
         "007",
         "008"
       ],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/016-office-documents/spec.md",
       "requirements": [
         {
@@ -4014,7 +4014,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-016-01, AC-016-02, AC-016-03",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-016-01",
@@ -4029,7 +4029,7 @@
           "blocked_by": [
             "TASK-016-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-016-01",
@@ -4043,7 +4043,7 @@
           "blocked_by": [
             "TASK-016-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-016-01",
@@ -4058,7 +4058,7 @@
             "TASK-016-02",
             "TASK-016-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-016-01",
@@ -4073,7 +4073,7 @@
           "blocked_by": [
             "TASK-016-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-016-01",
@@ -4099,7 +4099,7 @@
       "depends_on": [
         "016"
       ],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/017-scientific-writing/spec.md",
       "requirements": [
         {
@@ -4174,7 +4174,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-017-01, AC-017-02, AC-017-03",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-017-01",
@@ -4189,7 +4189,7 @@
           "blocked_by": [
             "TASK-017-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-017-01",
@@ -4203,7 +4203,7 @@
           "blocked_by": [
             "TASK-017-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-017-01",
@@ -4218,7 +4218,7 @@
             "TASK-017-02",
             "TASK-017-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-017-01",
@@ -4233,7 +4233,7 @@
           "blocked_by": [
             "TASK-017-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-017-01",

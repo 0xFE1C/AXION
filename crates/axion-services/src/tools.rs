@@ -406,7 +406,7 @@ impl NativeToolRegistry {
             NativeToolDescriptor {
                 name: "document_generate".into(),
                 family: ToolFamily::Document,
-                description: "Generate XLSX, PPTX, PDF, or Typst/LaTeX documents.".into(),
+                description: "Generate and surgically edit XLSX, DOCX, PPTX, PDF, or Typst/LaTeX scientific papers.".into(),
                 parameters_schema: json!({
                     "type": "object",
                     "properties": { "format": { "type": "string" } },
@@ -415,8 +415,8 @@ impl NativeToolRegistry {
                 category: ActionCategory::OfficeGenerate,
                 timeout_ms,
                 max_output_bytes,
-                available: false,
-                fallback_reason: Some("Document & scientific writing engines ship in M9 (Features 016/017); fallback: Markdown via fs_write.".into()),
+                available: true,
+                fallback_reason: Some("Fallback: read-only preview + conversion path or Typst offline fallback when TeX/LibreOffice absent.".into()),
             },
             NativeToolDescriptor {
                 name: "skill_invoke".into(),

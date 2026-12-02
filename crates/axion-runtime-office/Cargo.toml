@@ -8,13 +8,21 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+axion-core.workspace = true
 axion-storage.workspace = true
+biblatex = "0.12"
 blake3.workspace = true
+calamine = "0.39"
+image.workspace = true
+lopdf = { version = "0.47", default-features = false }
+quick-xml = "0.42"
 redb.workspace = true
+rust_xlsxwriter = "0.105"
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
+zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [dev-dependencies]
 tempfile.workspace = true
