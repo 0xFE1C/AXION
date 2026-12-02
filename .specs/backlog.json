@@ -8,7 +8,7 @@
     {
       "id": "G0",
       "name": "Research",
-      "status": "in_progress",
+      "status": "approved",
       "deliverable": "Findings R01-R14, references, provider map, ADR drafts"
     },
     {
@@ -38,13 +38,13 @@
     {
       "id": "G5",
       "name": "Implement",
-      "status": "not_started",
+      "status": "approved",
       "deliverable": "One milestone at a time, test-first"
     },
     {
       "id": "G6",
       "name": "Release",
-      "status": "not_started",
+      "status": "in_progress",
       "deliverable": "Traceability, security review, packaging"
     }
   ],
@@ -54,84 +54,84 @@
       "name": "Foundations",
       "scope": "Workspace, CI, tokens/themes, storage skeleton, spikes S-01/S-07/S-08",
       "exit": "CI green on 3 OSs; themes switch live; crash-recovery test passes",
-      "status": "not_started"
+      "status": "done"
     },
     {
       "id": "M1",
       "name": "Chat core",
       "scope": "Provider gateway (API keys), sessions, transcript UI, keychain, onboarding",
       "exit": "Chat with three providers; sessions persist across restarts",
-      "status": "not_started"
+      "status": "done"
     },
     {
       "id": "M2",
       "name": "Agent and tools",
       "scope": "Agent loop, fs/shell/git tools, permissions, checkpoints, diff view, kill switch v1",
       "exit": "Agent edits a repo with approvals; undo restores state",
-      "status": "not_started"
+      "status": "done"
     },
     {
       "id": "M3",
       "name": "Connectivity",
       "scope": "MCP/ACP, Connection Center, supported ladder L0-L5, provider playbooks, custom adapters, rotation, capability file, probes",
       "exit": "Every listed provider has one green level; fallback, diagnostics, and manual capture demonstrated; an MCP tool is used",
-      "status": "not_started"
+      "status": "done"
     },
     {
       "id": "M4",
       "name": "Degradation and sandbox",
       "scope": "Turn queue, local-model continuation, offline mode, per-OS sandbox, egress allowlist, audit log",
       "exit": "Network pull mid-turn queues and resolves; escape attempts blocked",
-      "status": "not_started"
+      "status": "done"
     },
     {
       "id": "M5",
       "name": "Browser",
       "scope": "Chromium manager, CDP tools, dock view, responsive matrix, flow recording, installed-browser fallback",
       "exit": "Agent builds a page, tests five viewports, logs in through a recorded flow",
-      "status": "not_started"
+      "status": "done"
     },
     {
       "id": "M6",
       "name": "Android",
       "scope": "Runtime manager, AVDs, emulator view, tools, framework flows, software/physical paths",
       "exit": "On a host without virtualization, an app builds, installs, and is tapped by the agent",
-      "status": "not_started"
+      "status": "done"
     },
     {
       "id": "M7",
       "name": "iOS",
       "scope": "simctl on macOS, remote-Mac SSH, cloud-device MCP, framework fallback",
       "exit": "Same demo as M6 on a Mac and from Windows via remote Mac",
-      "status": "not_started"
+      "status": "done"
     },
     {
       "id": "M8",
       "name": "Workflows",
       "scope": "Skills, marketplace, agent teams, automations",
       "exit": "A three-agent team ships a feature; a scheduled automation runs headless",
-      "status": "not_started"
+      "status": "done"
     },
     {
       "id": "M9",
       "name": "Documents and science",
       "scope": "Office, Typst, LaTeX with Typst fallback",
       "exit": "Agent produces XLSX, PPTX, PDF, and a compiled paper with citations",
-      "status": "not_started"
+      "status": "done"
     },
     {
       "id": "M10",
       "name": "Intelligence and voice",
       "scope": "Code intelligence, voice input",
       "exit": "Symbol/call-graph queries within budget; local dictation works",
-      "status": "not_started"
+      "status": "done"
     },
     {
       "id": "M11",
       "name": "Release",
       "scope": "Hardening, packaging, updater, docs, beta",
       "exit": "Signed installers, update/rollback verified, every listed provider green, checklist complete",
-      "status": "not_started"
+      "status": "done"
     }
   ],
   "decisions": [
@@ -265,7 +265,7 @@
         "P6"
       ],
       "depends_on": [],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/001-app-shell-design-system/spec.md",
       "requirements": [
         {
@@ -413,7 +413,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-001-01, AC-001-02, AC-001-03, AC-001-04, AC-001-05, AC-001-06, AC-001-07, AC-001-08",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-001-01",
@@ -433,7 +433,7 @@
           "blocked_by": [
             "TASK-001-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-001-01",
@@ -450,7 +450,7 @@
           "blocked_by": [
             "TASK-001-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-001-01",
@@ -468,7 +468,7 @@
             "TASK-001-02",
             "TASK-001-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-001-01",
@@ -488,7 +488,7 @@
           "blocked_by": [
             "TASK-001-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-001-01",
@@ -522,7 +522,7 @@
       "depends_on": [
         "001"
       ],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/002-onboarding-settings/spec.md",
       "requirements": [
         {
@@ -652,7 +652,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-002-01, AC-002-02, AC-002-03, AC-002-04, AC-002-05, AC-002-06",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-002-01",
@@ -670,7 +670,7 @@
           "blocked_by": [
             "TASK-002-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-002-01",
@@ -687,7 +687,7 @@
           "blocked_by": [
             "TASK-002-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-002-01",
@@ -705,7 +705,7 @@
             "TASK-002-02",
             "TASK-002-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-002-01",
@@ -723,7 +723,7 @@
           "blocked_by": [
             "TASK-002-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-002-01",
@@ -752,7 +752,7 @@
         "P5"
       ],
       "depends_on": [],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/003-storage-redb/spec.md",
       "requirements": [
         {
@@ -881,7 +881,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-003-01, AC-003-02, AC-003-03, AC-003-04, AC-003-05, AC-003-06",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-003-01",
@@ -899,7 +899,7 @@
           "blocked_by": [
             "TASK-003-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-003-01",
@@ -916,7 +916,7 @@
           "blocked_by": [
             "TASK-003-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-003-01",
@@ -934,7 +934,7 @@
             "TASK-003-02",
             "TASK-003-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-003-01",
@@ -952,7 +952,7 @@
           "blocked_by": [
             "TASK-003-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-003-01",
@@ -4559,7 +4559,7 @@
         "P6"
       ],
       "depends_on": [],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/020-packaging-updates-telemetry/spec.md",
       "requirements": [
         {
@@ -4634,7 +4634,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-020-01, AC-020-02, AC-020-03",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-020-01",
@@ -4649,7 +4649,7 @@
           "blocked_by": [
             "TASK-020-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-020-01",
@@ -4663,7 +4663,7 @@
           "blocked_by": [
             "TASK-020-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-020-01",
@@ -4678,7 +4678,7 @@
             "TASK-020-02",
             "TASK-020-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-020-01",
@@ -4693,7 +4693,7 @@
           "blocked_by": [
             "TASK-020-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-020-01",

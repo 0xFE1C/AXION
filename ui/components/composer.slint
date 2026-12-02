@@ -382,6 +382,8 @@ export component UnifiedComposer inherits Rectangle {
             send := ActionArea {
                 label: root.streaming ? @tr("Stop generating") : @tr("Send");
                 enabled: root.streaming || root.prompt-text != "";
+                disabled-reason: @tr("Type a message or attach a file before sending.");
+                disabled-next-action: @tr("Focus the composer input box and enter a prompt.");
                 height: root.tool-size;
                 min-width: root.tool-size;
                 border-radius: Theme.radius-md;

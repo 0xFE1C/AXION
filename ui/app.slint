@@ -29,6 +29,14 @@ import {
     ModalGuard,
 } from "components/components.slint";
 
+/// Command Palette action item rendered inside `AppWindow`'s Ctrl/Cmd+K modal (`REQ-001-04`).
+export struct CommandPaletteItemModel {
+    id: string,
+    label: string,
+    category: string,
+    shortcut: string,
+}
+
 export {
     Theme,
     ThemePalette,
@@ -60,6 +68,8 @@ export component ComponentKitShowcase inherits Window {
     in-out property <int> l1-usage: 42;
     in-out property <int> compaction-gen: 3;
     in-out property <bool> compacting: false;
+    out property <string> probe-disabled-reason: disabled-demo.disabled-reason;
+    out property <string> probe-disabled-next-action: disabled-demo.disabled-next-action;
 
     VerticalLayout {
         padding: 20px;
@@ -71,6 +81,14 @@ export component ComponentKitShowcase inherits Window {
                 label: @tr("Launch AXION");
                 variant: "primary";
                 clicked => { root.click-count += 1; }
+            }
+            disabled-demo := AxionButton {
+                label: @tr("Publish Release");
+                variant: "secondary";
+                enabled: false;
+                disabled-reason: @tr("Signing credentials are not configured.");
+                disabled-next-action: @tr("Open Release Settings to configure signing keys or ship UNSIGNED-INTERNAL-ONLY.");
+                clicked => { root.click-count += 100; }
             }
             AxionPill {
                 text: @tr("Build Software");
@@ -194,6 +212,16 @@ export component AppWindow inherits Window {
     private property <string> mission-nav: "automations";
     in-out property <bool> right-pane-open: true;
     in-out property <bool> command-palette-open: false;
+    in-out property <string> command-palette-query: "";
+    in-out property <[CommandPaletteItemModel]> command-palette-items: [
+        { id: "new_session", label: "New Session", category: "Session", shortcut: "Ctrl+N" },
+        { id: "open_settings", label: "Open Settings & Connection Center", category: "Navigation", shortcut: "Ctrl+," },
+        { id: "open_mission_control", label: "Open Mission Control", category: "Navigation", shortcut: "Ctrl+Shift+M" },
+        { id: "toggle_sidebar", label: "Toggle Sidebar", category: "Layout", shortcut: "Ctrl+B" },
+        { id: "toggle_right_dock", label: "Toggle Right Dock", category: "Layout", shortcut: "Ctrl+\\" },
+    ];
+    callback command-palette-query-changed(string);
+    callback command-palette-execute(string);
     in-out property <int> pending-approval-count: 0;
     in-out property <string> user-display-name: "Felix";
     in-out property <string> ui-language: "en";
@@ -349,12 +377,24 @@ export component AppWindow inherits Window {
     shell-shortcuts := FocusScope {
         key-pressed(event) => {
             if root.active-route != "settings" && root.active-route != "onboarding" {
-                if event.modifiers.control && (event.text == "k" || event.text == "K") {
+                if (event.modifiers.control || event.modifiers.meta) && (event.text == "k" || event.text == "K") {
                     root.open-command-palette();
                     return accept;
                 }
-                if !root.command-palette-open && event.modifiers.control && (event.text == "n" || event.text == "N") {
+                if !root.command-palette-open && (event.modifiers.control || event.modifiers.meta) && (event.text == "n" || event.text == "N") {
                     root.start-session();
+                    return accept;
+                }
+                if !root.command-palette-open && (event.modifiers.control || event.modifiers.meta) && (event.text == "b" || event.text == "B") {
+                    root.sidebar-open = !root.sidebar-open;
+                    return accept;
+                }
+                if !root.command-palette-open && (event.modifiers.control || event.modifiers.meta) && event.text == "\\" {
+                    root.right-pane-open = !root.right-pane-open;
+                    return accept;
+                }
+                if !root.command-palette-open && (event.modifiers.control || event.modifiers.meta) && event.text == "," {
+                    root.active-route = "settings";
                     return accept;
                 }
             }
@@ -626,10 +666,70 @@ export component AppWindow inherits Window {
             open: root.command-palette-open;
             title: @tr("Command Palette (Ctrl+K)");
             dismiss => { root.dismiss-command-palette(); }
-            Text {
-                text: @tr("Type a command, workspace file, symbol, skill, or session title...");
-                color: Theme.text-secondary;
-                font-size: 13px;
+
+            Rectangle {
+                height: 36px;
+                border-radius: Theme.radius-md;
+                border-width: 1px;
+                border-color: Theme.border-active;
+                background: Theme.bg-surface-deep;
+
+                TextInput {
+                    x: 10px;
+                    width: parent.width - 20px;
+                    height: 100%;
+                    text <=> root.command-palette-query;
+                    color: Theme.text-primary;
+                    font-family: Theme.font-ui;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                    edited => { root.command-palette-query-changed(self.text); }
+                    accepted => {
+                        if root.command-palette-items.length > 0 {
+                            root.command-palette-execute(root.command-palette-items[0].id);
+                            root.dismiss-command-palette();
+                        }
+                    }
+                }
+            }
+
+            VerticalLayout {
+                spacing: 6px;
+                for item in root.command-palette-items : Rectangle {
+                    height: 34px;
+                    border-radius: Theme.radius-sm;
+                    border-width: 1px;
+                    border-color: row-touch.has-hover ? Theme.border-active : Theme.border-subtle;
+                    background: row-touch.has-hover ? Theme.bg-surface-elevated : Theme.bg-surface-deep;
+
+                    row-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            root.command-palette-execute(item.id);
+                            root.dismiss-command-palette();
+                        }
+                    }
+
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        alignment: space-between;
+                        Text {
+                            text: item.category + " · " + item.label;
+                            color: Theme.text-primary;
+                            font-family: Theme.font-ui;
+                            font-size: 12.5px;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: item.shortcut;
+                            color: Theme.accent-cyan;
+                            font-family: Theme.font-mono;
+                            font-size: 11px;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
             }
         }
     }

@@ -3,13 +3,19 @@ export component ActionArea inherits Rectangle {
     in property <string> label;
     in property <bool> enabled: true;
     in property <bool> actionable: true;
+    in property <string> disabled-reason: "";
+    in property <string> disabled-next-action: "";
     property <bool> can-activate: root.enabled && root.actionable;
     out property <bool> has-hover: touch.has-hover;
     out property <bool> focus-visible: focus.has-focus;
+    out property <bool> show-disabled-hint: !root.enabled && root.disabled-reason != "" && (root.has-hover || root.focus-visible);
     callback clicked();
 
     accessible-role: button;
     accessible-label: root.label;
+    accessible-description: !root.enabled && root.disabled-reason != ""
+        ? (root.disabled-next-action != "" ? root.disabled-reason + " — " + root.disabled-next-action : root.disabled-reason)
+        : "";
     accessible-enabled: root.can-activate;
     accessible-action-default => {
         if root.can-activate { root.clicked(); }
@@ -18,9 +24,9 @@ export component ActionArea inherits Rectangle {
     forward-focus: focus;
 
     focus := FocusScope {
-        enabled: root.can-activate;
+        enabled: root.can-activate || (!root.enabled && root.disabled-reason != "");
         key-pressed(event) => {
-            if event.text == Key.Return || event.text == " " {
+            if root.can-activate && (event.text == Key.Return || event.text == " ") {
                 root.clicked();
                 return accept;
             }
@@ -29,8 +35,10 @@ export component ActionArea inherits Rectangle {
     }
 
     touch := TouchArea {
-        enabled: root.can-activate;
-        mouse-cursor: pointer;
-        clicked => { root.clicked(); }
+        enabled: root.can-activate || (!root.enabled && root.disabled-reason != "");
+        mouse-cursor: root.can-activate ? pointer : default;
+        clicked => {
+            if root.can-activate { root.clicked(); }
+        }
     }
 }

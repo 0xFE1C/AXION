@@ -229,4 +229,94 @@ impl SettingsService {
         store.upsert_provider(&rec)?;
         Ok(result)
     }
+
+    /// Exports non-secret settings JSON, omitting OS-keychain credentials with an explicit
+    /// manifest reason (`REQ-002-04` + §8, `AC-002-04`, `NFR-020-03`).
+    pub fn export_settings_without_secrets(
+        store: &AxionStore,
+    ) -> Result<(SettingsExportBundle, String), ServiceError> {
+        let onboarding = store.get_onboarding_state()?;
+        let providers_raw = store.list_providers()?;
+        let mut providers = Vec::with_capacity(providers_raw.len());
+        let mut omitted = Vec::new();
+        let mut models = Vec::new();
+
+        for p in providers_raw {
+            if p.secret_ref.is_some() {
+                omitted.push(OmittedExportItem {
+                    field: format!("provider.{}.api_key", p.provider_id),
+                    reason: "Secrets stay exclusively in the OS keychain and are excluded from settings exports (REQ-002-04)."
+                        .to_string(),
+                });
+            }
+            let prov_models = store.list_models_by_provider(&p.provider_id)?;
+            for m in prov_models {
+                models.push(ExportedModelEntry {
+                    provider_id: m.provider_id,
+                    model_id: m.model_id,
+                    display_name: m.display_name,
+                    enabled: m.enabled,
+                });
+            }
+            providers.push(RedactedProviderExport {
+                provider_id: p.provider_id,
+                display_name: p.display_name,
+                base_url: p.base_url,
+                enabled: p.enabled,
+                secret_excluded: p.secret_ref.is_some(),
+            });
+        }
+
+        let bundle = SettingsExportBundle {
+            exported_at_ms: now_ms(),
+            ui_language: onboarding
+                .as_ref()
+                .map_or_else(|| "en".to_string(), |o| o.ui_language.clone()),
+            telemetry_enabled: crate::release::TelemetryConfig::default().enabled,
+            providers,
+            models,
+            omitted_items: omitted,
+        };
+        let json = serde_json::to_string_pretty(&bundle).map_err(|e| {
+            ServiceError::Release(crate::release::ReleaseError::Serialization(e.to_string()))
+        })?;
+        Ok((bundle, json))
+    }
+}
+
+/// Redacted provider descriptor included in [`SettingsExportBundle`] (never contains secrets).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct RedactedProviderExport {
+    pub provider_id: String,
+    pub display_name: String,
+    pub base_url: String,
+    pub enabled: bool,
+    pub secret_excluded: bool,
+}
+
+/// Exportable model metadata entry.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ExportedModelEntry {
+    pub provider_id: String,
+    pub model_id: String,
+    pub display_name: String,
+    pub enabled: bool,
+}
+
+/// Explicitly recorded omitted setting (`REQ-002-04` §8).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct OmittedExportItem {
+    pub field: String,
+    pub reason: String,
+}
+
+/// Secret-free exportable settings payload (`REQ-002-04`, `AC-002-04`).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct SettingsExportBundle {
+    pub exported_at_ms: i64,
+    pub ui_language: String,
+    pub telemetry_enabled: bool,
+    pub providers: Vec<RedactedProviderExport>,
+    pub models: Vec<ExportedModelEntry>,
+    pub omitted_items: Vec<OmittedExportItem>,
 }

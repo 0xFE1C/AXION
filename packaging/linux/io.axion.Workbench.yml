@@ -1,0 +1,33 @@
+# AXION Linux Flatpak Manifest (REQ-020-01 / ADR-0017 / A-019)
+app-id: io.axion.Workbench
+runtime: org.freedesktop.Platform
+runtime-version: "24.08"
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: axion-app
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --socket=pulseaudio
+  - --share=network
+  - --talk-name=org.freedesktop.secrets
+  - --filesystem=home:ro
+modules:
+  - name: axion-workbench
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_HOME: /run/build/axion-workbench/cargo
+    build-commands:
+      - cargo build --release --offline -p axion-app
+      - install -Dm755 target/release/axion-app /app/bin/axion-app
+      - install -Dm644 packaging/linux/axion.desktop /app/share/applications/io.axion.Workbench.desktop
+      - install -Dm644 LICENSE /app/share/licenses/io.axion.Workbench/LICENSE
+      - install -Dm644 THIRD_PARTY_NOTICES.md /app/share/licenses/io.axion.Workbench/THIRD_PARTY_NOTICES.md
+    sources:
+      - type: dir
+        path: ../..

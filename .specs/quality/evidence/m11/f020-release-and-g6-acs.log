@@ -1,0 +1,30 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running tests/release_m11_acceptance.rs (target/debug/build/axion-services/09db33ab00e1e7a6/out/release_m11_acceptance-09db33ab00e1e7a6)
+
+running 3 tests
+test tst_020_03_tampered_update_and_revoked_key_refused_preserving_current_version ... ok
+test tst_020_02_verified_update_atomic_rollback_optin_telemetry_and_local_crash_review ... ok
+test tst_020_01_packaging_artifacts_ed25519_signing_sbom_and_unsigned_gate ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Compiling axion-app v1.0.0 (/home/felix/MyProject/AXION/crates/axion-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.46s
+     Running tests/release_g6_shell_onboarding_acs.rs (target/debug/build/axion-app/82804cf60091ebe2/out/release_g6_shell_onboarding_acs-82804cf60091ebe2)
+
+running 12 tests
+test tst_001_07_keyboard_only_traversal_reaches_every_primary_action ... ok
+test tst_001_08_enumerate_every_disabled_control_none_lacks_reason_or_next_action ... ok
+test tst_002_03_runtime_download_shows_metadata_records_consent_and_runs_preflight ... ok
+test tst_002_05_zero_key_onboarding_hardware_check_curated_picker_and_local_turn ... ok
+test tst_002_02_provider_form_live_test_shows_models_actionable_error_or_timeout_retry ... ok
+test tst_002_06_ollama_only_onboarding_reaches_working_local_turn ... ok
+test tst_002_01_onboarding_incomplete_resumes_at_step_and_settings_reruns_from_step_1 ... ok
+test tst_001_03_all_routes_render_shell_topbar_sidebar_canvas_dock_and_status ... ok
+test tst_001_05_disabled_controls_expose_reason_and_next_action ... ok
+test tst_001_04_command_palette_ctrl_k_fuzzy_lists_actions_shortcuts_and_executes ... ok
+test tst_001_01_all_ui_palette_values_use_theme_tokens_zero_hardcoded_hex ... ok
+test tst_002_04_settings_export_secret_scan_clean_and_all_11_locales_pass_qa ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+

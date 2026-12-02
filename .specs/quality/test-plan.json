@@ -8,10 +8,10 @@
       "feature": "001",
       "ac": "AC-001-01",
       "tier": "ui",
-      "planned_path": "tests/features/001-app-shell-design-system/TST-001-01.rs",
+      "planned_path": "crates/axion-app/tests/release_g6_shell_onboarding_acs.rs",
       "fixture": "UI snapshot + keyboard traversal",
       "command": "cargo test --workspace tst_001_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-001-02",
@@ -28,30 +28,30 @@
       "feature": "001",
       "ac": "AC-001-03",
       "tier": "ui",
-      "planned_path": "tests/features/001-app-shell-design-system/TST-001-03.rs",
+      "planned_path": "crates/axion-app/tests/release_g6_shell_onboarding_acs.rs",
       "fixture": "UI snapshot + keyboard traversal",
       "command": "cargo test --workspace tst_001_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-001-04",
       "feature": "001",
       "ac": "AC-001-04",
       "tier": "ui",
-      "planned_path": "tests/features/001-app-shell-design-system/TST-001-04.rs",
+      "planned_path": "crates/axion-app/tests/release_g6_shell_onboarding_acs.rs",
       "fixture": "UI snapshot + keyboard traversal",
       "command": "cargo test --workspace tst_001_04",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-001-05",
       "feature": "001",
       "ac": "AC-001-05",
       "tier": "ui",
-      "planned_path": "tests/features/001-app-shell-design-system/TST-001-05.rs",
+      "planned_path": "crates/axion-app/tests/release_g6_shell_onboarding_acs.rs",
       "fixture": "UI snapshot + keyboard traversal",
       "command": "cargo test --workspace tst_001_05",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-001-06",
@@ -68,80 +68,80 @@
       "feature": "001",
       "ac": "AC-001-07",
       "tier": "integration",
-      "planned_path": "tests/features/001-app-shell-design-system/TST-001-07.rs",
+      "planned_path": "crates/axion-app/tests/release_g6_shell_onboarding_acs.rs",
       "fixture": "automated traversal test",
       "command": "cargo test --workspace tst_001_07",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-001-08",
       "feature": "001",
       "ac": "AC-001-08",
       "tier": "integration",
-      "planned_path": "tests/features/001-app-shell-design-system/TST-001-08.rs",
+      "planned_path": "crates/axion-app/tests/release_g6_shell_onboarding_acs.rs",
       "fixture": "disabled-control audit",
       "command": "cargo test --workspace tst_001_08",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-002-01",
       "feature": "002",
       "ac": "AC-002-01",
       "tier": "e2e",
-      "planned_path": "tests/features/002-onboarding-settings/TST-002-01.rs",
+      "planned_path": "crates/axion-app/tests/release_g6_shell_onboarding_acs.rs",
       "fixture": "onboarding end-to-end test",
       "command": "cargo test --workspace tst_002_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-002-02",
       "feature": "002",
       "ac": "AC-002-02",
       "tier": "e2e",
-      "planned_path": "tests/features/002-onboarding-settings/TST-002-02.rs",
+      "planned_path": "crates/axion-app/tests/release_g6_shell_onboarding_acs.rs",
       "fixture": "onboarding end-to-end test",
       "command": "cargo test --workspace tst_002_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-002-03",
       "feature": "002",
       "ac": "AC-002-03",
       "tier": "e2e",
-      "planned_path": "tests/features/002-onboarding-settings/TST-002-03.rs",
+      "planned_path": "crates/axion-app/tests/release_g6_shell_onboarding_acs.rs",
       "fixture": "onboarding end-to-end test",
       "command": "cargo test --workspace tst_002_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-002-04",
       "feature": "002",
       "ac": "AC-002-04",
       "tier": "e2e",
-      "planned_path": "tests/features/002-onboarding-settings/TST-002-04.rs",
+      "planned_path": "crates/axion-app/tests/release_g6_shell_onboarding_acs.rs",
       "fixture": "onboarding end-to-end test + locale QA matrix",
       "command": "cargo test --workspace tst_002_04",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-002-05",
       "feature": "002",
       "ac": "AC-002-05",
       "tier": "e2e",
-      "planned_path": "tests/features/002-onboarding-settings/TST-002-05.rs",
+      "planned_path": "crates/axion-app/tests/release_g6_shell_onboarding_acs.rs",
       "fixture": "onboarding end-to-end test",
       "command": "cargo test --workspace tst_002_05",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-002-06",
       "feature": "002",
       "ac": "AC-002-06",
       "tier": "e2e",
-      "planned_path": "tests/features/002-onboarding-settings/TST-002-06.rs",
+      "planned_path": "crates/axion-app/tests/release_g6_shell_onboarding_acs.rs",
       "fixture": "onboarding end-to-end",
       "command": "cargo test --workspace tst_002_06",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-003-01",
@@ -1158,30 +1158,30 @@
       "feature": "020",
       "ac": "AC-020-01",
       "tier": "integration",
-      "planned_path": "tests/features/020-packaging-updates-telemetry/TST-020-01.rs",
+      "planned_path": "crates/axion-services/tests/release_m11_acceptance.rs",
       "fixture": "installer + update rollback",
       "command": "cargo test --workspace tst_020_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-020-02",
       "feature": "020",
       "ac": "AC-020-02",
       "tier": "integration",
-      "planned_path": "tests/features/020-packaging-updates-telemetry/TST-020-02.rs",
+      "planned_path": "crates/axion-services/tests/release_m11_acceptance.rs",
       "fixture": "installer + update rollback",
       "command": "cargo test --workspace tst_020_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-020-03",
       "feature": "020",
       "ac": "AC-020-03",
       "tier": "integration",
-      "planned_path": "tests/features/020-packaging-updates-telemetry/TST-020-03.rs",
+      "planned_path": "crates/axion-services/tests/release_m11_acceptance.rs",
       "fixture": "tampered-update test",
       "command": "cargo test --workspace tst_020_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-022-01",

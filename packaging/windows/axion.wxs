@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AXION Windows MSI Installer Descriptor (WiX Toolset v4, REQ-020-01 / ADR-0017) -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="AXION Desktop AI Workbench"
+    Manufacturer="AXION Contributors (Apache-2.0)"
+    Version="0.1.0.0"
+    UpgradeCode="9F6C4B1E-7A2D-4C85-B3E1-28A4F9E60C11"
+    Scope="perUser">
+
+    <MajorUpgrade
+      DowngradeErrorMessage="A newer version of AXION is already installed. Downgrades are blocked by ADR-0017." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="AXION">
+        <Component Id="AxionMainBinary" Guid="A4E21C90-5B3E-4F18-9A12-10C87D44E201">
+          <File Id="AxionAppExe" Source="target/release/axion-app.exe" KeyPath="yes" />
+        </Component>
+        <Component Id="AxionNotices" Guid="B7D32E11-8C4F-4E29-8B23-21D98E55F302">
+          <File Id="LicenseFile" Source="LICENSE" />
+          <File Id="ThirdPartyNoticesFile" Source="THIRD_PARTY_NOTICES.md" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="AXION">
+        <Component Id="ApplicationShortcut" Guid="C8E43F22-9D5A-4F3A-9C34-32E09F66A403">
+          <Shortcut
+            Id="ApplicationStartMenuShortcut"
+            Name="AXION"
+            Description="Local-first Desktop AI Workbench"
+            Target="[INSTALLFOLDER]axion-app.exe"
+            WorkingDirectory="INSTALLFOLDER" />
+          <RemoveFolder Id="CleanUpShortCut" Directory="ApplicationProgramsFolder" On="uninstall" />
+          <RegistryValue Root="HKCU" Key="Software\AXION\Workbench" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="MainApplication" Title="AXION Workbench" Level="1">
+      <ComponentRef Id="AxionMainBinary" />
+      <ComponentRef Id="AxionNotices" />
+      <ComponentRef Id="ApplicationShortcut" />
+    </Feature>
+  </Package>
+</Wix>

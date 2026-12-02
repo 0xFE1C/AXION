@@ -36,7 +36,7 @@ export component AxionButton inherits ActionArea {
                 width: 15px;
                 height: 15px;
                 colorize: variant == "primary" ? Theme.on-accent
-                    : variant == "danger" ? (root.has-hover && root.enabled ? #FFFFFF : Theme.status-danger)
+                    : variant == "danger" ? (root.has-hover && root.enabled ? Theme.on-danger : Theme.status-danger)
                     : Theme.text-primary;
             }
         }
@@ -44,7 +44,7 @@ export component AxionButton inherits ActionArea {
         Text {
             text: root.loading ? @tr("Working...") : root.label;
             color: variant == "primary" ? Theme.on-accent
-                : variant == "danger" ? (root.has-hover && root.enabled ? #FFFFFF : Theme.status-danger)
+                : variant == "danger" ? (root.has-hover && root.enabled ? Theme.on-danger : Theme.status-danger)
                 : variant == "ghost" ? (root.has-hover && root.enabled ? Theme.text-primary : Theme.text-secondary)
                 : Theme.text-primary;
             font-family: Theme.font-ui;

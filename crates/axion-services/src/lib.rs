@@ -24,6 +24,7 @@ pub mod ipc;
 pub mod killswitch;
 pub mod mcp;
 pub mod onboarding;
+pub mod release;
 pub mod sandbox;
 pub mod settings;
 pub mod skills_marketplace;
@@ -118,6 +119,10 @@ pub enum ServiceError {
     /// Propagated local-first voice input error (`Feature 019`).
     #[error(transparent)]
     Voice(#[from] voice::VoiceError),
+
+    /// Propagated packaging, signed update, SBOM, telemetry, or crash reporter error (`Feature 020`).
+    #[error(transparent)]
+    Release(#[from] release::ReleaseError),
 }
 
 impl ServiceError {
@@ -145,6 +150,7 @@ impl ServiceError {
             Self::Desktop(err) => err.code(),
             Self::Office(err) => err.code(),
             Self::Voice(err) => err.code(),
+            Self::Release(err) => err.code(),
         }
     }
 }

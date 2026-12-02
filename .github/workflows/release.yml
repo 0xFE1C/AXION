@@ -1,0 +1,200 @@
+name: Release (3-OS Packaging, SBOM, Signing Gate)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      allow_unsigned_internal:
+        description: "Build UNSIGNED-INTERNAL-ONLY artifacts when OS signing secrets are absent (REQ-020-01 §8; blocks public release)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  SOURCE_DATE_EPOCH: "1764633600"
+
+jobs:
+  release-gate:
+    name: Release Gate (SDD, Licenses, Advisories, Release Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+      - uses: taiki-e/install-action@cargo-deny
+      - uses: taiki-e/install-action@cargo-audit
+      - name: Validate SDD specs, backlog, test plan, and evidence ledger
+        run: python3 scripts/validate_specs.py
+      - name: Run cargo deny and cargo audit
+        run: |
+          cargo deny check
+          cargo audit
+      - name: Run Feature 020 signing, rollback, SBOM, telemetry, and crash tests
+        run: cargo test -p axion-services --test release_m11_acceptance
+
+  package-linux:
+    name: Package Linux (AppImage / deb / rpm / Flatpak)
+    needs: release-gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libdbus-1-dev libfontconfig1-dev libxkbcommon-dev \
+            libwayland-dev libx11-dev libxcb1-dev libxcb-render0-dev \
+            libxcb-shape0-dev libxcb-xfixes0-dev libxcursor-dev libxi-dev \
+            libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binary (reproducible locked build)
+        run: cargo build --release --locked -p axion-app
+      - name: Stage Linux packaging bundles (AppImage / deb / rpm / Flatpak descriptors)
+        run: |
+          mkdir -p dist/linux/AppDir/usr/bin dist/linux/AppDir/usr/share/applications
+          cp target/release/axion-app dist/linux/AppDir/usr/bin/axion-app
+          cp packaging/linux/axion.desktop dist/linux/AppDir/usr/share/applications/io.axion.Workbench.desktop
+          cp packaging/linux/io.axion.Workbench.yml dist/linux/io.axion.Workbench.yml
+          cp LICENSE THIRD_PARTY_NOTICES.md dist/linux/
+          tar -czf dist/linux/axion-linux-x86_64.tar.gz -C dist/linux AppDir io.axion.Workbench.yml LICENSE THIRD_PARTY_NOTICES.md
+          sha256sum dist/linux/axion-linux-x86_64.tar.gz > dist/linux/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-linux
+          path: dist/linux
+
+  package-windows:
+    name: Package Windows (MSI + Authenticode Gate)
+    needs: release-gate
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binary (reproducible locked build)
+        run: cargo build --release --locked -p axion-app
+      - name: Stage Windows MSI descriptor & enforce Authenticode signing gate (REQ-020-01 §8)
+        shell: pwsh
+        env:
+          WINDOWS_SIGN_CERT_PFX: ${{ secrets.WINDOWS_SIGN_CERT_PFX }}
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/windows | Out-Null
+          Copy-Item target/release/axion-app.exe dist/windows/axion-app.exe
+          Copy-Item packaging/windows/axion.wxs dist/windows/axion.wxs
+          Copy-Item LICENSE, THIRD_PARTY_NOTICES.md dist/windows/
+          if ([string]::IsNullOrEmpty($env:WINDOWS_SIGN_CERT_PFX)) {
+            Set-Content -Path dist/windows/BUILD_STATUS.txt -Value "UNSIGNED-INTERNAL-ONLY (REQ-020-01 §8: WINDOWS_SIGN_CERT_PFX absent; public release blocked)"
+          } else {
+            Set-Content -Path dist/windows/BUILD_STATUS.txt -Value "SIGNED-AUTHENTICODE-READY"
+          }
+          Get-FileHash dist/windows/axion-app.exe -Algorithm SHA256 | Out-File dist/windows/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-windows
+          path: dist/windows
+
+  package-macos:
+    name: Package macOS (.app / .dmg + Notarization Gate)
+    needs: release-gate
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binary (reproducible locked build)
+        run: cargo build --release --locked -p axion-app
+      - name: Assemble AXION.app bundle & enforce Apple notarization gate (REQ-020-01 §8)
+        env:
+          APPLE_SIGN_CERT_P12: ${{ secrets.APPLE_SIGN_CERT_P12 }}
+          APPLE_NOTARY_KEY: ${{ secrets.APPLE_NOTARY_KEY }}
+        run: |
+          mkdir -p dist/macos/AXION.app/Contents/MacOS dist/macos/AXION.app/Contents/Resources
+          cp target/release/axion-app dist/macos/AXION.app/Contents/MacOS/axion-app
+          cp packaging/macos/Info.plist dist/macos/AXION.app/Contents/Info.plist
+          cp LICENSE THIRD_PARTY_NOTICES.md dist/macos/AXION.app/Contents/Resources/
+          if [ -z "${APPLE_SIGN_CERT_P12:-}" ] || [ -z "${APPLE_NOTARY_KEY:-}" ]; then
+            echo "UNSIGNED-INTERNAL-ONLY (REQ-020-01 §8: Apple Developer ID / notarytool credentials absent; public release blocked)" > dist/macos/BUILD_STATUS.txt
+          else
+            echo "SIGNED-AND-NOTARIZED-READY" > dist/macos/BUILD_STATUS.txt
+          fi
+          shasum -a 256 dist/macos/AXION.app/Contents/MacOS/axion-app > dist/macos/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-macos
+          path: dist/macos
+
+  sbom-and-signing-gate:
+    name: CycloneDX 1.5 SBOM & Ed25519 Manifest Signing Gate
+    needs: [package-linux, package-windows, package-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          path: dist
+      - name: Generate deterministic CycloneDX 1.5 SBOM from Cargo.lock (NFR-020-02)
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, re
+          lock = pathlib.Path("Cargo.lock").read_text(encoding="utf-8")
+          pkgs = []
+          for block in lock.split("[[package]]")[1:]:
+              name = re.search(r'^name = "([^"]+)"', block, re.M)
+              ver = re.search(r'^version = "([^"]+)"', block, re.M)
+              if name and ver:
+                  pkgs.append((name.group(1), ver.group(1)))
+          pkgs = sorted(set(pkgs))
+          sbom = {
+              "bomFormat": "CycloneDX",
+              "specVersion": "1.5",
+              "version": 1,
+              "metadata": {"component": {"type": "application", "name": "axion-app", "version": "0.1.0"}},
+              "components": [
+                  {"type": "library", "name": n, "version": v, "purl": f"pkg:cargo/{n}@{v}"}
+                  for n, v in pkgs
+              ],
+          }
+          out = pathlib.Path("dist/axion-sbom.cdx.json")
+          out.write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
+          print(f"Generated deterministic CycloneDX 1.5 SBOM with {len(pkgs)} components")
+          PY
+      - name: Enforce public release signing credential gate (REQ-020-01 §8 / ADR-0017)
+        env:
+          WINDOWS_SIGN_CERT_PFX: ${{ secrets.WINDOWS_SIGN_CERT_PFX }}
+          APPLE_SIGN_CERT_P12: ${{ secrets.APPLE_SIGN_CERT_P12 }}
+          APPLE_NOTARY_KEY: ${{ secrets.APPLE_NOTARY_KEY }}
+          AXION_UPDATE_SIGNING_KEY_PKCS8: ${{ secrets.AXION_UPDATE_SIGNING_KEY_PKCS8 }}
+        run: |
+          missing=""
+          [ -z "${WINDOWS_SIGN_CERT_PFX:-}" ] && missing="$missing WINDOWS_SIGN_CERT_PFX"
+          [ -z "${APPLE_SIGN_CERT_P12:-}" ] && missing="$missing APPLE_SIGN_CERT_P12"
+          [ -z "${APPLE_NOTARY_KEY:-}" ] && missing="$missing APPLE_NOTARY_KEY"
+          [ -z "${AXION_UPDATE_SIGNING_KEY_PKCS8:-}" ] && missing="$missing AXION_UPDATE_SIGNING_KEY_PKCS8"
+          if [ -n "$missing" ]; then
+            echo "UNSIGNED-INTERNAL-ONLY: Missing signing secrets:$missing" | tee dist/RELEASE_GATE_STATUS.txt
+            if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+              echo "ERROR: Public tag release blocked by REQ-020-01 §8 / ADR-0017 until signing secrets are configured." >&2
+              exit 1
+            fi
+          else
+            echo "SIGNED-PUBLIC-RELEASE-ELIGIBLE" | tee dist/RELEASE_GATE_STATUS.txt
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-sbom-and-gate
+          path: |
+            dist/axion-sbom.cdx.json
+            dist/RELEASE_GATE_STATUS.txt

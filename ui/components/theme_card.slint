@@ -80,9 +80,9 @@ export component ThemeCard inherits Rectangle {
             }
 
             Rectangle { x: 0px; y: 0px; width: parent.sb-w; height: 100%; background: a.bg-sidebar; }
-            Rectangle { x: parent.body-x; y: 7px; width: 5px; height: 5px; border-radius: 2.5px; background: #EF4444; }
-            Rectangle { x: parent.body-x + 8px; y: 7px; width: 5px; height: 5px; border-radius: 2.5px; background: #F59E0B; }
-            Rectangle { x: parent.body-x + 16px; y: 7px; width: 5px; height: 5px; border-radius: 2.5px; background: #22C55E; }
+            Rectangle { x: parent.body-x; y: 7px; width: 5px; height: 5px; border-radius: 2.5px; background: a.status-danger; }
+            Rectangle { x: parent.body-x + 8px; y: 7px; width: 5px; height: 5px; border-radius: 2.5px; background: a.status-warning; }
+            Rectangle { x: parent.body-x + 16px; y: 7px; width: 5px; height: 5px; border-radius: 2.5px; background: a.status-success; }
 
             // Signature 3-swatch accent pill on top-right of mini preview
             Rectangle { x: parent.width - 30px; y: 7px; width: 6px; height: 6px; border-radius: 3px; background: a.accent-cyan; }
