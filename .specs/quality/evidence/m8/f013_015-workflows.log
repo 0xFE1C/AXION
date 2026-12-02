@@ -1,0 +1,39 @@
+=== M8 Workflows Acceptance Suite (Features 013, 014, 015) ===
+2026-12-02T02:03:21Z
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running tests/workflows_m8_acceptance.rs (target/debug/build/axion-services/2a9aa76f3d5b8cff/out/workflows_m8_acceptance-2a9aa76f3d5b8cff)
+
+running 9 tests
+test tst_014_01_team_definition_validation_patterns_and_fallback_substitution ... ok
+Initialized empty Git repository in /tmp/.tmpbulorn/repo/.git/
+[main (root-commit) c789b2d] initial commit
+ 1 file changed, 2 insertions(+)
+ create mode 100644 README.md
+
+thread 'tst_014_03_live_team_view_budget_cap_stops_team_and_crashing_agent_isolated' (90982) panicked at crates/axion-services/src/team_orchestrator.rs:517:25:
+simulated crash in isolated agent 'crasher'
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test tst_015_01_all_five_triggers_headless_permission_cap_and_revocation ... ok
+test tst_014_03_live_team_view_budget_cap_stops_team_and_crashing_agent_isolated ... ok
+test tst_015_02_durable_history_exponential_retry_backoff_isolation_and_notice_fallback ... ok
+test tst_013_01_valid_skill_loads_on_demand_and_invalid_layout_rejected_with_schema_error ... ok
+test tst_013_02_signed_marketplace_review_offline_cache_and_sandboxed_script_execution ... ok
+test tst_013_03_skill_permission_escalation_denied_and_audited ... ok
+test tst_014_02_parallel_isolated_worktrees_reviewed_merge_conflict_surfacing_and_nongit_fallback ... ok
+test tst_015_03_missed_scheduled_runs_reconciled_on_next_launch ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+   Compiling axion-app v1.0.0 (/home/felix/MyProject/AXION/crates/axion-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.01s
+     Running tests/workflows_m8_e2e_ui.rs (target/debug/build/axion-app/09f34dc81864142d/out/workflows_m8_e2e_ui-09f34dc81864142d)
+
+running 1 test
+Initialized empty Git repository in /tmp/.tmpWWCfLQ/feature-repo/.git/
+[main (root-commit) 78faa46] chore: initial commit
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+test tst_014_04_three_agent_team_ships_feature_with_checkpoints_merge_review_and_headless_automation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+

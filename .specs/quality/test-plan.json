@@ -948,100 +948,100 @@
       "feature": "013",
       "ac": "AC-013-01",
       "tier": "security",
-      "planned_path": "tests/features/013-skills-marketplace/TST-013-01.rs",
+      "planned_path": "crates/axion-services/tests/workflows_m8_acceptance.rs",
       "fixture": "skill load + trust tests",
       "command": "cargo test --workspace tst_013_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-013-02",
       "feature": "013",
       "ac": "AC-013-02",
       "tier": "security",
-      "planned_path": "tests/features/013-skills-marketplace/TST-013-02.rs",
+      "planned_path": "crates/axion-services/tests/workflows_m8_acceptance.rs",
       "fixture": "skill load + trust tests",
       "command": "cargo test --workspace tst_013_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-013-03",
       "feature": "013",
       "ac": "AC-013-03",
       "tier": "integration",
-      "planned_path": "tests/features/013-skills-marketplace/TST-013-03.rs",
+      "planned_path": "crates/axion-services/tests/workflows_m8_acceptance.rs",
       "fixture": "permission-escalation test",
       "command": "cargo test --workspace tst_013_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-014-01",
       "feature": "014",
       "ac": "AC-014-01",
       "tier": "e2e",
-      "planned_path": "tests/features/014-agent-teams/TST-014-01.rs",
+      "planned_path": "crates/axion-services/tests/workflows_m8_acceptance.rs",
       "fixture": "team orchestration demo",
       "command": "cargo test --workspace tst_014_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-014-02",
       "feature": "014",
       "ac": "AC-014-02",
       "tier": "e2e",
-      "planned_path": "tests/features/014-agent-teams/TST-014-02.rs",
+      "planned_path": "crates/axion-services/tests/workflows_m8_acceptance.rs",
       "fixture": "team orchestration demo",
       "command": "cargo test --workspace tst_014_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-014-03",
       "feature": "014",
       "ac": "AC-014-03",
       "tier": "e2e",
-      "planned_path": "tests/features/014-agent-teams/TST-014-03.rs",
+      "planned_path": "crates/axion-services/tests/workflows_m8_acceptance.rs",
       "fixture": "team orchestration demo",
       "command": "cargo test --workspace tst_014_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-014-04",
       "feature": "014",
       "ac": "AC-014-04",
       "tier": "e2e",
-      "planned_path": "tests/features/014-agent-teams/TST-014-04.rs",
+      "planned_path": "crates/axion-app/tests/workflows_m8_e2e_ui.rs",
       "fixture": "three-agent demo",
       "command": "cargo test --workspace tst_014_04",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-015-01",
       "feature": "015",
       "ac": "AC-015-01",
       "tier": "integration",
-      "planned_path": "tests/features/015-automations/TST-015-01.rs",
+      "planned_path": "crates/axion-services/tests/workflows_m8_acceptance.rs",
       "fixture": "headless automation run",
       "command": "cargo test --workspace tst_015_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-015-02",
       "feature": "015",
       "ac": "AC-015-02",
       "tier": "integration",
-      "planned_path": "tests/features/015-automations/TST-015-02.rs",
+      "planned_path": "crates/axion-services/tests/workflows_m8_acceptance.rs",
       "fixture": "headless automation run",
       "command": "cargo test --workspace tst_015_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-015-03",
       "feature": "015",
       "ac": "AC-015-03",
       "tier": "integration",
-      "planned_path": "tests/features/015-automations/TST-015-03.rs",
+      "planned_path": "crates/axion-services/tests/workflows_m8_acceptance.rs",
       "fixture": "missed-run test",
       "command": "cargo test --workspace tst_015_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-016-01",

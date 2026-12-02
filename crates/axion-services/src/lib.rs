@@ -11,6 +11,7 @@
 
 pub mod acp;
 pub mod agent;
+pub mod automation_engine;
 pub mod automations;
 pub mod boot;
 pub mod chat;
@@ -25,6 +26,8 @@ pub mod mcp;
 pub mod onboarding;
 pub mod sandbox;
 pub mod settings;
+pub mod skills_marketplace;
+pub mod team_orchestrator;
 pub mod teams;
 pub mod tools;
 pub mod worktree;
