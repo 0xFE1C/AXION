@@ -4,8 +4,13 @@
 //! - Honest cross-platform iOS virtualization: native `xcrun simctl` on macOS,
 //!   `axion-ios-bridge` and pluggable Cloud Adapters on Windows/Linux (`ADR-006`).
 
+pub mod acceleration;
 pub mod android;
+pub mod avd;
+pub mod device_port;
+pub mod frameworks;
 pub mod ios;
+pub mod sdk_manager;
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;

@@ -253,6 +253,12 @@ export component AppWindow inherits Window {
     in-out property <int> wb-console-error-count: 0;
     in-out property <int> wb-network-error-count: 0;
     in-out property <image> wb-live-viewport-frame;
+    in-out property <bool> wb-emulator-connected: false;
+    in-out property <string> wb-emulator-device-label: "No device connected";
+    in-out property <string> wb-emulator-accel-badge: "Probe pending";
+    in-out property <string> wb-emulator-transport-badge: "gRPC";
+    in-out property <string> wb-emulator-warning-banner: "";
+    in-out property <string> wb-emulator-status-summary: "";
     in-out property <bool> wb-degraded-active: false;
     in-out property <string> wb-degraded-what-failed: "";
     in-out property <string> wb-degraded-running-instead: "";
@@ -307,6 +313,11 @@ export component AppWindow inherits Window {
     callback workbench-browser-refresh();
     callback workbench-browser-takeover();
     callback workbench-browser-run-matrix();
+    callback workbench-emulator-tap(float, float);
+    callback workbench-emulator-key(string);
+    callback workbench-emulator-hot-reload();
+    callback workbench-emulator-pair-wifi-qr();
+    callback workbench-emulator-screenshot();
 
     function start-session() {
         root.active-route = "home";
@@ -522,6 +533,17 @@ export component AppWindow inherits Window {
                     console-error-count: root.wb-console-error-count;
                     network-error-count: root.wb-network-error-count;
                     live-viewport-frame: root.wb-live-viewport-frame;
+                    emulator-connected: root.wb-emulator-connected;
+                    emulator-device-label: root.wb-emulator-device-label;
+                    emulator-accel-badge: root.wb-emulator-accel-badge;
+                    emulator-transport-badge: root.wb-emulator-transport-badge;
+                    emulator-warning-banner: root.wb-emulator-warning-banner;
+                    emulator-status-summary: root.wb-emulator-status-summary;
+                    emulator-tap(x, y) => { root.workbench-emulator-tap(x, y); }
+                    emulator-key(k) => { root.workbench-emulator-key(k); }
+                    emulator-hot-reload => { root.workbench-emulator-hot-reload(); }
+                    emulator-pair-wifi-qr => { root.workbench-emulator-pair-wifi-qr(); }
+                    emulator-screenshot => { root.workbench-emulator-screenshot(); }
                     navigate-browser(u) => { root.workbench-browser-navigate(u); }
                     browser-refresh => { root.workbench-browser-refresh(); }
                     browser-takeover => { root.workbench-browser-takeover(); }

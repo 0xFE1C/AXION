@@ -798,90 +798,90 @@
       "feature": "011",
       "ac": "AC-011-01",
       "tier": "integration",
-      "planned_path": "tests/features/011-android-runtime/TST-011-01.rs",
+      "planned_path": "crates/axion-runtime-mobile/tests/android_runtime_acceptance.rs",
       "fixture": "AVD + physical-device matrix",
       "command": "cargo test --workspace tst_011_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-011-02",
       "feature": "011",
       "ac": "AC-011-02",
       "tier": "integration",
-      "planned_path": "tests/features/011-android-runtime/TST-011-02.rs",
+      "planned_path": "crates/axion-runtime-mobile/tests/android_runtime_acceptance.rs",
       "fixture": "AVD + physical-device matrix",
       "command": "cargo test --workspace tst_011_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-011-03",
       "feature": "011",
       "ac": "AC-011-03",
       "tier": "integration",
-      "planned_path": "tests/features/011-android-runtime/TST-011-03.rs",
+      "planned_path": "crates/axion-runtime-mobile/tests/android_runtime_acceptance.rs",
       "fixture": "AVD + physical-device matrix",
       "command": "cargo test --workspace tst_011_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-011-04",
       "feature": "011",
       "ac": "AC-011-04",
       "tier": "integration",
-      "planned_path": "tests/features/011-android-runtime/TST-011-04.rs",
+      "planned_path": "crates/axion-runtime-mobile/tests/android_runtime_acceptance.rs",
       "fixture": "AVD + physical-device matrix",
       "command": "cargo test --workspace tst_011_04",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-011-05",
       "feature": "011",
       "ac": "AC-011-05",
       "tier": "integration",
-      "planned_path": "tests/features/011-android-runtime/TST-011-05.rs",
+      "planned_path": "crates/axion-runtime-mobile/tests/android_runtime_acceptance.rs",
       "fixture": "AVD + physical-device matrix",
       "command": "cargo test --workspace tst_011_05",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-011-06",
       "feature": "011",
       "ac": "AC-011-06",
       "tier": "integration",
-      "planned_path": "tests/features/011-android-runtime/TST-011-06.rs",
+      "planned_path": "crates/axion-runtime-mobile/tests/android_runtime_acceptance.rs",
       "fixture": "AVD + physical-device matrix",
       "command": "cargo test --workspace tst_011_06",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-011-07",
       "feature": "011",
       "ac": "AC-011-07",
       "tier": "integration",
-      "planned_path": "tests/features/011-android-runtime/TST-011-07.rs",
+      "planned_path": "crates/axion-runtime-mobile/tests/android_runtime_acceptance.rs",
       "fixture": "AVD + physical-device matrix",
       "command": "cargo test --workspace tst_011_07",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-011-08",
       "feature": "011",
       "ac": "AC-011-08",
       "tier": "integration",
-      "planned_path": "tests/features/011-android-runtime/TST-011-08.rs",
+      "planned_path": "crates/axion-runtime-mobile/tests/android_runtime_acceptance.rs",
       "fixture": "AVD + physical-device matrix",
       "command": "cargo test --workspace tst_011_08",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-011-09",
       "feature": "011",
       "ac": "AC-011-09",
       "tier": "e2e",
-      "planned_path": "tests/features/011-android-runtime/TST-011-09.rs",
+      "planned_path": "crates/axion-app/tests/android_runtime_e2e_ui.rs",
       "fixture": "no-virtualization end-to-end",
       "command": "cargo test --workspace tst_011_09",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-012-01",

@@ -188,6 +188,13 @@ export component WorkbenchView inherits Rectangle {
     in-out property <bool> kill-switch-armed: false;
     in-out property <bool> kill-switch-tripped: false;
     in-out property <image> live-viewport-frame;
+    // Android Emulator & Physical Device Dock States (`Feature 011`, `REQ-011-04`, `REQ-011-08`)
+    in-out property <bool> emulator-connected: false;
+    in-out property <string> emulator-device-label: "No device connected";
+    in-out property <string> emulator-accel-badge: "Probe pending";
+    in-out property <string> emulator-transport-badge: "gRPC";
+    in-out property <string> emulator-warning-banner: "";
+    in-out property <string> emulator-status-summary: "";
     in-out property <string> document-critique-summary: "Visual Critique: Ready";
 
     callback compact-now();
@@ -215,6 +222,11 @@ export component WorkbenchView inherits Rectangle {
     callback browser-refresh();
     callback browser-takeover();
     callback browser-run-matrix();
+    callback emulator-tap(float, float);
+    callback emulator-key(string);
+    callback emulator-hot-reload();
+    callback emulator-pair-wifi-qr();
+    callback emulator-screenshot();
     callback trigger-kill-switch();
     callback continue-locally();
     callback retry-queued-turns();
@@ -1689,39 +1701,140 @@ export component WorkbenchView inherits Rectangle {
                     }
 
                     // -------------------------------------------------------------
-                    // Tab 5: Emulator (Android AVD / iOS Stream — `REQ-009-03`)
+                    // Tab 5: Emulator (Android AVD & Physical USB/WiFi Stream — `Feature 011`)
                     // -------------------------------------------------------------
                     if root.active-viewport-tab == "emulator" : VerticalLayout {
-                        padding: 16px;
-                        spacing: 12px;
+                        padding: 14px;
+                        spacing: 10px;
                         vertical-stretch: 1;
 
                         HorizontalLayout {
+                            spacing: 8px;
                             alignment: space-between;
-                            Text {
-                                text: @tr("Android AVD & Cross-Platform iOS Emulator");
-                                color: Theme.text-primary;
-                                font-size: 14px;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                                wrap: word-wrap;
+
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                spacing: 2px;
+                                Text {
+                                    text: @tr("Android Emulator & Device Dock");
+                                    color: Theme.text-primary;
+                                    font-family: Theme.font-ui;
+                                    font-size: 13px;
+                                    font-weight: 650;
+                                    overflow: elide;
+                                }
+                                Text {
+                                    text: root.emulator-device-label;
+                                    color: Theme.text-secondary;
+                                    font-family: Theme.font-mono;
+                                    font-size: 11px;
+                                    overflow: elide;
+                                }
                             }
-                            AxionPill {
-                                height: 30px;
-                                text: @tr("Setup Runtime");
-                                clicked => { root.setup-dock-backend("emulator"); }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: end;
+                                AxionPill {
+                                    height: 28px;
+                                    text: @tr("WiFi QR");
+                                    clicked => { root.emulator-pair-wifi-qr(); }
+                                }
+                                AxionPill {
+                                    height: 28px;
+                                    text: @tr("Setup");
+                                    clicked => { root.setup-dock-backend("emulator"); }
+                                }
+                            }
+                        }
+
+                        // Acceleration mode + stream transport telemetry strip (`REQ-011-02`, `REQ-011-04`)
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+
+                            Rectangle {
+                                height: 22px;
+                                border-radius: Theme.radius-sm;
+                                border-width: 1px;
+                                border-color: Theme.accent-cyan;
+                                background: Theme.tint-cyan;
+                                HorizontalLayout {
+                                    padding-left: 8px;
+                                    padding-right: 8px;
+                                    Text {
+                                        text: root.emulator-accel-badge;
+                                        color: Theme.text-primary;
+                                        font-family: Theme.font-mono;
+                                        font-size: 10px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                height: 22px;
+                                border-radius: Theme.radius-sm;
+                                border-width: 1px;
+                                border-color: Theme.border-subtle;
+                                background: Theme.bg-surface-deep;
+                                HorizontalLayout {
+                                    padding-left: 8px;
+                                    padding-right: 8px;
+                                    Text {
+                                        text: root.emulator-transport-badge;
+                                        color: Theme.text-secondary;
+                                        font-family: Theme.font-mono;
+                                        font-size: 10px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+
+                            if root.emulator-status-summary != "" : Text {
+                                horizontal-stretch: 1;
+                                text: root.emulator-status-summary;
+                                color: Theme.text-secondary;
+                                font-family: Theme.font-mono;
+                                font-size: 10px;
+                                overflow: elide;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        // Honest software-emulation / low-RAM / ADB-poll warning (`REQ-011-02`, `REQ-011-04` §8, `REQ-011-07`)
+                        if root.emulator-warning-banner != "" : Rectangle {
+                            height: emu-warn-col.preferred-height;
+                            border-radius: Theme.radius-sm;
+                            border-width: 1px;
+                            border-color: Theme.status-warning;
+                            background: Theme.tint-warning;
+
+                            emu-warn-col := VerticalLayout {
+                                padding: 8px;
+                                spacing: 2px;
+                                Text {
+                                    text: root.emulator-warning-banner;
+                                    color: Theme.text-primary;
+                                    font-family: Theme.font-ui;
+                                    font-size: 11px;
+                                    font-weight: 500;
+                                    wrap: word-wrap;
+                                }
                             }
                         }
 
                         Rectangle {
                             vertical-stretch: 1;
                             border-radius: Theme.radius-md;
-                            border-width: 1px;
-                            border-color: Theme.border-subtle;
+                            border-width: root.emulator-connected ? 1.5px : 1px;
+                            border-color: root.emulator-connected ? Theme.accent-cyan : Theme.border-subtle;
                             background: Theme.bg-canvas;
                             clip: true;
 
-                            VerticalLayout {
+                            if !root.emulator-connected : VerticalLayout {
                                 padding: 20px;
                                 alignment: center;
                                 spacing: 8px;
@@ -1733,7 +1846,7 @@ export component WorkbenchView inherits Rectangle {
                                     horizontal-alignment: center;
                                 }
                                 Text {
-                                    text: @tr("Android AVD & iOS device streams activate in M6/M7. Click Setup Runtime to inspect prerequisites.");
+                                    text: @tr("Provision standalone Android SDK (no Android Studio) or pair a physical USB/WiFi device via QR.");
                                     color: Theme.text-secondary;
                                     font-size: 12px;
                                     horizontal-alignment: center;
@@ -1746,6 +1859,52 @@ export component WorkbenchView inherits Rectangle {
                                 width: 100%;
                                 height: 100%;
                                 image-fit: contain;
+                            }
+
+                            TouchArea {
+                                enabled: root.emulator-connected;
+                                clicked => {
+                                    root.emulator-tap(self.mouse-x / 1px, self.mouse-y / 1px);
+                                }
+                            }
+                        }
+
+                        // Hardware navigation + framework controls (`REQ-011-04`, `REQ-011-06`)
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: space-between;
+
+                            HorizontalLayout {
+                                spacing: 4px;
+                                AxionPill {
+                                    height: 28px;
+                                    text: @tr("Back");
+                                    clicked => { root.emulator-key("back"); }
+                                }
+                                AxionPill {
+                                    height: 28px;
+                                    text: @tr("Home");
+                                    clicked => { root.emulator-key("home"); }
+                                }
+                                AxionPill {
+                                    height: 28px;
+                                    text: @tr("Rotate");
+                                    clicked => { root.emulator-key("rotate"); }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 4px;
+                                AxionPill {
+                                    height: 28px;
+                                    text: @tr("Hot Reload");
+                                    clicked => { root.emulator-hot-reload(); }
+                                }
+                                AxionPill {
+                                    height: 28px;
+                                    text: @tr("Shot");
+                                    clicked => { root.emulator-screenshot(); }
+                                }
                             }
                         }
                     }

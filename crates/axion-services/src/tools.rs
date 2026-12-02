@@ -385,8 +385,8 @@ impl NativeToolRegistry {
                 category: ActionCategory::MobileRuntime,
                 timeout_ms,
                 max_output_bytes,
-                available: false,
-                fallback_reason: Some("Managed Android runtime ships in M6 (Feature 011); fallback: ADB physical device via shell_exec.".into()),
+                available: true,
+                fallback_reason: Some("Fallback: software AVD (with speed warning) or physical USB/WiFi QR ADB device.".into()),
             },
             NativeToolDescriptor {
                 name: "ios_simulator".into(),

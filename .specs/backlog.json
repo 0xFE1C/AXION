@@ -2896,7 +2896,7 @@
         "008",
         "009"
       ],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/011-android-runtime/spec.md",
       "requirements": [
         {
@@ -3081,7 +3081,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-011-01, AC-011-02, AC-011-03, AC-011-04, AC-011-05, AC-011-06, AC-011-07, AC-011-08, AC-011-09",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-011-01",
@@ -3102,7 +3102,7 @@
           "blocked_by": [
             "TASK-011-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-011-01",
@@ -3122,7 +3122,7 @@
           "blocked_by": [
             "TASK-011-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-011-01",
@@ -3143,7 +3143,7 @@
             "TASK-011-02",
             "TASK-011-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-011-01",
@@ -3164,7 +3164,7 @@
           "blocked_by": [
             "TASK-011-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-011-01",

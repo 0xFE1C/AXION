@@ -27,12 +27,14 @@ pub struct AndroidToolchainStatus {
     pub installed_packages: Vec<String>,
 }
 
-/// Transport backing live frame streaming into Slint `SharedPixelBuffer`.
+/// Transport backing live frame streaming into Slint `SharedPixelBuffer` (`ADR-0012`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AndroidStreamTransport {
     Grpc,
     Scrcpy,
+    /// Boring fallback when gRPC and `scrcpy` streaming are unavailable (`REQ-011-04` §8).
+    AdbScreenshotPoll,
 }
 
 /// Parsed emulator discovery metadata from `pid_<pid>.ini` (`PIT-011`).
@@ -97,65 +99,21 @@ pub enum LogcatLevel {
     F = 6,
 }
 
-/// Probes host hardware virtualization (`KVM` / `HVF` / `WHPX`) with actionable remediation (`PIT-010`).
+/// Probes host hardware virtualization (`KVM` / `HVF` / `WHPX`) with actionable remediation (`PIT-010`,
+/// `REQ-011-02`, fixes Issue `#4` where Windows previously hardcoded `HostHypervisor::Whpx`).
 #[must_use]
 pub fn detect_host_hypervisor() -> (HostHypervisor, Option<String>) {
-    #[cfg(target_os = "linux")]
-    {
-        let kvm = Path::new("/dev/kvm");
-        if kvm.exists() {
-            if std::fs::OpenOptions::new()
-                .read(true)
-                .write(true)
-                .open(kvm)
-                .is_ok()
-            {
-                return (HostHypervisor::Kvm, None);
-            }
-            return (
-                HostHypervisor::Unavailable,
-                Some(
-                    "Linux /dev/kvm exists but lacks user R/W permission. Run: sudo usermod -aG kvm $USER && newgrp kvm"
-                        .to_string(),
-                ),
-            );
-        }
-        (
-            HostHypervisor::Unavailable,
-            Some(
-                "Enable CPU VT-x/AMD-V in BIOS and load kvm_intel/kvm_amd kernel module."
-                    .to_string(),
-            ),
-        )
-    }
-
-    #[cfg(target_os = "macos")]
-    {
-        let ok = std::process::Command::new("sysctl")
-            .args(["-n", "kern.hv_support"])
-            .output()
-            .ok()
-            .is_some_and(|o| String::from_utf8_lossy(&o.stdout).trim() == "1");
-        if ok {
-            (HostHypervisor::Hvf, None)
-        } else {
-            (
-                HostHypervisor::Unavailable,
-                Some(
-                    "macOS Hypervisor.framework (kern.hv_support) is unavailable on this host."
-                        .to_string(),
-                ),
-            )
-        }
-    }
-
-    #[cfg(target_os = "windows")]
-    {
-        (
-            HostHypervisor::Whpx,
-            Some("Ensure Windows Hypervisor Platform (WHPX) or Android Emulator Hypervisor Driver (AEHD) is enabled in Windows Features.".to_string()),
-        )
-    }
+    let report = crate::acceleration::probe_host_acceleration(None);
+    let remediation = if report.remediation_steps.is_empty() {
+        report.software_warning
+    } else {
+        Some(format!(
+            "{} {}",
+            report.reason,
+            report.remediation_steps.join(" ")
+        ))
+    };
+    (report.hypervisor, remediation)
 }
 
 /// Inspects standalone CLI SDK layout under `toolchain_root` (zero Android Studio required).

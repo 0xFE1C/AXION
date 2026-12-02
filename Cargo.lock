@@ -551,12 +551,15 @@ dependencies = [
 name = "axion-runtime-mobile"
 version = "1.0.0"
 dependencies = [
+ "axion-core",
  "axion-storage",
  "dirs",
+ "ring",
  "serde",
  "serde_json",
  "tempfile",
  "thiserror 2.0.21",
+ "tokio",
  "tracing",
 ]
 
