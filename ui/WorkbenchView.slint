@@ -188,7 +188,8 @@ export component WorkbenchView inherits Rectangle {
     in-out property <bool> kill-switch-armed: false;
     in-out property <bool> kill-switch-tripped: false;
     in-out property <image> live-viewport-frame;
-    // Android Emulator & Physical Device Dock States (`Feature 011`, `REQ-011-04`, `REQ-011-08`)
+    // Android Emulator & iOS Simulator Dock States (`Feature 011`, `Feature 012`)
+    in-out property <string> emulator-dock-title: "Android & iOS Simulator Dock";
     in-out property <bool> emulator-connected: false;
     in-out property <string> emulator-device-label: "No device connected";
     in-out property <string> emulator-accel-badge: "Probe pending";
@@ -1716,7 +1717,7 @@ export component WorkbenchView inherits Rectangle {
                                 horizontal-stretch: 1;
                                 spacing: 2px;
                                 Text {
-                                    text: @tr("Android Emulator & Device Dock");
+                                    text: root.emulator-dock-title;
                                     color: Theme.text-primary;
                                     font-family: Theme.font-ui;
                                     font-size: 13px;

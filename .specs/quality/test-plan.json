@@ -888,60 +888,60 @@
       "feature": "012",
       "ac": "AC-012-01",
       "tier": "e2e",
-      "planned_path": "tests/features/012-ios-runtime/TST-012-01.rs",
+      "planned_path": "crates/axion-runtime-mobile/tests/ios_runtime_acceptance.rs",
       "fixture": "simctl + remote-Mac demo",
       "command": "cargo test --workspace tst_012_01",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-012-02",
       "feature": "012",
       "ac": "AC-012-02",
       "tier": "e2e",
-      "planned_path": "tests/features/012-ios-runtime/TST-012-02.rs",
+      "planned_path": "crates/axion-runtime-mobile/tests/ios_runtime_acceptance.rs",
       "fixture": "simctl + remote-Mac demo",
       "command": "cargo test --workspace tst_012_02",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-012-03",
       "feature": "012",
       "ac": "AC-012-03",
       "tier": "e2e",
-      "planned_path": "tests/features/012-ios-runtime/TST-012-03.rs",
+      "planned_path": "crates/axion-runtime-mobile/tests/ios_runtime_acceptance.rs",
       "fixture": "simctl + remote-Mac demo",
       "command": "cargo test --workspace tst_012_03",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-012-04",
       "feature": "012",
       "ac": "AC-012-04",
       "tier": "e2e",
-      "planned_path": "tests/features/012-ios-runtime/TST-012-04.rs",
+      "planned_path": "crates/axion-runtime-mobile/tests/ios_runtime_acceptance.rs",
       "fixture": "simctl + remote-Mac demo",
       "command": "cargo test --workspace tst_012_04",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-012-05",
       "feature": "012",
       "ac": "AC-012-05",
       "tier": "e2e",
-      "planned_path": "tests/features/012-ios-runtime/TST-012-05.rs",
+      "planned_path": "crates/axion-runtime-mobile/tests/ios_runtime_acceptance.rs",
       "fixture": "simctl + remote-Mac demo",
       "command": "cargo test --workspace tst_012_05",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-012-06",
       "feature": "012",
       "ac": "AC-012-06",
       "tier": "e2e",
-      "planned_path": "tests/features/012-ios-runtime/TST-012-06.rs",
+      "planned_path": "crates/axion-app/tests/ios_remote_mac_e2e_ui.rs",
       "fixture": "remote-Mac end-to-end",
       "command": "cargo test --workspace tst_012_06",
-      "status": "planned"
+      "status": "passing"
     },
     {
       "id": "TST-013-01",

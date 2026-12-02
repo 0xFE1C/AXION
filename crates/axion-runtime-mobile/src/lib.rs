@@ -10,6 +10,8 @@ pub mod avd;
 pub mod device_port;
 pub mod frameworks;
 pub mod ios;
+pub mod ios_bridge;
+pub mod ios_runtime;
 pub mod sdk_manager;
 
 use serde::{Deserialize, Serialize};

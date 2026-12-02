@@ -1,0 +1,32 @@
+   Compiling axion-runtime-mobile v1.0.0 (/home/felix/MyProject/AXION/crates/axion-runtime-mobile)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.56s
+     Running tests/ios_cross_platform.rs (target/debug/build/axion-runtime-mobile/8ebc9ccd1ba1d6da/out/ios_cross_platform-8ebc9ccd1ba1d6da)
+
+running 1 test
+test ios_cross_platform_enforces_host_guard_and_supports_remote_bridge_and_cloud_adapters ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/ios_runtime_acceptance.rs (target/debug/build/axion-runtime-mobile/32f65cf4f1d27ab9/out/ios_runtime_acceptance-32f65cf4f1d27ab9)
+
+running 5 tests
+test tst_012_05_missing_xcode_and_unaccepted_license_guide_user_with_zero_apple_binaries ... ok
+test tst_012_03_android_parity_ios_agent_tools_and_closest_simctl_gap_labeling ... ok
+test tst_012_01_macos_xcode_detection_and_full_simctl_lifecycle_and_operations ... ok
+test tst_012_02_simulator_view_frame_render_and_input_injection_with_simctl_fallback ... ok
+test tst_012_04_windows_linux_three_shipped_paths_cloud_mcp_and_quota_handling ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+   Compiling axion-runtime-mobile v1.0.0 (/home/felix/MyProject/AXION/crates/axion-runtime-mobile)
+   Compiling axion-ui v1.0.0 (/home/felix/MyProject/AXION/crates/axion-ui)
+   Compiling axion-services v1.0.0 (/home/felix/MyProject/AXION/crates/axion-services)
+   Compiling axion-app v1.0.0 (/home/felix/MyProject/AXION/crates/axion-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 02s
+     Running tests/ios_remote_mac_e2e_ui.rs (target/debug/build/axion-app/fe3737c7eed4a13a/out/ios_remote_mac_e2e_ui-fe3737c7eed4a13a)
+
+running 1 test
+test tst_012_06_windows_remote_mac_session_boots_simulator_taps_and_renders_dock ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+

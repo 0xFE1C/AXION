@@ -3199,7 +3199,7 @@
         "008",
         "009"
       ],
-      "status": "spec-approved",
+      "status": "done",
       "spec_path": "features/012-ios-runtime/spec.md",
       "requirements": [
         {
@@ -3329,7 +3329,7 @@
           "phase": "A",
           "title": "Write failing acceptance tests for AC-012-01, AC-012-02, AC-012-03, AC-012-04, AC-012-05, AC-012-06",
           "blocked_by": [],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-012-01",
@@ -3347,7 +3347,7 @@
           "blocked_by": [
             "TASK-012-01"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-012-01",
@@ -3364,7 +3364,7 @@
           "blocked_by": [
             "TASK-012-02"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "REQ-012-01",
@@ -3382,7 +3382,7 @@
             "TASK-012-02",
             "TASK-012-03"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo test --workspace",
           "traces": [
             "AC-012-01",
@@ -3400,7 +3400,7 @@
           "blocked_by": [
             "TASK-012-04"
           ],
-          "status": "pending-g4",
+          "status": "done",
           "verify_cmd": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
           "traces": [
             "AC-012-01",

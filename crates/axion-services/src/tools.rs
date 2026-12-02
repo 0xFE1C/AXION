@@ -400,8 +400,8 @@ impl NativeToolRegistry {
                 category: ActionCategory::MobileRuntime,
                 timeout_ms,
                 max_output_bytes,
-                available: false,
-                fallback_reason: Some("iOS Simulator runtime ships in M7 (Feature 012); fallback: remote-Mac SSH or cloud-device MCP.".into()),
+                available: true,
+                fallback_reason: Some("Fallback: remote-Mac SSH bridge, cloud-device MCP, or cross-platform Android/web path.".into()),
             },
             NativeToolDescriptor {
                 name: "document_generate".into(),

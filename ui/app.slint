@@ -253,6 +253,7 @@ export component AppWindow inherits Window {
     in-out property <int> wb-console-error-count: 0;
     in-out property <int> wb-network-error-count: 0;
     in-out property <image> wb-live-viewport-frame;
+    in-out property <string> wb-emulator-dock-title: "Android & iOS Simulator Dock";
     in-out property <bool> wb-emulator-connected: false;
     in-out property <string> wb-emulator-device-label: "No device connected";
     in-out property <string> wb-emulator-accel-badge: "Probe pending";
@@ -533,6 +534,7 @@ export component AppWindow inherits Window {
                     console-error-count: root.wb-console-error-count;
                     network-error-count: root.wb-network-error-count;
                     live-viewport-frame: root.wb-live-viewport-frame;
+                    emulator-dock-title: root.wb-emulator-dock-title;
                     emulator-connected: root.wb-emulator-connected;
                     emulator-device-label: root.wb-emulator-device-label;
                     emulator-accel-badge: root.wb-emulator-accel-badge;
