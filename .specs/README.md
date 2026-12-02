@@ -50,14 +50,10 @@ Spikes → G4 Tasks → G5 per Milestone → G6 Release. See
 | G2 Clarify | **Approved 2026-12-01** | [G2 report](quality/g2-report.md) |
 | G3 Plan | **Approved 2026-12-01** | [G3 report](quality/g3-report.md), [architecture](plan/architecture.md), [data model](plan/data-model.md), [contracts](plan/contracts.md), [ADRs](decisions/README.md), [spikes](plan/spikes/README.md) |
 | G4 Tasks | **Approved 2026-12-01; CR-002/ADR-0026 applied** | [G4 report](quality/g4-report.md), [milestones](plan/milestones.md), [traceability](quality/traceability.md), [M0 tasks](plan/m0-tasks.md) |
-| G5 Implementation | **Not started** — M0 awaits owner instruction (A-041) | [milestones](plan/milestones.md) |
+| G5 Implementation | **Approved 2026-12-02 (M0–M11 complete)** | 23/23 active features DONE (`021` removed), 134/134 ACs passing, 180/180 tests green on 3 OSes (`g5-m0`…`g5-m10` + `g6-release-report.md`) |
+| G6 Release | **Approved 2026-12-02 (Internal RC)** | [G6 Release Report](quality/g6-release-report.md), [Release Checklist](quality/release-checklist.md), CI Run `46886933727` (9/9 green; public signed tag gated on OS certs per `REQ-020-01` §8) |
 
-**Execution kit (2026-12-01):** 134 per-AC planned tests, an append-only evidence ledger, PR-sized M0 tasks, a ready handoff prompt, a feature→code map, a risk register, and a CI contract.
-
-**No production code starts before G3 approval.** The existing code is a baseline to be audited and
-refactored under ADR-0002, not a justification to skip gates.
-
-**The SDD document set is complete through G4 (2026-12-01). M0 is not started; it begins only on an explicit owner instruction.**
+**Release status (2026-12-02):** All 12 milestones (M0–M11) and all 7 gates (G0–G6) are approved in writing. All 23 active features are `DONE` (`021` permanently removed by ADR-0026), **134/134** planned ACs pass, **180/180** workspace tests pass on Linux/macOS/Windows with **0 RustSec CVEs** and **0 `cargo-deny` violations**, and all 8 baseline R00 GitHub issues (`#1`–`#8`) are `CLOSED`. Public signed release tags remain intentionally blocked by `REQ-020-01` §8 until production OS signing certificates are provisioned; internal RC artifacts ship clearly marked `UNSIGNED-INTERNAL-ONLY`.
 
 **CR-002/ADR-0026 approved (2026-12-01):** cookie/localStorage/storageState capture and browser web transport are removed permanently; feature 021 is a tombstone; L6/L7 no longer exist.
 

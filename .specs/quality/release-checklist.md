@@ -1,6 +1,6 @@
 # Release Checklist
 
-Status: **Gate G6 Audited (2026-12-02; awaiting Product Owner written sign-off)** · Seed §2.5, Article VI · Report: [g6-release-report.md](g6-release-report.md)
+Status: **Gate G6 Approved by Product Owner (2026-12-02 — Internal RC; public signed release gated on OS certificates per `REQ-020-01` §8)** · Seed §2.5, Article VI · Report: [g6-release-report.md](g6-release-report.md)
 
 ## Product
 

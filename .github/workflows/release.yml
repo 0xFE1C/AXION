@@ -24,9 +24,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Install Linux native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.100.0"
+      - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@cargo-deny
       - uses: taiki-e/install-action@cargo-audit
       - name: Validate SDD specs, backlog, test plan, and evidence ledger
@@ -59,13 +64,20 @@ jobs:
       - name: Build release binary (reproducible locked build)
         run: cargo build --release --locked -p axion-app
       - name: Stage Linux packaging bundles (AppImage / deb / rpm / Flatpak descriptors)
+        env:
+          AXION_UPDATE_SIGNING_KEY_PKCS8: ${{ secrets.AXION_UPDATE_SIGNING_KEY_PKCS8 }}
         run: |
           mkdir -p dist/linux/AppDir/usr/bin dist/linux/AppDir/usr/share/applications
           cp target/release/axion-app dist/linux/AppDir/usr/bin/axion-app
           cp packaging/linux/axion.desktop dist/linux/AppDir/usr/share/applications/io.axion.Workbench.desktop
           cp packaging/linux/io.axion.Workbench.yml dist/linux/io.axion.Workbench.yml
           cp LICENSE THIRD_PARTY_NOTICES.md dist/linux/
-          tar -czf dist/linux/axion-linux-x86_64.tar.gz -C dist/linux AppDir io.axion.Workbench.yml LICENSE THIRD_PARTY_NOTICES.md
+          if [ -z "${AXION_UPDATE_SIGNING_KEY_PKCS8:-}" ]; then
+            echo "UNSIGNED-INTERNAL-ONLY (REQ-020-01 §8: AXION_UPDATE_SIGNING_KEY_PKCS8 absent; public release blocked)" > dist/linux/BUILD_STATUS.txt
+          else
+            echo "SIGNED-ED25519-READY" > dist/linux/BUILD_STATUS.txt
+          fi
+          tar -czf dist/linux/axion-linux-x86_64.tar.gz -C dist/linux AppDir io.axion.Workbench.yml LICENSE THIRD_PARTY_NOTICES.md BUILD_STATUS.txt
           sha256sum dist/linux/axion-linux-x86_64.tar.gz > dist/linux/SHA256SUMS.txt
       - uses: actions/upload-artifact@v7
         with:

@@ -1,14 +1,13 @@
 # Handoff — Start Here
 
-Status: **SDD complete through G4; M0 ready but not started** (A-041). The repository is
-`https://github.com/0xFE1C/AXION`; the working tree is the source of truth.
+Status: **Gate G6 Approved (2026-12-02) — All 12 Milestones (M0–M11) & 23/23 Active Features DONE** (134/134 ACs passing, 180/180 tests green on 3 OSes, 0 RustSec CVEs, 0 `cargo-deny` violations, 8/8 baseline R00 GitHub issues closed). The repository is `https://github.com/0xFE1C/AXION`; the working tree is the source of truth.
 
-## 1. What is ready
+## 1. Current Release State
 
-- 24 features (021 is a removed tombstone), **100 requirements, 134 ACs, 116 tasks**.
-- 26 ADRs, architecture, data model, contracts, test strategy, threat model, risk register.
-- Per-AC test plan, evidence ledger, M0 PR-sized tasks, provider playbooks.
-- G0–G4 approved; no test baseline yet; M0 starts only on explicit owner approval.
+- **23/23 active features DONE** (`021` is a permanently removed tombstone per `ADR-0026`), **100 requirements, 134/134 ACs passing, 116 tasks DONE**.
+- **All 7 gates (`G0`–`G6`) approved in writing** by the Product Owner ([G6 Release Report](../quality/g6-release-report.md)).
+- **3-OS CI (`ci.yml`)** green across Linux, macOS, and Windows (Run `46886933727`, 9/9 jobs).
+- **Public signed release gate (`REQ-020-01` §8):** Production signing secrets (`WINDOWS_SIGN_CERT_PFX`, `APPLE_SIGN_CERT_P12`, `APPLE_NOTARY_KEY`, `AXION_UPDATE_SIGNING_KEY_PKCS8`) are not yet provisioned; `.github/workflows/release.yml` ships clearly labeled `UNSIGNED-INTERNAL-ONLY` internal RC artifacts + deterministic CycloneDX 1.5 SBOM and blocks public `v*` tag releases until certificates are provisioned.
 
 ## 2. Read order (do not skip)
 

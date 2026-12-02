@@ -1,6 +1,6 @@
 # Gate G6 — Release Readiness & Milestone M11 Exit Report
 
-Status: **Awaiting Written Product Owner Sign-Off (STOPPED at Gate G6)** · Date: 2026-12-02
+Status: **APPROVED by Product Owner (2026-12-02 — Internal RC / `UNSIGNED-INTERNAL-ONLY`; public signed `v0.1.0` tag gated on production OS signing secrets per `REQ-020-01` §8)** · Date: 2026-12-02
 Repository: `https://github.com/0xFE1C/AXION` · Branch: `main`
 Commits: `face150` (M11 implementation + 134/134 ACs) · `377bd88` (TASK-020-01..05 evidence ledger)
 CI Verification: **Run `46886933727` — 9/9 jobs GREEN on first attempt** (`https://github.com/0xFE1C/AXION/actions/runs/46886933727`)
@@ -131,10 +131,7 @@ Issue: Gate G6 Open Decision #14 (distribution channels & certificates in .specs
 
 ---
 
-## 8. Product Owner Sign-Off Requested (Gate G6)
+## 8. Product Owner Sign-Off Record (Gate G6)
 
-We are **STOPPED cleanly at Gate G6** (no public tag created or published). Please respond with your written decision:
-
-1. **`APPROVE G6 (INTERNAL RC)`** — Accept Gate G6 as complete for `UNSIGNED-INTERNAL-ONLY` release candidate distribution (`v0.1.0-rc.1` internal builds only) while signing certificates remain pending.
-2. **`APPROVE G6 + PROVISION CERTS`** — Provision `WINDOWS_SIGN_CERT_PFX`, `APPLE_SIGN_CERT_P12`, `APPLE_NOTARY_KEY`, and `AXION_UPDATE_SIGNING_KEY_PKCS8` in GitHub Actions Secrets to unblock public signed `v0.1.0` tag release via `.github/workflows/release.yml`.
-3. **`HOLD`** — Specify any final changes required before Gate G6 sign-off.
+- **Decision:** **APPROVED** by Product Owner on `2026-12-02` (`Internal RC / UNSIGNED-INTERNAL-ONLY` distribution authorized; public signed `v0.1.0` tag remains gated on provisioning `WINDOWS_SIGN_CERT_PFX`, `APPLE_SIGN_CERT_P12`, `APPLE_NOTARY_KEY`, and `AXION_UPDATE_SIGNING_KEY_PKCS8` in GitHub Actions Secrets per `REQ-020-01` §8 and `ADR-0017`).
+- **Next operational step when ready for public `v0.1.0`:** Provision the 4 production signing secrets in GitHub Actions Secrets and push tag `v0.1.0` to trigger [`.github/workflows/release.yml`](../../.github/workflows/release.yml).

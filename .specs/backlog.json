@@ -44,7 +44,7 @@
     {
       "id": "G6",
       "name": "Release",
-      "status": "in_progress",
+      "status": "approved",
       "deliverable": "Traceability, security review, packaging"
     }
   ],
