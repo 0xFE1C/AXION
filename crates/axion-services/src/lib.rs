@@ -30,6 +30,7 @@ pub mod skills_marketplace;
 pub mod team_orchestrator;
 pub mod teams;
 pub mod tools;
+pub mod voice;
 pub mod worktree;
 
 pub use axion_core::{AppRoute, permissions};
@@ -113,6 +114,10 @@ pub enum ServiceError {
     /// Propagated `axion-runtime-office` error.
     #[error(transparent)]
     Office(#[from] axion_runtime_office::OfficeError),
+
+    /// Propagated local-first voice input error (`Feature 019`).
+    #[error(transparent)]
+    Voice(#[from] voice::VoiceError),
 }
 
 impl ServiceError {
@@ -139,6 +144,7 @@ impl ServiceError {
             Self::Mobile(err) => err.code(),
             Self::Desktop(err) => err.code(),
             Self::Office(err) => err.code(),
+            Self::Voice(err) => err.code(),
         }
     }
 }

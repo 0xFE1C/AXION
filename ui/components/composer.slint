@@ -42,7 +42,10 @@ export component UnifiedComposer inherits Rectangle {
     in-out property <[string]> suggestion-items: [];
     in-out property <string> suggestion-kind: ""; // "" | "mention" | "command"
     in-out property <bool> voice-available: false;
-    in-out property <string> voice-status-reason: "Voice input installs in M10 (keyboard shortcut Alt+V)";
+    in-out property <string> voice-status-reason: "Grant microphone permission to start local voice input (Alt+V)";
+    in-out property <bool> voice-recording: false;
+    in-out property <string> voice-indicator-label: "";
+    in-out property <string> voice-detected-language: "";
     in-out property <bool> drag-drop-active: false;
     in property <bool> compact: false;
     in property <bool> show-workspace: true;
@@ -179,6 +182,55 @@ export component UnifiedComposer inherits Rectangle {
                 has-icon: true;
                 mono: true;
                 clicked => { root.remove-attachment(idx); }
+            }
+        }
+
+        // Always-visible local-first Voice Recording Indicator (`Feature 019`, `NFR-019-01`)
+        if root.voice-recording : Rectangle {
+            border-radius: Theme.radius-sm;
+            border-width: 1px;
+            border-color: Theme.status-danger;
+            background: Theme.tint-danger;
+
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                padding-top: 6px;
+                padding-bottom: 6px;
+                spacing: 8px;
+                alignment: space-between;
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 8px;
+                            height: 8px;
+                            border-radius: 4px;
+                            background: Theme.status-danger;
+                        }
+                    }
+                    Text {
+                        text: root.voice-indicator-label != ""
+                            ? "REC · " + root.voice-indicator-label
+                            : @tr("REC · Local On-Device · Zero Audio Upload");
+                        color: Theme.text-primary;
+                        font-family: Theme.font-mono;
+                        font-size: 11px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                }
+
+                if root.voice-detected-language != "" : Text {
+                    text: root.voice-detected-language;
+                    color: Theme.accent-cyan;
+                    font-family: Theme.font-mono;
+                    font-size: 11px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
             }
         }
 

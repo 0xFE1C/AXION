@@ -230,7 +230,10 @@ export component AppWindow inherits Window {
     in-out property <[string]> wb-suggestions: [];
     in-out property <string> wb-suggestion-kind: "";
     in-out property <bool> wb-voice-available: false;
-    in-out property <string> wb-voice-status: "Voice input installs in M10 (keyboard shortcut Alt+V)";
+    in-out property <string> wb-voice-status: "Grant microphone permission to start local voice input (Alt+V)";
+    in-out property <bool> wb-voice-recording: false;
+    in-out property <string> wb-voice-indicator-label: "";
+    in-out property <string> wb-voice-detected-language: "";
     in-out property <bool> wb-has-approval: false;
     in-out property <string> wb-approval-id: "";
     in-out property <string> wb-approval-title: "";
@@ -516,6 +519,9 @@ export component AppWindow inherits Window {
                     composer-suggestion-kind: root.wb-suggestion-kind;
                     composer-voice-available: root.wb-voice-available;
                     composer-voice-status-reason: root.wb-voice-status;
+                    composer-voice-recording: root.wb-voice-recording;
+                    composer-voice-indicator-label: root.wb-voice-indicator-label;
+                    composer-voice-detected-language: root.wb-voice-detected-language;
                     has-pending-approval: root.wb-has-approval;
                     pending-approval-id: root.wb-approval-id;
                     pending-approval-title: root.wb-approval-title;

@@ -1108,50 +1108,50 @@
       "feature": "018",
       "ac": "AC-018-01",
       "tier": "integration",
-      "planned_path": "tests/features/018-code-intelligence/TST-018-01.rs",
+      "planned_path": "crates/axion-codegraph/tests/codegraph_m10_acceptance.rs::tst_018_01_bounded_three_layer_cpg_lsp_consent_and_stale_edge_pruning",
       "fixture": "symbol/call-graph queries",
-      "command": "cargo test --workspace tst_018_01",
-      "status": "planned"
+      "command": "cargo test -p axion-codegraph --test codegraph_m10_acceptance tst_018_01",
+      "status": "passing"
     },
     {
       "id": "TST-018-02",
       "feature": "018",
       "ac": "AC-018-02",
       "tier": "integration",
-      "planned_path": "tests/features/018-code-intelligence/TST-018-02.rs",
+      "planned_path": "crates/axion-codegraph/tests/codegraph_m10_acceptance.rs::tst_018_02_incremental_update_under_1s_corruption_recovery_and_background_fallback",
       "fixture": "symbol/call-graph queries",
-      "command": "cargo test --workspace tst_018_02",
-      "status": "planned"
+      "command": "cargo test -p axion-codegraph --test codegraph_m10_acceptance tst_018_02",
+      "status": "passing"
     },
     {
       "id": "TST-018-03",
       "feature": "018",
       "ac": "AC-018-03",
       "tier": "contract",
-      "planned_path": "tests/features/018-code-intelligence/TST-018-03.rs",
+      "planned_path": "crates/axion-codegraph/tests/codegraph_m10_acceptance.rs::tst_018_03_one_million_line_scale_fixture_queries_within_budget",
       "fixture": "scale fixture",
-      "command": "cargo test --workspace tst_018_03",
-      "status": "planned"
+      "command": "cargo test -p axion-codegraph --test codegraph_m10_acceptance tst_018_03",
+      "status": "passing"
     },
     {
       "id": "TST-019-01",
       "feature": "019",
       "ac": "AC-019-01",
       "tier": "integration",
-      "planned_path": "tests/features/019-voice-input/TST-019-01.rs",
+      "planned_path": "crates/axion-app/tests/intelligence_voice_m10_e2e_ui.rs::tst_019_01_local_dictation_indonesian_autodetect_indicator_and_codegraph_ui",
       "fixture": "local dictation test",
-      "command": "cargo test --workspace tst_019_01",
-      "status": "planned"
+      "command": "cargo test -p axion-app --test intelligence_voice_m10_e2e_ui tst_019_01",
+      "status": "passing"
     },
     {
       "id": "TST-019-02",
       "feature": "019",
       "ac": "AC-019-02",
       "tier": "integration",
-      "planned_path": "tests/features/019-voice-input/TST-019-02.rs",
+      "planned_path": "crates/axion-services/tests/voice_m10_acceptance.rs::tst_019_02_default_dictation_network_audit_zero_audio_upload_and_fallbacks",
       "fixture": "network audit",
-      "command": "cargo test --workspace tst_019_02",
-      "status": "planned"
+      "command": "cargo test -p axion-services --test voice_m10_acceptance tst_019_02",
+      "status": "passing"
     },
     {
       "id": "TST-020-01",

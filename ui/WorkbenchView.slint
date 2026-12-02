@@ -140,7 +140,10 @@ export component WorkbenchView inherits Rectangle {
     in-out property <[string]> composer-suggestions: [];
     in-out property <string> composer-suggestion-kind: "";
     in-out property <bool> composer-voice-available: false;
-    in-out property <string> composer-voice-status-reason: "Voice input installs in M10 (keyboard shortcut Alt+V)";
+    in-out property <string> composer-voice-status-reason: "Grant microphone permission to start local voice input (Alt+V)";
+    in-out property <bool> composer-voice-recording: false;
+    in-out property <string> composer-voice-indicator-label: "";
+    in-out property <string> composer-voice-detected-language: "";
     in-out property <bool> composer-drag-drop-active: false;
 
     // Dock data summaries & empty-state flags (`REQ-009-03`)
@@ -1174,6 +1177,9 @@ export component WorkbenchView inherits Rectangle {
                         suggestion-kind: root.composer-suggestion-kind;
                         voice-available: root.composer-voice-available;
                         voice-status-reason: root.composer-voice-status-reason;
+                        voice-recording: root.composer-voice-recording;
+                        voice-indicator-label: root.composer-voice-indicator-label;
+                        voice-detected-language: root.composer-voice-detected-language;
                         drag-drop-active: root.composer-drag-drop-active;
                         streaming: root.streaming;
                         attached-context-pill: root.picked-source-badge;

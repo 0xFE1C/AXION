@@ -1,0 +1,48 @@
+=== M10 Code Intelligence & Voice Input Acceptance Suite (Features 018, 019) ===
+2026-12-02T12:08:37Z
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running unittests src/lib.rs (target/debug/build/axion-codegraph/f5162ada6febb4fc/out/axion_codegraph-f5162ada6febb4fc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/codegraph_engine.rs (target/debug/build/axion-codegraph/f4d697b38b98aee3/out/codegraph_engine-f4d697b38b98aee3)
+
+running 1 test
+test codegraph_indexes_incrementally_slices_tokens_and_computes_blast_radius ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/codegraph_m10_acceptance.rs (target/debug/build/axion-codegraph/e109f5db38c5f83a/out/codegraph_m10_acceptance-e109f5db38c5f83a)
+
+running 3 tests
+test tst_018_01_bounded_three_layer_cpg_lsp_consent_and_stale_edge_pruning ... ok
+test tst_018_02_incremental_update_under_1s_corruption_recovery_and_background_fallback ... ok
+test tst_018_03_one_million_line_scale_fixture_queries_within_budget ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+
+   Doc-tests axion_codegraph
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running tests/voice_m10_acceptance.rs (target/debug/build/axion-services/acd26f814b535aae/out/voice_m10_acceptance-acd26f814b535aae)
+
+running 1 test
+test tst_019_02_default_dictation_network_audit_zero_audio_upload_and_fallbacks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling axion-app v1.0.0 (/home/felix/MyProject/AXION/crates/axion-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.45s
+     Running tests/intelligence_voice_m10_e2e_ui.rs (target/debug/build/axion-app/7ddbea08acc57072/out/intelligence_voice_m10_e2e_ui-7ddbea08acc57072)
+
+running 1 test
+test tst_019_01_local_dictation_indonesian_autodetect_indicator_and_codegraph_ui ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
