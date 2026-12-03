@@ -5,12 +5,13 @@
 //! Downgrade / Offline / Disk-Full Refusal with Manual Fallback (`AC-020-03`).
 
 use axion_services::release::{
-    ArtifactSignatureState, LocalCrashReporter, ReleaseArtifactTarget, ReleaseError,
-    SignedManifestUpdater, SigningCredentials, TelemetryClient, TelemetryEvent,
-    UNSIGNED_INTERNAL_LABEL, UpdateChannelPort, UpdateInstallRequest, UpdateJournalPhase,
-    UpdateJournalRecord, UpdateOutcome, UpdatePreconditions, apply_update_with_fallback,
-    build_release_bundle, generate_cyclonedx_sbom_from_cargo_lock, generate_ed25519_keypair,
-    sha256_hex, sign_release_manifest, verify_release_manifest,
+    ArtifactSignatureState, LocalCrashReporter, PRODUCTION_UPDATE_KEY_ID,
+    PRODUCTION_UPDATE_PUBLIC_KEY_HEX, ReleaseArtifactTarget, ReleaseError, SignedManifestUpdater,
+    SigningCredentials, TelemetryClient, TelemetryEvent, UNSIGNED_INTERNAL_LABEL,
+    UpdateChannelPort, UpdateInstallRequest, UpdateJournalPhase, UpdateJournalRecord,
+    UpdateOutcome, UpdatePreconditions, apply_update_with_fallback, build_release_bundle,
+    generate_cyclonedx_sbom_from_cargo_lock, generate_ed25519_keypair, sha256_hex,
+    sign_release_manifest, verify_release_manifest,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -529,5 +530,112 @@ fn tst_020_03_tampered_update_and_revoked_key_refused_preserving_current_version
     ));
     assert_eq!(fs::read(install_dir.join(bin_name))?, current_bytes);
 
+    Ok(())
+}
+
+fn decode_pem_spki_last_32(pem: &str) -> Vec<u8> {
+    let b64: String = pem
+        .lines()
+        .filter(|line| !line.starts_with("-----"))
+        .map(str::trim)
+        .collect();
+    let mut table = [255u8; 256];
+    for (idx, ch) in b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+        .iter()
+        .enumerate()
+    {
+        table[usize::from(*ch)] = idx as u8;
+    }
+    let mut out = Vec::with_capacity((b64.len() / 4) * 3);
+    let bytes = b64.as_bytes();
+    for chunk in bytes.as_chunks::<4>().0 {
+        let a = u32::from(table[usize::from(chunk[0])]);
+        let b = u32::from(table[usize::from(chunk[1])]);
+        let c = if chunk[2] == b'=' {
+            0
+        } else {
+            u32::from(table[usize::from(chunk[2])])
+        };
+        let d = if chunk[3] == b'=' {
+            0
+        } else {
+            u32::from(table[usize::from(chunk[3])])
+        };
+        let word = (a << 18) | (b << 12) | (c << 6) | d;
+        out.push(((word >> 16) & 0xff) as u8);
+        if chunk[2] != b'=' {
+            out.push(((word >> 8) & 0xff) as u8);
+        }
+        if chunk[3] != b'=' {
+            out.push((word & 0xff) as u8);
+        }
+    }
+    out[out.len() - 32..].to_vec()
+}
+
+fn hex_lower(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+#[test]
+fn tst_020_04_production_pinned_ed25519_key_matches_packaging_pem_and_rejects_untrusted()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = repo_root();
+    let keys_dir = root.join("packaging/keys");
+    let pub_pem = fs::read_to_string(keys_dir.join("axion-release-2026-v1.pub.pem"))?;
+
+    // Ensure no private key material exists anywhere inside packaging/.
+    fn assert_no_private_keys_under(dir: &Path) -> std::io::Result<()> {
+        for entry in fs::read_dir(dir)? {
+            let entry = entry?;
+            let path = entry.path();
+            if path.is_dir() {
+                assert_no_private_keys_under(&path)?;
+            } else if let Ok(text) = fs::read_to_string(&path) {
+                assert!(
+                    !text.contains("BEGIN PRIVATE KEY")
+                        && !text.contains("BEGIN ENCRYPTED PRIVATE KEY"),
+                    "private key header forbidden in repository file: {}",
+                    path.display()
+                );
+            }
+        }
+        Ok(())
+    }
+    assert_no_private_keys_under(&root.join("packaging"))?;
+
+    let updater = SignedManifestUpdater::production_default()?;
+    let pinned_bytes = updater
+        .pinned_public_keys
+        .get(PRODUCTION_UPDATE_KEY_ID)
+        .ok_or("missing pinned production key")?;
+    assert_eq!(pinned_bytes.len(), 32);
+    assert_eq!(hex_lower(pinned_bytes), PRODUCTION_UPDATE_PUBLIC_KEY_HEX);
+
+    let pem_raw_32 = decode_pem_spki_last_32(&pub_pem);
+    assert_eq!(pem_raw_32, *pinned_bytes);
+
+    // An unrelated ephemeral key claiming PRODUCTION_UPDATE_KEY_ID must be rejected.
+    let rogue_key = generate_ed25519_keypair(PRODUCTION_UPDATE_KEY_ID)?;
+    let rogue_creds = SigningCredentials {
+        windows_authenticode_thumbprint: Some("AUTH".to_string()),
+        apple_notarization_ticket: Some("NOTARY".to_string()),
+        update_manifest_keypair: Some(rogue_key),
+    };
+    let payloads = sample_target_payloads("0.2.0");
+    let rogue_bundle = build_release_bundle(
+        &root,
+        "0.2.0",
+        "2026-12-03T00:00:00Z",
+        &payloads,
+        &rogue_creds,
+    )?;
+    let err = verify_release_manifest(
+        &rogue_bundle.manifest,
+        &updater.pinned_public_keys,
+        &updater.revoked_key_ids,
+        "0.1.0",
+    );
+    assert!(matches!(err, Err(ReleaseError::SignatureInvalid(_))));
     Ok(())
 }

@@ -96,19 +96,22 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build release binary (reproducible locked build)
         run: cargo build --release --locked -p axion-app
-      - name: Stage Windows MSI descriptor & enforce Authenticode signing gate (REQ-020-01 §8)
+      - name: Stage Windows MSI descriptor & enforce Authenticode / SignPath OSS signing gate (REQ-020-01 §8)
         shell: pwsh
         env:
           WINDOWS_SIGN_CERT_PFX: ${{ secrets.WINDOWS_SIGN_CERT_PFX }}
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
         run: |
           New-Item -ItemType Directory -Force -Path dist/windows | Out-Null
           Copy-Item target/release/axion-app.exe dist/windows/axion-app.exe
           Copy-Item packaging/windows/axion.wxs dist/windows/axion.wxs
           Copy-Item LICENSE, THIRD_PARTY_NOTICES.md dist/windows/
-          if ([string]::IsNullOrEmpty($env:WINDOWS_SIGN_CERT_PFX)) {
-            Set-Content -Path dist/windows/BUILD_STATUS.txt -Value "UNSIGNED-INTERNAL-ONLY (REQ-020-01 §8: WINDOWS_SIGN_CERT_PFX absent; public release blocked)"
-          } else {
+          if (-not [string]::IsNullOrEmpty($env:SIGNPATH_API_TOKEN)) {
+            Set-Content -Path dist/windows/BUILD_STATUS.txt -Value "SIGNED-SIGNPATH-OSS-READY (docs/CODE_SIGNING_POLICY.md; enable signpath/github-action-submit-signing-request after project approval)"
+          } elseif (-not [string]::IsNullOrEmpty($env:WINDOWS_SIGN_CERT_PFX)) {
             Set-Content -Path dist/windows/BUILD_STATUS.txt -Value "SIGNED-AUTHENTICODE-READY"
+          } else {
+            Set-Content -Path dist/windows/BUILD_STATUS.txt -Value "UNSIGNED-INTERNAL-ONLY (REQ-020-01 §8: SIGNPATH_API_TOKEN and WINDOWS_SIGN_CERT_PFX absent; public release blocked)"
           }
           Get-FileHash dist/windows/axion-app.exe -Algorithm SHA256 | Out-File dist/windows/SHA256SUMS.txt
       - uses: actions/upload-artifact@v7
@@ -183,15 +186,53 @@ jobs:
           out.write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
           print(f"Generated deterministic CycloneDX 1.5 SBOM with {len(pkgs)} components")
           PY
+      - name: Sign canonical release manifest with Ed25519 (ADR-0017) & verify against pinned public key
+        env:
+          AXION_UPDATE_SIGNING_KEY_PKCS8: ${{ secrets.AXION_UPDATE_SIGNING_KEY_PKCS8 }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          sbom_bytes = pathlib.Path("dist/axion-sbom.cdx.json").read_bytes()
+          sbom_sha = hashlib.sha256(sbom_bytes).hexdigest()
+          manifest = {
+              "schema_version": 1,
+              "app_version": "0.1.0",
+              "key_id": "axion-release-2026-v1",
+              "sbom_sha256_hex": sbom_sha,
+              "manual_download_url": "https://github.com/0xFE1C/AXION/releases",
+          }
+          pathlib.Path("dist/release-manifest.json").write_text(
+              json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n",
+              encoding="utf-8",
+          )
+          PY
+          if [ -n "${AXION_UPDATE_SIGNING_KEY_PKCS8:-}" ]; then
+            KEY_DER="${RUNNER_TEMP}/axion-update.pkcs8.der"
+            KEY_PEM="${RUNNER_TEMP}/axion-update.pkcs8.pem"
+            trap 'rm -f "$KEY_DER" "$KEY_PEM"' EXIT
+            printf '%s' "$AXION_UPDATE_SIGNING_KEY_PKCS8" | base64 -d > "$KEY_DER"
+            chmod 600 "$KEY_DER"
+            openssl pkcs8 -inform DER -nocrypt -in "$KEY_DER" -out "$KEY_PEM"
+            chmod 600 "$KEY_PEM"
+            openssl pkeyutl -sign -rawin -inkey "$KEY_PEM" -in dist/release-manifest.json -out dist/release-manifest.json.sig
+            openssl pkeyutl -verify -pubin -inkey packaging/keys/axion-release-2026-v1.pub.pem -rawin -in dist/release-manifest.json -sigfile dist/release-manifest.json.sig
+            echo "Verified Ed25519 signature against packaging/keys/axion-release-2026-v1.pub.pem"
+          else
+            echo "UNSIGNED-INTERNAL-ONLY (AXION_UPDATE_SIGNING_KEY_PKCS8 absent)" > dist/release-manifest.json.sig
+          fi
       - name: Enforce public release signing credential gate (REQ-020-01 §8 / ADR-0017)
         env:
           WINDOWS_SIGN_CERT_PFX: ${{ secrets.WINDOWS_SIGN_CERT_PFX }}
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
           APPLE_SIGN_CERT_P12: ${{ secrets.APPLE_SIGN_CERT_P12 }}
           APPLE_NOTARY_KEY: ${{ secrets.APPLE_NOTARY_KEY }}
           AXION_UPDATE_SIGNING_KEY_PKCS8: ${{ secrets.AXION_UPDATE_SIGNING_KEY_PKCS8 }}
         run: |
           missing=""
-          [ -z "${WINDOWS_SIGN_CERT_PFX:-}" ] && missing="$missing WINDOWS_SIGN_CERT_PFX"
+          if [ -z "${WINDOWS_SIGN_CERT_PFX:-}" ] && [ -z "${SIGNPATH_API_TOKEN:-}" ]; then
+            missing="$missing WINDOWS_SIGN_CERT_PFX_OR_SIGNPATH_API_TOKEN"
+          fi
           [ -z "${APPLE_SIGN_CERT_P12:-}" ] && missing="$missing APPLE_SIGN_CERT_P12"
           [ -z "${APPLE_NOTARY_KEY:-}" ] && missing="$missing APPLE_NOTARY_KEY"
           [ -z "${AXION_UPDATE_SIGNING_KEY_PKCS8:-}" ] && missing="$missing AXION_UPDATE_SIGNING_KEY_PKCS8"
@@ -209,4 +250,6 @@ jobs:
           name: release-sbom-and-gate
           path: |
             dist/axion-sbom.cdx.json
+            dist/release-manifest.json
+            dist/release-manifest.json.sig
             dist/RELEASE_GATE_STATUS.txt

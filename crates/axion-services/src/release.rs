@@ -14,6 +14,13 @@ use thiserror::Error;
 /// Canonical manifest schema version verified by [`verify_release_manifest`].
 pub const RELEASE_MANIFEST_SCHEMA_VERSION: u32 = 1;
 
+/// Pinned production Ed25519 update-manifest key identifier (`ADR-0017`, `packaging/keys/axion-release-2026-v1.pub.pem`).
+pub const PRODUCTION_UPDATE_KEY_ID: &str = "axion-release-2026-v1";
+
+/// Pinned production 32-byte Ed25519 public key (lowercase hex) corresponding to [`PRODUCTION_UPDATE_KEY_ID`].
+pub const PRODUCTION_UPDATE_PUBLIC_KEY_HEX: &str =
+    "16f21df9266c197be76ad9b71aa597502bd176a73024887b384d6286a6e480a3";
+
 /// Explicit marker attached to internal unsigned artifacts when signing secrets are absent
 /// (`REQ-020-01` §8).
 pub const UNSIGNED_INTERNAL_LABEL: &str = "UNSIGNED-INTERNAL-ONLY";
@@ -157,18 +164,31 @@ impl std::fmt::Debug for Ed25519KeypairMaterial {
     }
 }
 
+fn parse_ed25519_pkcs8(pkcs8_der: &[u8]) -> Result<Ed25519KeyPair, ReleaseError> {
+    Ed25519KeyPair::from_pkcs8(pkcs8_der)
+        .or_else(|_| Ed25519KeyPair::from_pkcs8_maybe_unchecked(pkcs8_der))
+        .map_err(|e| ReleaseError::SigningKeyInvalid(format!("pkcs8 parse failed: {e}")))
+}
+
+/// Loads an Ed25519 keypair from PKCS#8 v1 (OpenSSL) or v2 (`ring`) DER bytes.
+pub fn load_ed25519_keypair_from_pkcs8_der(
+    key_id: &str,
+    pkcs8_der: &[u8],
+) -> Result<Ed25519KeypairMaterial, ReleaseError> {
+    let pair = parse_ed25519_pkcs8(pkcs8_der)?;
+    Ok(Ed25519KeypairMaterial {
+        key_id: key_id.to_string(),
+        pkcs8_der: pkcs8_der.to_vec(),
+        public_key_bytes: pair.public_key().as_ref().to_vec(),
+    })
+}
+
 /// Generates a real Ed25519 keypair via `ring::signature::Ed25519KeyPair`.
 pub fn generate_ed25519_keypair(key_id: &str) -> Result<Ed25519KeypairMaterial, ReleaseError> {
     let rng = SystemRandom::new();
     let pkcs8 = Ed25519KeyPair::generate_pkcs8(&rng)
         .map_err(|e| ReleaseError::SigningKeyInvalid(format!("keygen failed: {e}")))?;
-    let pair = Ed25519KeyPair::from_pkcs8(pkcs8.as_ref())
-        .map_err(|e| ReleaseError::SigningKeyInvalid(format!("pkcs8 parse failed: {e}")))?;
-    Ok(Ed25519KeypairMaterial {
-        key_id: key_id.to_string(),
-        pkcs8_der: pkcs8.as_ref().to_vec(),
-        public_key_bytes: pair.public_key().as_ref().to_vec(),
-    })
+    load_ed25519_keypair_from_pkcs8_der(key_id, pkcs8.as_ref())
 }
 
 /// All 6 required cross-OS release packaging targets (`REQ-020-01`).
@@ -277,8 +297,7 @@ pub fn sign_release_manifest(
     body: &ReleaseManifestBody,
     keypair: &Ed25519KeypairMaterial,
 ) -> Result<SignedReleaseManifest, ReleaseError> {
-    let pair = Ed25519KeyPair::from_pkcs8(&keypair.pkcs8_der)
-        .map_err(|e| ReleaseError::SigningKeyInvalid(format!("invalid pkcs8 key: {e}")))?;
+    let pair = parse_ed25519_pkcs8(&keypair.pkcs8_der)?;
     let canonical =
         serde_json::to_vec(body).map_err(|e| ReleaseError::Serialization(e.to_string()))?;
     let sig = pair.sign(&canonical);
@@ -798,6 +817,20 @@ pub struct SignedManifestUpdater {
 }
 
 impl SignedManifestUpdater {
+    /// Creates an updater pinned to AXION's production Ed25519 public key (`ADR-0017`).
+    pub fn production_default() -> Result<Self, ReleaseError> {
+        let public_key_bytes = hex_decode(PRODUCTION_UPDATE_PUBLIC_KEY_HEX)?;
+        if public_key_bytes.len() != 32 {
+            return Err(ReleaseError::SigningKeyInvalid(
+                "pinned production Ed25519 public key must be 32 bytes".to_string(),
+            ));
+        }
+        Ok(Self::with_pinned_key(
+            PRODUCTION_UPDATE_KEY_ID,
+            public_key_bytes,
+        ))
+    }
+
     /// Creates an updater pinned to a single Ed25519 release signing key.
     #[must_use]
     pub fn with_pinned_key(key_id: impl Into<String>, public_key_bytes: Vec<u8>) -> Self {
