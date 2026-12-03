@@ -3,7 +3,8 @@
 use axion_app::appearance::apply_theme_mode;
 use axion_app::assets::{hydrate_brand_media, resolve_assets_root};
 use axion_app::boot_bridge::{
-    StartupPreferences, apply_boot_event_to_splash, peek_startup_preferences,
+    DbRecoveryAction, StartupPreferences, apply_boot_event_to_splash, peek_startup_preferences,
+    recover_or_quarantine_db,
 };
 use axion_app::{BrandMedia, SplashWindow, Theme};
 use axion_core::AppRoute;
@@ -183,5 +184,68 @@ fn boot_stepper_surfaces_storage_error_cleanly_on_locked_or_corrupt_db()
     apply_theme_mode(&splash.global::<Theme>(), prefs.theme_mode);
     assert!(!splash.global::<Theme>().get_dark_mode());
     assert_eq!(splash.global::<Theme>().get_palette_index(), 7);
+    Ok(())
+}
+
+#[test]
+fn restore_savepoint_recovers_backup_or_quarantines_corrupt_db()
+-> Result<(), Box<dyn std::error::Error>> {
+    let dir = tempdir()?;
+
+    // Case A: no backup available -> quarantines corrupt/legacy DB cleanly so fresh boot succeeds.
+    let db_a = dir.path().join("no_backup.redb");
+    let legacy_bytes = b"LEGACY_NOV28_TRUNCATED_ENVELOPE_BYTES";
+    std::fs::write(&db_a, legacy_bytes)?;
+    let action_a = recover_or_quarantine_db(&db_a)?;
+    match action_a {
+        DbRecoveryAction::QuarantinedLegacyOrCorrupt { quarantined_path } => {
+            assert!(quarantined_path.is_file());
+            assert_eq!(std::fs::read(&quarantined_path)?, legacy_bytes);
+        }
+        other => panic!("expected QuarantinedLegacyOrCorrupt, got {other:?}"),
+    }
+    assert!(!db_a.exists());
+    let fresh_store = AxionStore::open_and_migrate(&db_a)?;
+    drop(fresh_store);
+
+    // Case B: valid `.bak-v1-*` backup present -> quarantines corrupt DB and restores verified backup.
+    let sub_b = dir.path().join("with_backup");
+    std::fs::create_dir_all(&sub_b)?;
+    let db_b = sub_b.join("axion.redb");
+    {
+        let store = AxionStore::open_and_migrate(&db_b)?;
+        store.save_onboarding_state(&OnboardingStateRecord {
+            completed: true,
+            skipped: false,
+            current_step: 5,
+            display_name: "RestoredUser".to_string(),
+            ui_language: "en".to_string(),
+            theme_mode: ThemeMode::ObsidianDark,
+            default_workspace_id: None,
+            domain_focus_packs: vec![],
+            default_permission_tier: PermissionTier::WorkspaceWrite,
+            updated_at_ms: now_ms(),
+        })?;
+    }
+    let backup_b = sub_b.join("axion.redb.bak-v1-1700000000000");
+    std::fs::copy(&db_b, &backup_b)?;
+    std::fs::write(&db_b, b"CORRUPT_CURRENT_FILE")?;
+
+    let action_b = recover_or_quarantine_db(&db_b)?;
+    match action_b {
+        DbRecoveryAction::RestoredBackup {
+            quarantined_path,
+            restored_from,
+        } => {
+            assert!(quarantined_path.is_file());
+            assert_eq!(restored_from, backup_b);
+        }
+        other => panic!("expected RestoredBackup, got {other:?}"),
+    }
+    let restored_store = AxionStore::open_and_migrate(&db_b)?;
+    let state = restored_store
+        .get_onboarding_state()?
+        .ok_or("expected restored onboarding state")?;
+    assert_eq!(state.display_name, "RestoredUser");
     Ok(())
 }

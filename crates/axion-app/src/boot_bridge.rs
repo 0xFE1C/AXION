@@ -4,8 +4,8 @@
 use crate::SplashWindow;
 use axion_core::AppRoute;
 use axion_services::boot::{BootEvent, run_boot_sequence};
-use axion_storage::AxionStore;
 use axion_storage::schema::ThemeMode;
+use axion_storage::{AxionStore, now_ms};
 use slint::{ComponentHandle, SharedString};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -79,6 +79,71 @@ pub fn default_db_path() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."))
         .join(".axion")
         .join("axion.redb")
+}
+
+/// Outcome of recovering or quarantining an incompatible or corrupted local `redb` store.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DbRecoveryAction {
+    RestoredBackup {
+        quarantined_path: PathBuf,
+        restored_from: PathBuf,
+    },
+    QuarantinedLegacyOrCorrupt {
+        quarantined_path: PathBuf,
+    },
+    AlreadyClean,
+}
+
+/// Non-destructively quarantines an unreadable or legacy `redb` database file and either restores
+/// the newest verified `.bak-v*` backup or leaves `db_path` clear for a clean schema bootstrap.
+pub fn recover_or_quarantine_db(db_path: &Path) -> Result<DbRecoveryAction, std::io::Error> {
+    if !db_path.exists() {
+        return Ok(DbRecoveryAction::AlreadyClean);
+    }
+
+    let parent = db_path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let file_name = db_path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("axion.redb");
+    let quarantined_path = parent.join(format!("{file_name}.quarantine-{}", now_ms()));
+
+    std::fs::rename(db_path, &quarantined_path)?;
+
+    let backup_prefix = format!("{file_name}.bak-v");
+    let mut candidates: Vec<PathBuf> = std::fs::read_dir(parent)?
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.is_file()
+                && path
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|name| name.starts_with(&backup_prefix))
+        })
+        .collect();
+    // Sort newest backup name first (`*.bak-v<ver>-<timestamp>`).
+    candidates.sort_by(|a, b| b.cmp(a));
+
+    for candidate in candidates {
+        if std::fs::copy(&candidate, db_path).is_err() {
+            let _ = std::fs::remove_file(db_path);
+            continue;
+        }
+        if let Ok(store) = AxionStore::open_and_migrate(db_path) {
+            drop(store);
+            return Ok(DbRecoveryAction::RestoredBackup {
+                quarantined_path,
+                restored_from: candidate,
+            });
+        }
+        let _ = std::fs::remove_file(db_path);
+    }
+
+    Ok(DbRecoveryAction::QuarantinedLegacyOrCorrupt { quarantined_path })
 }
 
 /// Applies a single [`BootEvent`] onto `SplashWindow` on the UI thread.

@@ -10,7 +10,8 @@ use axion_app::appearance::{
 };
 use axion_app::assets::{hydrate_brand_media, resolve_assets_root};
 use axion_app::boot_bridge::{
-    BootOutcome, default_db_path, peek_startup_preferences, spawn_splash_boot,
+    BootOutcome, DbRecoveryAction, default_db_path, peek_startup_preferences,
+    recover_or_quarantine_db, spawn_splash_boot,
 };
 use axion_app::{
     AppWindow, BrandMedia, SessionTabModel, SplashWindow, Theme, TimelineEntryModel,
@@ -609,8 +610,59 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let assets_restore = assets_root.clone();
     splash.on_restore_savepoint(move || {
         if let Some(sw) = splash_restore.upgrade() {
-            start_boot_handoff(rt_restore.clone(), &sw, assets_restore.clone());
+            sw.set_ui_state(SharedString::from("loading"));
+            sw.set_step_index(1);
+            sw.set_progress_ratio(0.10);
+            sw.set_status_label(SharedString::from(
+                "Restoring savepoint / quarantining incompatible database...",
+            ));
         }
+
+        let db_path = default_db_path();
+        let sw_weak = splash_restore.clone();
+        let rt_for_ui = rt_restore.clone();
+        let assets_for_ui = assets_restore.clone();
+        rt_restore.spawn_blocking(move || {
+            let outcome = recover_or_quarantine_db(&db_path);
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(sw) = sw_weak.upgrade() else {
+                    return;
+                };
+                match outcome {
+                    Ok(action) => {
+                        match &action {
+                            DbRecoveryAction::RestoredBackup {
+                                quarantined_path,
+                                restored_from,
+                            } => tracing::warn!(
+                                quarantined = %quarantined_path.display(),
+                                restored_from = %restored_from.display(),
+                                "restored redb from verified backup"
+                            ),
+                            DbRecoveryAction::QuarantinedLegacyOrCorrupt { quarantined_path } => {
+                                tracing::warn!(
+                                    quarantined = %quarantined_path.display(),
+                                    "quarantined incompatible or corrupt redb; starting fresh store"
+                                );
+                            }
+                            DbRecoveryAction::AlreadyClean => {
+                                tracing::info!("database path already clean; retrying boot");
+                            }
+                        }
+                        start_boot_handoff(rt_for_ui, &sw, assets_for_ui);
+                    }
+                    Err(err) => {
+                        tracing::error!(%err, "failed to recover or quarantine database");
+                        sw.set_ui_state(SharedString::from("error"));
+                        sw.set_error_code(SharedString::from("AXION_ERR_STORAGE_RECOVER"));
+                        sw.set_error_message(SharedString::from(err.to_string()));
+                        sw.set_error_remediation(SharedString::from(
+                            "Click Open Logs to inspect ~/.axion/ or check file permissions.",
+                        ));
+                    }
+                }
+            });
+        });
     });
 
     // Show SplashWindow BEFORE spawning boot so the OS compositor paints Frame 1 immediately.
